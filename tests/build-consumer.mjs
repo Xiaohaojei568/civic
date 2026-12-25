@@ -6,11 +6,17 @@ import vue from "@vitejs/plugin-vue";
 
 // 导出表正确也可能多发其他框架的代码，同时核对包描述和文件清单。
 const modes = ["html", "vue", "react"];
+const project = JSON.parse(readFileSync("package.json", "utf8"));
 for (const mode of modes) {
   const dir = "dist/" + mode;
   const pkg = JSON.parse(readFileSync(dir + "/package.json", "utf8"));
   const native = mode === "html";
-  assert.equal(pkg.name, native ? "civicui" : "civicui-" + mode);
+  assert.equal(pkg.name, "civicui");
+  assert.equal(pkg.publishConfig.tag, native ? "latest" : mode);
+  if (native) assert.equal(pkg.version, project.version);
+  else assert.match(pkg.version, new RegExp("^" + project.version.replaceAll(".", "\\.") + "-" + mode + "\\.\\d+$"));
+  const target = native ? "civicui" : "civicui@" + mode;
+  assert(readFileSync(dir + "/README.md", "utf8").includes("npm install " + target + "\n"));
   assert.deepEqual(Object.keys(pkg.peerDependencies ?? {}), native ? [] : [mode]);
   assert.deepEqual(Object.keys(pkg.dependencies), ["lit-html"]);
   assert.equal(readFileSync(dir + "/style.css", "utf8"), readFileSync("dist/html/style.css", "utf8"));

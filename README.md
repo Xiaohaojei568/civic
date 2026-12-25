@@ -4,17 +4,19 @@ Civic UI 是一套基于 Web Components 的浏览器端组件库。它提供表�
 
 ## 安装
 
-**按项目环境选一行安装即可。** 三个包各自包含组件实现、样式、类型声明和本环境的使用说明。框架项目无需再安装原生包。
+**按项目环境选一行安装即可。** 三个版本共用 `civicui` 包名，每次只下载所选环境的组件、样式、类型声明和使用说明。
 
 | 项目环境 | npm | pnpm |
 | --- | --- | --- |
 | 原生 HTML / JavaScript | `npm install civicui` | `pnpm add civicui` |
-| Vue 3.5 及以上的 3.x 版本 | `npm install civicui@npm:civicui-vue` | `pnpm add civicui@npm:civicui-vue` |
-| React 19 | `npm install civicui@npm:civicui-react` | `pnpm add civicui@npm:civicui-react` |
+| Vue 3.5 及以上的 3.x 版本 | `npm install civicui@vue` | `pnpm add civicui@vue` |
+| React 19 | `npm install civicui@react` | `pnpm add civicui@react` |
 
-框架命令使用 npm 别名。例如 Vue 项目下载的是 `civicui-vue`，安装目录为 `node_modules/civicui`，因此可以继续从 `civicui/vue` 导入。React 项目同理。如果之前装过合并包，执行对应的安装命令即可替换原来的 `civicui` 依赖。
+默认安装原生 HTML 版。`@vue` 和 `@react` 是 npm 发布标签。安装后分别从 `civicui/vue` 和 `civicui/react` 导入组件。一个项目只选一个版本，样式从 `civicui/style.css` 引入一次。
 
-使用本地压缩包时，将对应的文件放到项目根目录。例如 Vue 项目执行 `npm install civicui@file:./civicui-vue-0.1.0.tgz`。HTML 和 React 项目分别换成 `civicui-0.1.0.tgz` 和 `civicui-react-0.1.0.tgz`。版本号以实际文件为准。
+**正式项目建议锁定版本。** npm 可能把框架版保存成 `^0.1.0-vue.0` 这样的版本范围。执行 `npm update civicui` 或重新生成锁文件时，可能切换到原生版。首次安装和以后升级时，按环境执行 `npm install civicui@vue --save-exact` 或 `npm install civicui@react --save-exact`，并提交锁文件。已有项目可直接执行对应命令，原有导入路径保持不变。
+
+使用本地压缩包时，将文件放到项目根目录。例如 Vue 项目执行 `npm install ./civicui-0.1.0-vue.0.tgz`。HTML 和 React 项目分别换成 `civicui-0.1.0.tgz` 和 `civicui-0.1.0-react.0.tgz`。版本号以实际文件为准。
 
 ## 全量引入与按需引入
 
@@ -248,6 +250,7 @@ const notice = notify({
 | `pnpm run build` | 检查类型，分别生成 `dist/html/`、`dist/vue/` 和 `dist/react/` |
 | `pnpm run pack:prod` | 重新构建并在根目录生成三个独立的 `.tgz` 文件，全程不上传 |
 | `pnpm run pack:check` | 分别查看三个包的文件清单与体积 |
+| `pnpm run test:tags` | 打包后通过本地 npm 注册表验证三个标签的安装、锁文件重装和框架版固定版本更新 |
 | `pnpm run build:site` | 构建配套文档站到 `site-dist/` |
 | `pnpm run build:icons` | 生成独立图标库到 `icons-dist/` |
 | `pnpm run docs:check` | 校验示例、API 和文档是否一致 |

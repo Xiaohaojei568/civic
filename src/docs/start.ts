@@ -1,5 +1,6 @@
 import { html, render, nothing } from "lit-html";
-import { version } from "../../package.json";
+import { name, version } from "../../package.json";
+import { release } from "../../scripts/release.mjs";
 import { componentImport, entryPath, exportNames, sample, vueInstall } from "./start-source";
 import { groups } from "./catalog";
 import { componentTags } from "./api/registry";
@@ -13,14 +14,12 @@ const environments = {
 export async function quickStart(root: HTMLElement, highlight: (source: string) => unknown) {
   const mode = framework();
   const env = environments[mode];
-  const packageName = mode === "html" ? "civicui" : "civicui-" + mode;
-  const target = mode === "html" ? packageName : "civicui@npm:" + packageName;
-  const archive = `${packageName}-${version}.tgz`;
+  const { target, archive } = release(mode, { name, version });
   const commands = {
     npm: "npm install " + target,
     pnpm: "pnpm add " + target,
     Yarn: "yarn add " + target,
-    本地包: "npm install civicui@file:./" + archive,
+    本地包: "npm install ./" + archive,
   };
   let manager: keyof typeof commands = "npm";
   let partial = false;
@@ -75,9 +74,12 @@ export async function quickStart(root: HTMLElement, highlight: (source: string) 
             ? html`将 <code>${archive}</code> 放在项目的 package.json 同级目录，再运行以下命令。`
             : html`${env.hint} 在项目根目录执行安装命令。`}</p>
         ${command(commands[manager])}
-        <p>${mode === "html"
-          ? html`<code>civicui</code> 是原生 HTML 包，包含自定义元素和公共样式。`
-          : html`只需安装 <code>${packageName}</code>。上面的命令将它命名为 <code>civicui</code>，可直接使用 <code>${entry}</code>。无需再安装原生包。`}</p>
+        ${mode !== "html" && manager !== "本地包" ? html`
+          <p><strong>正式项目建议锁定版本。</strong> 自动更新可能切换到原生版。安装或升级 ${env.label} 版时，可使用下方命令并提交锁文件。</p>
+          <details class="create-project">
+            <summary>复制固定版本的安装命令</summary>
+            ${command(commands[manager] + (manager === "Yarn" ? " --exact" : " --save-exact"))}
+          </details>` : nothing}
         <details class="create-project">
           <summary>还没有项目？使用 Vite 创建 ${env.label} 项目</summary>
           ${command(`npm create vite@latest civic-demo -- --template ${env.template}\ncd civic-demo\nnpm install`)}

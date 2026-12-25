@@ -30,6 +30,7 @@ pnpm dev
 | 默认构建 | `pnpm run build` | 检查类型，只生成 `dist` 中的组件包 |
 | 预检 npm 包 | `pnpm run pack:check` | 查看文件清单与体积，不上传 |
 | 生成 npm 发布包 | `pnpm run pack:prod` | 检查类型、构建组件库，在仓库根目录生成三个独立的 `.tgz` 文件 |
+| 验证发布标签 | `pnpm run test:tags` | 使用本地注册表验证压缩包、安装命令、锁文件重装和框架版固定版本更新 |
 | 构建站点 | `pnpm run build:site` | 构建组件包、检查文档、生成独立的 `site-dist` |
 | 预览产物 | `pnpm preview` | 在浏览器检查 `site-dist`，不重新构建 |
 
@@ -63,13 +64,13 @@ pnpm dev
 
 | 环境 | 安装本地包 | 发布后从 npm 安装 |
 | --- | --- | --- |
-| 原生 HTML | `npm install civicui@file:./civicui-0.1.0.tgz` | `npm install civicui` |
-| Vue | `npm install civicui@file:./civicui-vue-0.1.0.tgz` | `npm install civicui@npm:civicui-vue` |
-| React | `npm install civicui@file:./civicui-react-0.1.0.tgz` | `npm install civicui@npm:civicui-react` |
+| 原生 HTML | `npm install ./civicui-0.1.0.tgz` | `npm install civicui` |
+| Vue | `npm install ./civicui-0.1.0-vue.0.tgz` | `npm install civicui@vue` |
+| React | `npm install ./civicui-0.1.0-react.0.tgz` | `npm install civicui@react` |
 
-这些命令统一把选中的包安装到 `node_modules/civicui`。Vue 项目在 `package.json` 中看到的依赖名是 `civicui`，实际下载的包是 `civicui-vue`。React 项目使用同样的别名规则。切换环境时替换这个依赖即可。在同一应用中只使用一种安装方式，样式从 `civicui/style.css` 引入一次。库依赖浏览器 DOM，在服务端渲染项目中，把导入和渲染放到客户端执行。
+三种环境的包名都是 `civicui`。npm 按发布标签选择版本，并将对应的压缩包安装到 `node_modules/civicui`。一个项目只选择一种环境。如果项目已安装旧版本，按当前框架重新安装即可，导入路径保持不变。样式从 `civicui/style.css` 引入一次。库依赖浏览器 DOM，在服务端渲染项目中，把导入和渲染放到客户端执行。
 
-如果应用直接用包名安装，如 `npm install civicui-vue`，相应改用 `import { CvButton } from "civicui-vue"` 和 `import "civicui-vue/style.css"`。以下示例统一采用表格中的别名安装方式。
+**框架项目建议锁定精确版本。** 例如 npm 10 默认把 Vue 版保存为 `^0.1.0-vue.0`，此范围也包含原生版 `0.1.0`。直接运行 `npm update civicui` 或删除锁文件重新安装都有可能切换环境。安装和升级 Vue 版用 `npm install civicui@vue --save-exact`，React 版用 `npm install civicui@react --save-exact`。提交 `package.json` 和锁文件，持续集成环境使用 `npm ci`。可用 `npm ls civicui` 核对实际版本。
 
 ### 选择全量或按需引入
 
@@ -787,32 +788,46 @@ pnpm preview --host 127.0.0.1 --port 4197 --strictPort
 
 每份 npm 使用指南从仓库 `README.md` 的“快速上手”中提取对应环境的示例，再加上本包的安装说明。修改“原生 HTML”“Vue 3”“React 19”三级标题时，同步更新 `scripts/build-library.mjs` 中的标题映射。
 
+### 版本与发布标签
+
+`scripts/release.mjs` 根据根目录的基础版本生成每份产物的版本号、标签和文件名。构建脚本将标签写入每份 `package.json` 的 `publishConfig.tag`。下面以基础版本 `0.1.0` 为例。
+
+| 环境 | npm 发布标签 | 版本号 | 对应入口 |
+| --- | --- | --- | --- |
+| HTML | `latest` | `0.1.0` | `civicui` |
+| Vue | `vue` | `0.1.0-vue.0` | `civicui/vue` |
+| React | `react` | `0.1.0-react.0` | `civicui/react` |
+
+同一个包名和版本号只能发布一次。常规发版时更新根目录的基础版本，并将 `scripts/release.mjs` 中两个修订号归零。若只修复某个框架版，可单独调高对应的修订号。例如将 `vue` 从 0 调为 1 会生成 `0.1.0-vue.1`，这时只发布 Vue 版。原生版修复需要新的基础版本。
+
 ### 生成与验证发布包
 
 1. 在根目录的 `package.json` 确认包名和目标版本。执行 `pnpm run pack:prod`，用新生成的压缩包进行验证。
 2. 执行 `pnpm run pack:check`，确认清单中只有组件入口、共享模块、公共样式、类型声明、包描述、使用指南和第三方声明。文档站、测试、示例与独立 SVG 集不应出现在清单中。
-3. 按第 2 章的本地安装命令，在仓库外为每个环境建立独立空项目。检查 `npm ls --all`、样式与类型解析，并运行各自的 README 示例。原生项目不应安装 Vue、React，框架项目只应出现选中的框架。
-4. 使用目标注册表预演发布。以下命令以 `0.1.0` 为例，后续版本请替换文件名。预演不会上传文件，也无法确认包名归属或账号的发布权限。
+3. 执行 `pnpm run test:tags`。测试启动只监听本机的临时注册表，从真实压缩包提供三个版本，分别执行安装和 `npm ci`，并检查框架项目锁定版本后执行更新仍使用正确产物。测试结束自动清理临时目录。
+4. 按第 2 章的本地安装命令，在仓库外为每个环境建立独立空项目。检查 `npm ls --all`、样式与类型解析，并运行各自的 README 示例。原生项目不应安装 Vue、React，框架项目只应出现选中的框架。
+5. 使用目标注册表预演发布。以下命令以 `0.1.0` 为例，后续版本请替换文件名。预演不会上传文件，也无法确认包名归属或账号的发布权限。
 
 ```sh
-npm publish ./civicui-0.1.0.tgz --dry-run --registry=https://registry.npmjs.org/
-npm publish ./civicui-vue-0.1.0.tgz --dry-run --registry=https://registry.npmjs.org/
-npm publish ./civicui-react-0.1.0.tgz --dry-run --registry=https://registry.npmjs.org/
+npm publish ./civicui-0.1.0.tgz --tag latest --dry-run --registry=https://registry.npmjs.org/
+npm publish ./civicui-0.1.0-vue.0.tgz --tag vue --dry-run --registry=https://registry.npmjs.org/
+npm publish ./civicui-0.1.0-react.0.tgz --tag react --dry-run --registry=https://registry.npmjs.org/
 ```
 
 ### 发布到公共 npm
 
-确认使用的账号、包名、版本和对外分发许可后，在压缩包所在目录执行以下命令。已登录的用户可以跳过第一行。每条 `npm publish` 命令分别公开发布一个包，按实际要发布的环境选择。
+确认使用的账号、包名、版本和对外分发许可后，在压缩包所在目录执行以下命令。已登录的用户可以跳过第一行。首次发布先上传原生版，再上传两个框架版。后续按实际需要选择产物，显式指定对应的 `--tag`，确保 `latest` 始终指向原生版。
 
 ```sh
 npm login --registry=https://registry.npmjs.org/
 npm whoami --registry=https://registry.npmjs.org/
-npm publish ./civicui-0.1.0.tgz --registry=https://registry.npmjs.org/
-npm publish ./civicui-vue-0.1.0.tgz --registry=https://registry.npmjs.org/
-npm publish ./civicui-react-0.1.0.tgz --registry=https://registry.npmjs.org/
+npm publish ./civicui-0.1.0.tgz --tag latest --registry=https://registry.npmjs.org/
+npm publish ./civicui-0.1.0-vue.0.tgz --tag vue --registry=https://registry.npmjs.org/
+npm publish ./civicui-0.1.0-react.0.tgz --tag react --registry=https://registry.npmjs.org/
+npm dist-tag ls civicui --registry=https://registry.npmjs.org/
 ```
 
-仓库根目录保持私有。请始终使用已验证的 `.tgz` 文件发布，避免把工作目录中的其他文件一起交付。
+最后一条命令列出远端标签。逐项确认 `latest`、`vue` 和 `react` 对应本次发版计划中的版本。仓库根目录保持私有。请始终使用已验证的 `.tgz` 文件发布，避免把工作目录中的其他文件一起交付。
 
 
 ### 每个目录交付给谁
@@ -820,9 +835,9 @@ npm publish ./civicui-react-0.1.0.tgz --registry=https://registry.npmjs.org/
 | 目录 | 用途 | 部署注意 |
 | --- | --- | --- |
 | `site-dist/` | 完整的组件文档站 | 保留入口 HTML、静态资源、分块和 examples，默认按站点根路径部署 |
-| `dist/html/` | 原生组件包 `civicui` | 支持 npm 或静态站点，保留共享模块及样式 |
-| `dist/vue/` | Vue 组件包 `civicui-vue` | 只包含 Vue 适配器及所需的组件实现 |
-| `dist/react/` | React 组件包 `civicui-react` | 只包含 React 适配器及所需的组件实现 |
+| `dist/html/` | 原生版 `civicui@latest` | 支持 npm 或静态站点，保留共享模块及样式 |
+| `dist/vue/` | Vue 版 `civicui@vue` | 只包含 Vue 适配器及所需的组件实现 |
+| `dist/react/` | React 版 `civicui@react` | 只包含 React 适配器及所需的组件实现 |
 | `site-dist/examples/html/` | 无需框架编译器的完整页面 | 同站点根目录需要有 `/civic-ui/` |
 | `icons-dist/` | 独立图标库 | 可以只部署图标模块，或按需取单个 SVG |
 | `docs/` | 仓库内离线开发手册与组件参考 | 从 `DEVELOPMENT.md` 和 `api/README.md` 开始阅读 |
@@ -833,7 +848,7 @@ npm publish ./civicui-react-0.1.0.tgz --registry=https://registry.npmjs.org/
 
 1. 更新源文件和 API 数据，运行 `pnpm run docs`。确认生成的差异只包含预期组件。
 2. 运行类型检查、站点构建、独立片段和框架回归。变更图标时检查图标数、路径及类型文件。为兼容性变化记录旧写法、新写法和迁移步骤。
-3. 需要交付版本时，核对根目录的 `name` 和 `version`。原生包沿用根包名，框架包分别追加 `-vue` 和 `-react`，三个包共用版本号。构建只准备本地文件，不自动发布到外部注册表。
+3. 需要交付版本时，核对三个目录的包名、版本和 `publishConfig.tag`。构建只准备本地文件，不自动发布到外部注册表。
 4. 发布前停止临时预览并重新运行 `pnpm run build:site`。核对没有测试应用，直接刷新一个深层示例 URL，检查控制台和网络面板中的资源请求。
 5. 当前入口和多处链接使用绝对根路径。部署到子目录时统一调整 Vite base、文档跳转、独立示例的资源路径和服务器映射，随后重新做深链刷新测试。
 

@@ -5,7 +5,7 @@
     "src/react.ts",
     "src/docs/{catalog-page,icons,example,developer}.ts",
     "scripts/{build-library,build-icons,icon-types,build-docs,public-types}.mjs",
-    "tests/{build-consumer,prepare-snippets}.mjs",
+    "tests/{build-consumer,install-tags,prepare-snippets}.mjs",
     "tests/usage.js",
     "examples/scripts/*.js",
     "examples/react/*.jsx",

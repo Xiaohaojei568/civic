@@ -249,16 +249,20 @@ export function checkGuide(doc, mode, assert) {
   assert(code().includes("civicui/style.css") && code().includes(full), "全量入口");
   if (mode === "vue") assert(code().includes("app.use(civicui)") && !code().includes("import { Cv"), "全局插件");
   if (mode === "react") assert(code().includes("<civicui.CvButton"), "完整组件集合");
-  const packageName = mode === "html" ? "civicui" : "civicui-" + mode;
-  const target = mode === "html" ? packageName : "civicui@npm:" + packageName;
+  const target = mode === "html" ? "civicui" : "civicui@" + mode;
   const install = () => doc.querySelector(".install-line pre").textContent;
   const buttons = doc.querySelectorAll("#install .guide-options button");
   for (const [i, prefix] of ["npm install ", "pnpm add ", "yarn add "].entries()) {
     buttons[i].click();
     assert(install() === prefix + target, "安装命令 " + prefix + mode);
+    if (mode !== "html") {
+      const exact = doc.querySelector("#install details .install-line pre").textContent;
+      assert(exact === install() + (i === 2 ? " --exact" : " --save-exact"), "锁定版本 " + mode);
+    }
   }
   buttons[3].click();
-  assert(install().startsWith("npm install civicui@file:./" + packageName + "-") && install().endsWith(".tgz"), "本地包");
+  const suffix = mode === "html" ? "" : "-" + mode + "\\.\\d+";
+  assert(new RegExp("^npm install \\./civicui-\\d+\\.\\d+\\.\\d+" + suffix + "\\.tgz$").test(install()), "本地包");
   buttons[0].click();
   toggle(".import-options");
   const partial = mode === "html" ? "civicui/components/input-number" : `import { CvInputNumber, CvButton } from "${path}";`;

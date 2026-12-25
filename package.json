@@ -10,6 +10,7 @@
     "docs": "node scripts/build-docs.mjs",
     "docs:check": "node scripts/build-docs.mjs --check",
     "test:snippets": "node tests/prepare-snippets.mjs",
+    "test:tags": "node tests/install-tags.mjs",
     "build": "tsc && pnpm run build:lib",
     "build:site": "pnpm run build && pnpm run docs:check && vite build",
     "pack:check": "npm pack ./dist/html ./dist/vue ./dist/react --dry-run",
