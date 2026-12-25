@@ -182,6 +182,8 @@ dialog.drawer {
 dialog[open] {
   animation: cv-enter var(--cv-ease);
 }
+.floating[data-transition] { animation: none; }
+.floating:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .alert:not(.dark) {
   border: 1px solid color-mix(in srgb, var(--accent) 19%, transparent);
 }
@@ -224,25 +226,25 @@ header {
   justify-content: center;
   text-align: center;
 }
-:host([center]) .sheet {
+:host(cv-message-box[center]:not([center="false"])) .sheet {
   text-align: center;
 }
-:host([center]) .sheet :is(header, footer) {
+:host([center]:not([center="false"])) .sheet :is(header, footer) {
   justify-content: center;
   position: relative;
 }
-:host([center]) header button {
+:host([center]:not([center="false"])) header button {
   position: absolute;
   right: 0;
 }
-:host([fullscreen]) dialog:not(.drawer) {
+:host([fullscreen]:not([fullscreen="false"])) dialog:not(.drawer) {
   width: 100vw;
   max-width: none;
   height: 100dvh;
   max-height: none;
   border-radius: 0;
 }
-:host([fullscreen]) .sheet {
+:host([fullscreen]:not([fullscreen="false"])) .sheet {
   min-height: 100%;
 }
 :host([effect="light"]) .tip {
@@ -283,7 +285,8 @@ header {
   border-right: none;
   border-top: none;
 }
-:host(cv-popconfirm) .floating {
+:host(cv-popconfirm) .floating,
+:host([data-cv-floating="cv-popconfirm"]) .floating {
   min-width: 150px;
   padding: 12px;
 }
@@ -328,6 +331,7 @@ header {
 }
 dialog {
   position: fixed;
+  inset: 0;
 }
 dialog:not(.drawer) {
   margin: auto;
@@ -336,7 +340,7 @@ dialog:not(.drawer) {
   background: transparent;
   backdrop-filter: none;
 }
-:host([draggable]:not([draggable="false"])) header {
+:host([draggable]:not([draggable="false"]):not([fullscreen]:not([fullscreen="false"]))) dialog:not(.drawer) header {
   cursor: move;
   user-select: none;
   touch-action: none;
@@ -354,15 +358,24 @@ dialog:not(.drawer) {
   padding: 0 19px;
   font-size: 16px;
 }
-.drawer .sheet {
-  min-height: 100dvh;
+dialog.drawer {
+  max-width: 100vw;
+}
+dialog.drawer .sheet {
+  height: 100dvh;
+  min-height: 0;
+}
+dialog.drawer main {
+  overflow: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
 }
 .drawer:is(.ttb, .btt) {
   height: var(--width);
   min-height: 0;
 }
 .drawer:is(.ttb, .btt) .sheet {
-  min-height: 100%;
+  height: 100%;
 }
 .drawer .resize {
   position: absolute;
@@ -384,8 +397,30 @@ dialog:not(.drawer) {
   bottom: 0;
   top: auto;
 }
-.drawer .resize:hover {
+.drawer .resize:hover,
+.drawer .resize:focus-visible {
   background: var(--soft);
+}
+.drawer .resize:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+dialog[open][data-transition="none"] {
+  animation: none;
+}
+dialog.drawer[open]:not([data-transition="none"]) {
+  animation-name: cv-drawer-enter;
+  --slide: 100% 0;
+}
+dialog.drawer.ltr[open] { --slide: -100% 0; }
+dialog.drawer.ttb[open] { --slide: 0 -100%; }
+dialog.drawer.btt[open] { --slide: 0 100%; }
+@keyframes cv-drawer-enter {
+  from { translate: var(--slide); }
+  to { translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog[open], dialog.drawer[open]:not([data-transition="none"]) { animation: none; }
 }
 .box-icon {
   font-size: 21px;

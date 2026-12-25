@@ -149,3 +149,44 @@
 :host([type="border-card"]) .tabs button[aria-selected="true"] {
   background: var(--surface);
 }
+
+.slide { height: 100%; width: 100%; }
+:host([type="card"]) .slide { width: 60%; margin-inline: auto; position: relative; z-index: 1; }
+.side { position: absolute; top: 0; width: 60%; height: 100%; cursor: pointer; opacity: .7; transform: scale(var(--card-scale)); }
+.side.back { right: 55%; }
+.side.front { left: 55%; }
+.carousel > button { z-index: 2; }
+.dots { z-index: 2; }
+.dots button:not(:empty) { width: auto; height: auto; padding: 3px 7px; }
+:host([arrow="never"]) .carousel > button,
+:host([arrow="hover"]) .carousel:not(:hover) > button,
+:host([indicator-position="none"]) .dots { display: none; }
+:host([indicator-position="outside"]) .carousel { margin-bottom: 25px; overflow: visible; }
+:host([indicator-position="outside"]) .dots { bottom: -18px; }
+:host([direction="vertical"]) .dots { left: auto; right: 6px; bottom: 50%; flex-direction: column; }
+:host([direction="vertical"]) .carousel > button { transform: rotate(90deg); }
+:host([stretch]) .tabs [role="tab"] { flex: 1; }
+:host([tab-position="left"]), :host([tab-position="right"]) { display: flex; gap: 16px; }
+:host([tab-position="bottom"]) { display: flex; flex-direction: column-reverse; }
+:host([tab-position="right"]) { flex-direction: row-reverse; }
+:host(:is([tab-position="left"],[tab-position="right"])) .tabs { flex-direction: column; border-bottom: 0; }
+[role="tabpanel"] { flex: 1; min-width: 0; }
+:host([expand-icon-position="left"]) .collapse button { flex-direction: row-reverse; justify-content: flex-end; gap: 12px; }
+.tour-close { float: right; }
+:host([type="primary"]) .tour { background: var(--accent); color: white; }
+
+.tour-target {
+  position: fixed;
+  outline: 2px solid #ffffffad;
+}
+.tour-arrow {
+  position: absolute;
+  background: inherit;
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+}
+.tour[data-placement="top"] .tour-arrow { left: calc(50% - 6px); bottom: -6px; }
+.tour[data-placement="bottom"] .tour-arrow { left: calc(50% - 6px); top: -6px; }
+.tour[data-placement="left"] .tour-arrow { top: calc(50% - 6px); right: -6px; }
+.tour[data-placement="right"] .tour-arrow { top: calc(50% - 6px); left: -6px; }

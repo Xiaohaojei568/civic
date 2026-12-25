@@ -27,7 +27,7 @@ const tree = ref(null);
 </script>
 <template>
   <CvInput
-    @input="tree.el.filter($event.detail)"
+    @input="tree.filter($event.detail)"
     v-model="search"
     placeholder="输入部门名称"
     clearable

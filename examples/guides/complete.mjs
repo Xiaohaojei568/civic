@@ -421,7 +421,7 @@ export function completeExamples(variants, usage, c) {
       slug,
       "调整透明度",
       "拖动 A 通道调节透明度。绑定值采用八位十六进制格式，最后两位表示透明度。",
-      { "show-alpha": true },
+      { "show-alpha": true, "color-format": "hex8" },
       "#5754d999",
     );
   }

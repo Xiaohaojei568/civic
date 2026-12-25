@@ -302,7 +302,7 @@
 | [典型表单](http://localhost:5173/examples/form.html#example-1) | 用 `v-model` 将整张表绑定到一个对象。每个 `prop` 对应对象中的一个字段，选择器保存单个值，多选框组保存数组。填写活动名称、选择场地后点击创建活动，查看提交的数据。重置会恢复初始配置。 |
 | [行内表单](http://localhost:5173/examples/form.html#example-2) | 开启 `inline` 将字段与操作排在同一行。输入姓名或选择部门后点击查询，查看传给列表的筛选条件。在较窄的容器中，表单项会换行。 |
 | [对齐方式](http://localhost:5173/examples/form.html#example-3) | 切换上方的选项，观察 `label-position` 如何改变整张表的标签位置。最后一项单独指定了 `label-position="top"`，始终保持标签在上。用 `label-width` 对齐长度不同的标题。 |
-| [表单校验](http://localhost:5173/examples/form.html#example-4) | `rules` 的键需要与表单项的 `prop` 一致。直接提交会显示两个必填提示，输入一个字再移开焦点，可看到长度提示。全部通过才会触发 `submit`，重置会清除错误。 |
+| [表单校验](http://localhost:5173/examples/form.html#example-4) | 把每项的 `prop` 对应到 `rules` 中的同名字段。点击提交，空表单会显示两条提示。填写一个字再移开焦点，可查看长度提示。<br>在 Vue、React 示例中，`submitForm` 由页面定义。它通过表单引用调用 `validate((valid, fields) => …)`，校验失败时可以从 `fields.email` 读取邮箱错误。HTML 示例使用提交按钮自动校验，通过后触发 `submit`。 |
 | [自定义校验规则](http://localhost:5173/examples/form.html#example-5) | `validator` 接收字段值和完整表单数据。第二次输入必须与第一次一致。试着输入不同的口令，确认错误后再改为相同内容。这里只用演示口令，页面不会展示或发送口令。 |
 | [添加 / 删除表单项](http://localhost:5173/examples/form.html#example-6) | 每个邮箱使用独立且稳定的 `prop`。点击添加邮箱，再移除中间一项，其他输入保持原值。提交时只校验当前保留的字段。点击重置恢复这些字段的初始值。 |
 | [数字类型验证](http://localhost:5173/examples/form.html#example-7) | 用数字输入框保留数值类型，规则中的 `type="integer"` 会检查整数，`min` 和 `max` 此时比较数值大小。尝试提交 0、2.5 或 51，再改为 12 验证一次。 |

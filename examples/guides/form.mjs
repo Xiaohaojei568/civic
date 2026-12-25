@@ -81,7 +81,8 @@ export const formExamples = [
   },
   {
     name: "表单校验",
-    text: "`rules` 的键需要与表单项的 `prop` 一致。直接提交会显示两个必填提示，输入一个字再移开焦点，可看到长度提示。全部通过才会触发 `submit`，重置会清除错误。",
+    callback: true,
+    text: "把每项的 `prop` 对应到 `rules` 中的同名字段。点击提交，空表单会显示两条提示。填写一个字再移开焦点，可查看长度提示。\n在 Vue、React 示例中，`submitForm` 由页面定义。它通过表单引用调用 `validate((valid, fields) => …)`，校验失败时可以从 `fields.email` 读取邮箱错误。HTML 示例使用提交按钮自动校验，通过后触发 `submit`。",
     fields: [
       ["姓名", "name", input("请输入 2 到 12 个字")],
       ["邮箱", "email", input("name@example.com")],

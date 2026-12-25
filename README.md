@@ -170,9 +170,35 @@ export default function App() {
 | 传入表格数据 | `table.data = rows` | `:data="rows"` | `data={rows}` |
 | 修改按钮外观 | `type="primary"` | `type="primary"` | `type="primary"` |
 | 提交表单 | `native-type="submit"` | `native-type="submit"` | `nativeType="submit"` |
-| 调用输入框方法 | `input.focus()` | `inputRef.value.el.focus()` | `inputRef.current.focus()` |
+| 调用输入框方法 | `input.focus()` | `inputRef.value.focus()` | `inputRef.current.focus()` |
 
 原生标签使用完整的起止标签，例如 `<cv-input></cv-input>`。数组和对象建议直接赋给元素属性，更新时传入新数组。按钮默认的原生类型为 `button`。
+
+### 表单校验与重置
+
+在 Vue 中通过 `ref` 取得表单实例，把同一个对象传给 `<CvForm :model="profile" :rules="rules">` 和输入项的 `v-model`。每个 `CvFormItem` 的 `prop` 与规则的字段名保持一致。
+
+```ts
+import { ref } from "vue";
+import type { FormInstance } from "civicui/vue";
+
+const formRef = ref<FormInstance>();
+
+async function submitForm(formEl: FormInstance | undefined) {
+  if (!formEl) return;
+  await formEl.validate((valid, fields) => {
+    if (valid) {
+      console.log("校验通过");
+    } else {
+      console.log("请检查表单", fields);
+    }
+  });
+}
+```
+
+给表单设置 `ref="formRef"`，提交按钮绑定 `@click="submitForm(formRef)"`。校验失败时，`fields` 按字段名列出错误。省略回调时，`await formEl.validate()` 通过后返回 `true`，失败时可用 `catch` 获取错误对象。用 `formRef.value?.resetFields()` 恢复初始值并清除提示。
+
+[查看包含模型、规则和按钮的完整 Vue 示例](https://github.com/Xiaohaojei568/civic/blob/main/examples/vue/form.vue)
 
 ### 原生页面的双向绑定
 

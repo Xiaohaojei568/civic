@@ -42,6 +42,15 @@
 | `highlight-first-item` | `boolean` | `false` | 高亮第一条结果。 |
 | `select-when-unmatched` | `boolean` | `false` | 没有选项时按回车提交输入。 |
 | `hide-loading` | `boolean` | `false` | 请求期间隐藏加载状态。 |
+| `clearable` | `boolean` | `false` | 显示清除按钮。 |
+| `teleported` | `boolean` | `true` | 默认在浏览器顶层展开。设为 false 时在组件内部定位。 |
+| `append-to` | `string \| Element` | `—` | 指定浮层容器，可传 CSS 选择器或已挂载的元素。 |
+| `popper-options` | `object` | `—` | 支持 placement 以及 offset、flip 两个修饰器的偏移和备选方位。 |
+| `fallback-placements` | `string[]` | `—` | 首选方向空间不足时按顺序尝试的方位。 |
+| `persistent` | `boolean` | `false` | 关闭后在组件内部保留面板节点。 |
+| `popper-style` | `string \| object` | `—` | 设置下拉面板样式，可传 CSS 文本或样式对象。 |
+| `autocomplete` | `string` | `off` | 原生输入框的自动补全策略。 |
+| `fit-input-width` | `boolean \| number` | `—` | 设为 true 采用触发器宽度，也可指定像素值。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
@@ -53,8 +62,9 @@
 | `focus` | `FocusEvent` | 控件获得焦点。 |
 | `blur` | `FocusEvent` | 控件失去焦点。 |
 | `popup-scroll` | `{ scrollTop, scrollLeft }` | 下拉列表滚动。 |
-| `end-reached` | `bottom` | 滚动到底部。 |
+| `end-reached` | `top \| bottom \| left \| right` | 滚动至边缘时返回方向。 |
 | `search-error` | `unknown` | 异步查询失败。 |
+| `clear` | `void` | 清空输入。 |
 
 | 方法 | 返回值 | 说明 |
 | --- | --- | --- |
@@ -62,6 +72,15 @@
 | `blur()` | `void` | 移除焦点并关闭浮层。 |
 | `close()` | `void` | 收起面板。 |
 | `inputRef` | `HTMLInputElement \| null` | 只读，面板的搜索框或当前输入框。 |
+| `activated` | `boolean` | 候选面板是否已展开。 |
+| `handleSelect(item)` | `void` | 选中一条候选数据。 |
+| `handleKeyEnter(event?)` | `void` | 确认高亮项，未高亮时选第一条可用项。 |
+| `highlightedIndex` | `number` | 高亮下标，-1 表示没有高亮。 |
+| `highlight(index)` | `void` | 高亮并滚动到候选项。 |
+| `loading` | `boolean` | 是否正在获取数据。 |
+| `popperRef` | `HTMLElement \| null` | 候选面板元素。 |
+| `suggestions` | `Option[]` | 当前可选数据。 |
+| `getData(query)` | `void` | 按关键词请求或过滤候选项。 |
 
 | 插槽 | 说明 |
 | --- | --- |
@@ -69,6 +88,10 @@
 | `footer` | 下拉选项下方的说明。 |
 | `empty` | 空列表内容。 |
 | `loading` | 等待返回时的内容。 |
+| `prefix` | 输入框装饰。 |
+| `suffix` | 输入框装饰。 |
+| `prepend` | 输入框装饰。 |
+| `append` | 输入框装饰。 |
 
 ### `cv-option` · `CvOption`
 
@@ -94,7 +117,7 @@
 | --- | --- | --- | --- |
 | `v-model` | `Key[] \| Key[][]` | `空` | 单选返回完整键路径，多选返回路径数组。 |
 | `value / model-value` | `Key[] \| Key[][]` | `空` | 初始值或单向绑定，可用 .value 或 .modelValue 读写。 |
-| `props` | `object` | `—` | 可用 label、value、disabled 和 children 指定数据字段名。 |
+| `props` | `object` | `—` | 可配置字段映射、multiple、emitPath、checkStrictly、expandTrigger、hoverThreshold、showPrefix、checkOnClickNode、checkOnClickLeaf、lazy 和 lazyLoad。 |
 | `placement` | `string` | `自动` | 面板方位和对齐，如 top-start。 |
 | `offset` | `number` | `7` | 面板与触发器间距。 |
 | `name` | `string` | `—` | 内部原生控件名称。 |
@@ -120,13 +143,31 @@
 | `max-collapse-tags` | `number` | `1` | 折叠后最多保留的标签数。 |
 | `suffix-icon` | `string` | `arrow-down` | 下拉图标。 |
 | `id` | `string` | `—` | 宿主元素的 ID。 |
-| `value-on-clear` | `string` | `空字符串` | 清空单选的写入值。 |
+| `value-on-clear` | `unknown \| (() => unknown)` | `空字符串` | 清空单选时写入的值，级联路径和多选清空为数组。 |
 | `automatic-dropdown` | `boolean` | `false` | 聚焦触发器时打开面板。 |
 | `show-last-level` | `boolean` | `false` | 只显示末级名称。 |
 | `placeholder` | `string` | `请选择` | 空值时的占位提示。 |
 | `multiple` | `boolean` | `false` | 允许多选。 |
 | `filterable` | `boolean` | `false` | 显示搜索框，按名称过滤。 |
 | `clearable` | `boolean` | `false` | 提供清空操作。 |
+| `separator` | `string` | ` / ` | 路径分隔符。 |
+| `show-all-levels` | `boolean` | `true` | 显示完整路径。 |
+| `filter-method` | `(option, query) => boolean` | `—` | 自定义候选路径筛选。 |
+| `teleported` | `boolean` | `true` | 默认在浏览器顶层展开。设为 false 时在组件内部定位。 |
+| `append-to` | `string \| Element` | `—` | 指定浮层容器，可传 CSS 选择器或已挂载的元素。 |
+| `popper-options` | `object` | `—` | 支持 placement 以及 offset、flip 两个修饰器的偏移和备选方位。 |
+| `fallback-placements` | `string[]` | `—` | 首选方向空间不足时按顺序尝试的方位。 |
+| `persistent` | `boolean` | `false` | 关闭后在组件内部保留面板节点。 |
+| `popper-style` | `string \| object` | `—` | 设置下拉面板样式，可传 CSS 文本或样式对象。 |
+| `autocomplete` | `string` | `off` | 原生输入框的自动补全策略。 |
+| `effect` | `string` | `light` | dark 使用深色面板。 |
+| `empty-values` | `unknown[]` | `[]` | 认作空值的单选值列表，匹配时显示占位文字。 |
+| `fit-input-width` | `boolean \| number` | `false` | true 跟随触发器宽度，数字指定面板像素宽度。 |
+| `before-filter` | `(query) => boolean \| Promise` | `—` | 筛选前校验。返回 false 或拒绝 Promise 时保留上次结果。 |
+| `show-checked-strategy` | `parent \| child` | `child` | 级联多选全部勾选时，parent 用上层路径汇总显示，绑定值仍为已选叶子。 |
+| `virtual-scroll` | `boolean` | `false` | 仅渲染当前滚动区域附近的级联节点。 |
+| `height` | `number` | `204` | 虚拟滚动时每列可见高度，单位 px。 |
+| `item-size` | `number` | `34` | 虚拟滚动时每项高度，单位 px。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
@@ -138,11 +179,12 @@
 | `focus` | `FocusEvent` | 控件获得焦点。 |
 | `blur` | `FocusEvent` | 控件失去焦点。 |
 | `popup-scroll` | `{ scrollTop, scrollLeft }` | 下拉列表滚动。 |
-| `end-reached` | `bottom` | 滚动到底部。 |
+| `end-reached` | `top \| bottom \| left \| right` | 滚动至边缘时返回方向。 |
 | `search-error` | `unknown` | 异步查询失败。 |
 | `remove-tag` | `Key` | 多选时取消选中。 |
 | `clear` | `新值` | 点击清空图标。 |
 | `expand-change` | `Key[]` | 展开下级时返回当前路径。 |
+| `close` | `—` | 面板收起时触发。 |
 
 | 方法 | 返回值 | 说明 |
 | --- | --- | --- |
@@ -151,6 +193,12 @@
 | `close()` | `void` | 收起面板。 |
 | `inputRef` | `HTMLInputElement \| null` | 只读，面板的搜索框或当前输入框。 |
 | `selectedLabel` | `string \| string[]` | 选中值对应的标签。 |
+| `getCheckedNodes(leafOnly?)` | `TreeNode[]` | 获取选中节点及其 pathValues、pathLabels。 |
+| `cascaderPanelRef` | `CascaderInstance` | 支持查询和清除选中的级联实例。 |
+| `togglePopperVisible(visible?)` | `void` | 切换下拉面板。 |
+| `contentRef` | `HTMLElement \| null` | 面板内容元素。 |
+| `presentText` | `string` | 选中文本。 |
+| `clearCheckedNodes()` | `void` | 清空当前选择并更新绑定值。 |
 
 | 插槽 | 说明 |
 | --- | --- |
@@ -159,6 +207,8 @@
 | `empty` | 空列表内容。 |
 | `loading` | 等待返回时的内容。 |
 | `prefix` | 触发器前缀。 |
+| `tag` | Vue 作用域插槽。显示多选的 labels 和 value。 |
+| `suggestion-item` | Vue 作用域插槽。使用 item 和 index 渲染搜索建议。 |
 
 ### `cv-option` · `CvOption`
 
@@ -191,6 +241,14 @@
 | `show-check-all` | `boolean` | `false` | 显示全选框。自动计算半选，忽略禁用项并遵守 min、max 限制。 |
 | `min` | `number` | `0` | 最少选择数。 |
 | `max` | `number` | `不限` | 最多选择数。 |
+| `aria-label` | `string` | `—` | 选项组名称。 |
+| `validate-event` | `boolean` | `true` | 参与校验。 |
+| `props` | `object` | `—` | 映射选项字段。 |
+| `type` | `string` | `—` | 设为 button 显示按钮选项。 |
+| `fill` | `string` | `—` | 选中背景。 |
+| `text-color` | `string` | `—` | 选中文字颜色。 |
+| `size` | `small \| default \| large` | `—` | 组件尺寸。 |
+| `tag` | `string` | `div` | 分组容器，可用 div、span、section、fieldset 或 article。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
@@ -212,6 +270,17 @@
 | `label` | `string` | `—` | 未填写插槽时的文字。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
 | `indeterminate` | `boolean` | `false` | 显示半选横线，也可通过 .indeterminate 读写。它独立于 checked。 |
+| `id` | `string` | `—` | 宿主标识。 |
+| `aria-label` | `string` | `—` | 无障碍名称。 |
+| `validate-event` | `boolean` | `true` | 参与表单交互校验。 |
+| `size` | `small \| default \| large` | `—` | 组件尺寸。 |
+| `tabindex` | `string` | `—` | 焦点顺序。 |
+| `true-value` | `boolean \| string \| number` | `—` | 自定义勾选或取消时的值。 |
+| `false-value` | `boolean \| string \| number` | `—` | 自定义勾选或取消时的值。 |
+| `true-label` | `boolean \| string \| number` | `—` | 自定义勾选或取消时的值。 |
+| `false-label` | `boolean \| string \| number` | `—` | 自定义勾选或取消时的值。 |
+| `aria-controls` | `string` | `—` | 关联的元素 ID。 |
+| `controls` | `string` | `—` | 半选时关联受控元素的 ID。与 aria-controls 同时提供时优先使用 aria-controls。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
@@ -233,11 +302,15 @@
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `v-model` | `string` | `#409eff` | 十六进制颜色，开启透明度时也可用八位色值。 |
+| `v-model` | `string` | `#409eff` | 颜色值。使用 color-format 控制写回格式。 |
 | `value / model-value` | `string` | `#409eff` | 初始值或单向绑定，可用 .value 或 .modelValue 读写。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
-| `show-alpha` | `boolean` | `false` | 显示透明度通道并输出八位十六进制颜色。 |
-| `border` | `boolean` | `false` | 显示面板边框。 |
+| `validate-event` | `boolean` | `true` | 参与表单交互校验。 |
+| `show-alpha` | `boolean` | `false` | 显示透明度通道，默认输出 rgba 格式。 |
+| `color-format` | `string` | `hex` | 支持 hex、hex3、hex4、hex6、hex8、rgb、prgb、hsl、hsv 和常见颜色名 name。 |
+| `border` | `boolean` | `true` | 显示面板边框。 |
+| `hue-slider-class` | `string \| object \| array` | `—` | 色相滑块附加类名。 |
+| `hue-slider-style` | `string \| object \| array` | `—` | 色相滑块样式。 |
 | `predefine` | `string[]` | `内置 6 色` | 面板底部可点击的预设颜色。 |
 
 | 事件 | 参数 | 说明 |
@@ -245,6 +318,17 @@
 | `update:modelValue` | `string` | 交互产生新值，v-model 据此回写。 |
 | `input` | `string` | 值更新时触发。 |
 | `change` | `string` | 选定或确认修改时触发。 |
+| `active-change` | `string` | 调节颜色时返回当前色值。 |
+
+| 方法 | 返回值 | 说明 |
+| --- | --- | --- |
+| `color` | `string` | 当前十六进制颜色。 |
+| `inputRef` | `HTMLInputElement` | 颜色文本框。 |
+| `update()` | `void` | 按当前颜色重绘面板。 |
+
+| 插槽 | 说明 |
+| --- | --- |
+| `footer` | 面板底部的自定义内容。 |
 
 <a id="color-picker"></a>
 
@@ -256,20 +340,48 @@
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `v-model` | `string` | `#409eff` | 十六进制颜色，开启透明度时也可用八位色值。 |
+| `v-model` | `string` | `#409eff` | 颜色值。使用 color-format 控制写回格式。 |
 | `value / model-value` | `string` | `#409eff` | 初始值或单向绑定，可用 .value 或 .modelValue 读写。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
-| `show-alpha` | `boolean` | `false` | 显示透明度通道并输出八位十六进制颜色。 |
+| `validate-event` | `boolean` | `true` | 启用表单交互校验。 |
+| `label` | `string` | `—` | 控件的无障碍名称。 |
+| `show-alpha` | `boolean` | `false` | 显示透明度通道，默认输出 rgba 格式。 |
+| `color-format` | `string` | `hex` | 支持 hex、hex3、hex4、hex6、hex8、rgb、prgb、hsl、hsv 和常见颜色名 name。 |
 | `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
+| `clearable` | `boolean` | `true` | 显示清空按钮。 |
+| `empty-values` | `unknown[]` | `["", null, undefined]` | 视为空值的取值列表。 |
+| `value-on-clear` | `unknown \| (() => unknown)` | `空字符串` | 清空时写回的值，支持函数。 |
+| `popper-class` | `string \| object \| array` | `—` | 弹层附加类名。 |
+| `popper-style` | `string \| object \| array` | `—` | 弹层样式。 |
+| `aria-label` | `string` | `—` | 选择按钮的可访问名称。 |
+| `tabindex` | `string` | `0` | 键盘访问顺序。 |
 | `predefine` | `string[]` | `内置 6 色` | 面板底部可点击的预设颜色。 |
 | `v-model:visible` | `boolean` | `false` | 双向绑定浮层可见性。单向控制可用 :visible，JS 属性为 popupVisible。 |
+| `teleported` | `boolean` | `true` | 默认在浏览器顶层展开。设为 false 时在组件内部定位。 |
+| `append-to` | `string \| Element` | `—` | 指定浮层容器，可传 CSS 选择器或已挂载的元素。 |
+| `popper-options` | `object` | `—` | 支持 placement 以及 offset、flip 两个修饰器的偏移和备选方位。 |
+| `fallback-placements` | `string[]` | `—` | 首选方向空间不足时按顺序尝试的方位。 |
+| `persistent` | `boolean` | `false` | 关闭后在组件内部保留面板节点。 |
+| `id` | `string` | `—` | 触发按钮的标识。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
 | `update:modelValue` | `string` | 交互产生新值，v-model 据此回写。 |
 | `input` | `string` | 值更新时触发。 |
 | `change` | `string` | 选定或确认修改时触发。 |
+| `active-change` | `string` | 调节颜色时返回当前色值。 |
 | `visible-change` | `boolean` | 浮层显示或隐藏。 |
+| `clear` | `unknown` | 清空颜色。 |
+| `focus` | `FocusEvent` | 获得焦点。 |
+| `blur` | `FocusEvent` | 失去焦点。 |
+
+| 方法 | 返回值 | 说明 |
+| --- | --- | --- |
+| `color` | `string` | 当前十六进制颜色。 |
+| `focus()` | `void` | 聚焦控件。 |
+| `blur()` | `void` | 移除焦点。 |
+| `show()` | `void` | 展开颜色面板。 |
+| `hide()` | `void` | 收起颜色面板。 |
 
 <a id="date-picker-panel"></a>
 
@@ -281,12 +393,46 @@
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `v-model` | `string \| Date` | `今天` | 输入日期或 Date 对象，选中后返回 YYYY-MM-DD 字符串。 |
-| `value / model-value` | `string \| Date` | `今天` | 初始值或单向绑定，可用 .value 或 .modelValue 读写。 |
-| `min` | `string` | `—` | 最早可选日期。 |
-| `max` | `string` | `—` | 最晚可选日期。 |
+| `v-model` | `string \| Date \| number \| 数组` | `空` | 内联选择，支持单日、多个日期和起止区间，区间为起止值数组。 |
+| `value / model-value` | `string \| Date \| number \| 数组` | `空` | 初始值或单向绑定，可用 .value 或 .modelValue 读写。 |
+| `type` | `date \| dates \| daterange \| month \| months \| monthrange \| year \| years \| yearrange \| quarter \| quarters \| quarterrange \| week \| datetime \| datetimerange` | `date` | 日期输入模式，含 range 时启用区间。 |
+| `default-value` | `Date \| string \| 数组` | `—` | 没有选中值时打开面板的初始日期或时间。 |
+| `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
+| `id` | `string` | `—` | 控件标识。 |
+| `name` | `string` | `—` | 输入框名称。 |
+| `format` | `string` | `—` | 输入框的显示格式，例如 YYYY/MM/DD 或 HH:mm:ss。 |
+| `value-format` | `string` | `—` | 绑定值的格式。x 表示毫秒时间戳，X 表示秒时间戳。 |
+| `start-placeholder` | `string` | `—` | 区间起点提示。 |
+| `end-placeholder` | `string` | `—` | 区间终点提示。 |
+| `range-separator` | `string` | `至` | 区间分隔文字。 |
+| `aria-label` | `string` | `—` | 无障碍名称。 |
+| `tabindex` | `number` | `0` | 输入框的焦点顺序。 |
+| `clear-icon` | `string` | `—` | 清空按钮图标。 |
+| `validate-event` | `boolean` | `true` | 参与表单校验。 |
+| `editable` | `boolean` | `true` | 允许手动输入。 |
+| `empty-values` | `unknown[]` | `—` | 视为空的值。 |
+| `value-on-clear` | `unknown \| Function` | `—` | 清空时写入的值。 |
+| `single-panel` | `boolean` | `false` | 使用单面板依次选择区间起点和终点。 |
+| `unlink-panels` | `boolean` | `false` | 允许区间的左右面板独立切换年月。 |
+| `date-format` | `string` | `—` | 日期部分显示格式。 |
+| `time-format` | `string` | `—` | 时间部分显示格式。 |
+| `default-time` | `Date \| Date[]` | `—` | 选择日期时带入的时间。 |
+| `shortcuts` | `{ text, value }[]` | `—` | 快捷项，可使用固定日期或返回日期的函数。 |
+| `disabled-date` | `(date) => boolean` | `—` | 指定不可选日期。 |
+| `cell-class-name` | `(date) => string` | `—` | 生成日期单元格类名。 |
+| `show-week-number` | `boolean` | `false` | 显示周数。 |
+| `prefix-icon` | `string` | `—` | 更换触发按钮的图标。 |
+| `is-range` | `boolean` | `false` | 显示起止两个输入框，选定开始后自动切换到结束。 |
+| `placeholder` | `string` | `按模式显示日期或时间提示` | 空值时的占位提示。 |
+| `min` | `string` | `—` | 下限，格式与输入模式一致。 |
+| `max` | `string` | `—` | 上限，格式与输入模式一致。 |
+| `clearable` | `boolean` | `true` | 显示清除按钮。 |
+| `readonly` | `boolean` | `false` | 只读，阻止修改。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
-| `border` | `boolean` | `false` | 显示面板边框。 |
+| `label` | `string` | `—` | 控件的无障碍名称。 |
+| `border` | `boolean` | `true` | 显示面板边框。 |
+| `show-footer` | `boolean` | `false` | 显示面板操作栏。 |
+| `show-confirm` | `boolean` | `false` | 显示确认按钮。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
@@ -295,14 +441,25 @@
 | `change` | `string \| Date` | 选定或确认修改时触发。 |
 | `select` | `string` | 点击日期后返回选中日期。 |
 | `panel-change` | `string` | 切月或回到今天时返回面板日期。 |
+| `calendar-change` | `Date[]` | 选择区间时触发。 |
+| `clear` | `unknown` | 清空选中值。 |
 
 | 方法 | 返回值 | 说明 |
 | --- | --- | --- |
-| `selectDate(key)` | `void` | 传入 prev-month、next-month 切月，或 today 选中今天。 |
+| `selectDate(key)` | `void` | 使用 prev-month、next-month 切月，prev-year、next-year 切年，today 回到今天。 |
+| `selectedDay` | `Date` | 当前选中日期。 |
+| `pickDay(date)` | `void` | 传入日期或日期字符串选中某天。 |
+| `calculateValidatedDateRange(start, end)` | `[Date, Date][]` | 将同月或相邻月份的日期区间补全为周并分段。 |
 
 | 插槽 | 说明 |
 | --- | --- |
-| `YYYY-MM-DD` | 指定日期的附加内容，例如 slot="2026-05-08"。 |
+| `range-separator` | 自定义区间分隔内容。 |
+| `YYYY-MM-DD` | 在指定日期上追加标记。 |
+| `prev-month` | 日期面板切换按钮内容。 |
+| `next-month` | 日期面板切换按钮内容。 |
+| `prev-year` | 日期面板切换按钮内容。 |
+| `next-year` | 日期面板切换按钮内容。 |
+| `默认` | Vue 作用域插槽。自定义日期格，参数为 date、text、isCurrent 和 type。 |
 
 <a id="date-picker"></a>
 
@@ -314,33 +471,83 @@
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `v-model` | `string \| [string, string]` | `空` | 日期为 YYYY-MM-DD，年月为 YYYY-MM，周为 YYYY-Www，区间为起止值数组。 |
-| `value / model-value` | `string \| [string, string]` | `空` | 初始值或单向绑定，可用 .value 或 .modelValue 读写。 |
-| `type` | `date \| daterange \| month \| monthrange \| year \| yearrange \| week \| datetime \| datetimerange` | `date` | 日期输入模式，含 range 时启用区间。 |
-| `default-value` | `string` | `—` | 没有选中值时打开面板的初始日期或时间。 |
-| `format` | `string` | `—` | YYYY/MM/DD 或 YYYY/MM/DD HH:mm 以斜线展示日期，不改变模型。 |
+| `v-model` | `string \| Date \| number \| 数组` | `空` | 日期为 YYYY-MM-DD，年月为 YYYY-MM，周为 YYYY-Www，区间为起止值数组。 |
+| `value / model-value` | `string \| Date \| number \| 数组` | `空` | 初始值或单向绑定，可用 .value 或 .modelValue 读写。 |
+| `type` | `date \| dates \| daterange \| month \| months \| monthrange \| year \| years \| yearrange \| quarter \| quarters \| quarterrange \| week \| datetime \| datetimerange` | `date` | 日期输入模式，含 range 时启用区间。 |
+| `default-value` | `Date \| string \| 数组` | `—` | 没有选中值时打开面板的初始日期或时间。 |
+| `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
+| `id` | `string` | `—` | 控件标识。 |
+| `name` | `string` | `—` | 输入框名称。 |
+| `format` | `string` | `—` | 输入框的显示格式，例如 YYYY/MM/DD 或 HH:mm:ss。 |
+| `value-format` | `string` | `—` | 绑定值的格式。x 表示毫秒时间戳，X 表示秒时间戳。 |
+| `start-placeholder` | `string` | `—` | 区间起点提示。 |
+| `end-placeholder` | `string` | `—` | 区间终点提示。 |
+| `range-separator` | `string` | `至` | 区间分隔文字。 |
+| `aria-label` | `string` | `—` | 无障碍名称。 |
+| `tabindex` | `number` | `0` | 输入框的焦点顺序。 |
+| `placement` | `string` | `—` | 面板弹出位置。 |
+| `popper-class` | `string` | `—` | 附加到面板的类名。 |
+| `popper-style` | `object` | `—` | 面板的内联样式。 |
+| `clear-icon` | `string` | `—` | 清空按钮图标。 |
+| `validate-event` | `boolean` | `true` | 参与表单校验。 |
+| `editable` | `boolean` | `true` | 允许手动输入。 |
+| `automatic-dropdown` | `boolean` | `true` | 聚焦时自动展开。 |
+| `empty-values` | `unknown[]` | `—` | 视为空的值。 |
+| `value-on-clear` | `unknown \| Function` | `—` | 清空时写入的值。 |
+| `single-panel` | `boolean` | `false` | 使用单面板依次选择区间起点和终点。 |
+| `unlink-panels` | `boolean` | `false` | 允许区间的左右面板独立切换年月。 |
+| `date-format` | `string` | `—` | 日期部分显示格式。 |
+| `time-format` | `string` | `—` | 时间部分显示格式。 |
+| `default-time` | `Date \| Date[]` | `—` | 选择日期时带入的时间。 |
+| `shortcuts` | `{ text, value }[]` | `—` | 快捷项，可使用固定日期或返回日期的函数。 |
+| `disabled-date` | `(date) => boolean` | `—` | 指定不可选日期。 |
+| `cell-class-name` | `(date) => string` | `—` | 生成日期单元格类名。 |
+| `show-week-number` | `boolean` | `false` | 显示周数。 |
+| `show-footer` | `boolean` | `true` | 启用多选面板的底部操作。 |
+| `show-confirm` | `boolean` | `true` | 显示多选确认按钮。 |
 | `prefix-icon` | `string` | `—` | 更换触发按钮的图标。 |
 | `is-range` | `boolean` | `false` | 显示起止两个输入框，选定开始后自动切换到结束。 |
 | `v-model:visible` | `boolean` | `false` | 双向绑定浮层可见性。单向控制可用 :visible，JS 属性为 popupVisible。 |
 | `placeholder` | `string` | `按模式显示日期或时间提示` | 空值时的占位提示。 |
 | `min` | `string` | `—` | 下限，格式与输入模式一致。 |
 | `max` | `string` | `—` | 上限，格式与输入模式一致。 |
-| `clearable` | `boolean` | `false` | 提供清空操作。 |
+| `clearable` | `boolean` | `true` | 显示清除按钮。 |
 | `readonly` | `boolean` | `false` | 只读，阻止修改。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
 | `label` | `string` | `—` | 控件的无障碍名称。 |
+| `teleported` | `boolean` | `true` | 默认在浏览器顶层展开。设为 false 时在组件内部定位。 |
+| `append-to` | `string \| Element` | `—` | 指定浮层容器，可传 CSS 选择器或已挂载的元素。 |
+| `popper-options` | `object` | `—` | 支持 placement 以及 offset、flip 两个修饰器的偏移和备选方位。 |
+| `fallback-placements` | `string[]` | `—` | 首选方向空间不足时按顺序尝试的方位。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| `update:modelValue` | `string \| [string, string]` | 交互产生新值，v-model 据此回写。 |
-| `input` | `string \| [string, string]` | 值更新时触发。 |
-| `change` | `string \| [string, string]` | 选定或确认修改时触发。 |
+| `update:modelValue` | `string \| Date \| number \| 数组` | 交互产生新值，v-model 据此回写。 |
+| `input` | `string \| Date \| number \| 数组` | 值更新时触发。 |
+| `change` | `string \| Date \| number \| 数组` | 选定或确认修改时触发。 |
 | `visible-change` | `boolean` | 浮层显示或隐藏。 |
-| `clear` | `string \| [string, string]` | 点击清除按钮后触发。 |
+| `clear` | `unknown` | 清空后触发。 |
+| `focus` | `FocusEvent` | 获得焦点。 |
+| `blur` | `FocusEvent` | 失去焦点。 |
+| `calendar-change` | `Date[]` | 区间选择变化。 |
+| `panel-change` | `{ date, mode, view }` | 浏览其他年月时触发。 |
+
+| 方法 | 返回值 | 说明 |
+| --- | --- | --- |
+| `focus()` | `void` | 聚焦控件。 |
+| `blur()` | `void` | 移除焦点。 |
+| `handleOpen()` | `void` | 展开浮层。 |
+| `handleClose()` | `void` | 关闭浮层。 |
 
 | 插槽 | 说明 |
 | --- | --- |
+| `range-separator` | 自定义区间分隔内容。 |
 | `YYYY-MM-DD` | 在指定日期上追加标记。 |
+| `prev-month` | 日期面板切换按钮内容。 |
+| `next-month` | 日期面板切换按钮内容。 |
+| `prev-year` | 日期面板切换按钮内容。 |
+| `next-year` | 日期面板切换按钮内容。 |
+| `默认` | Vue 作用域插槽。自定义日期格，参数为 date、text、isCurrent 和 type。 |
 
 <a id="datetime-picker"></a>
 
@@ -352,33 +559,88 @@
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `v-model` | `string \| [string, string]` | `空` | 本地时间 YYYY-MM-DDTHH:mm，区间为起止值数组。 |
-| `value / model-value` | `string \| [string, string]` | `空` | 初始值或单向绑定，可用 .value 或 .modelValue 读写。 |
+| `v-model` | `string \| Date \| number \| 数组` | `空` | 本地时间 YYYY-MM-DDTHH:mm，区间为起止值数组。 |
+| `value / model-value` | `string \| Date \| number \| 数组` | `空` | 初始值或单向绑定，可用 .value 或 .modelValue 读写。 |
 | `type` | `datetime \| datetimerange` | `datetime` | 日期输入模式，含 range 时启用区间。 |
-| `default-value` | `string` | `—` | 没有选中值时打开面板的初始日期或时间。 |
-| `format` | `string` | `—` | YYYY/MM/DD 或 YYYY/MM/DD HH:mm 以斜线展示日期，不改变模型。 |
+| `default-value` | `Date \| string \| 数组` | `—` | 没有选中值时打开面板的初始日期或时间。 |
+| `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
+| `id` | `string` | `—` | 控件标识。 |
+| `name` | `string` | `—` | 输入框名称。 |
+| `format` | `string` | `—` | 输入框的显示格式，例如 YYYY/MM/DD 或 HH:mm:ss。 |
+| `value-format` | `string` | `—` | 绑定值的格式。x 表示毫秒时间戳，X 表示秒时间戳。 |
+| `start-placeholder` | `string` | `—` | 区间起点提示。 |
+| `end-placeholder` | `string` | `—` | 区间终点提示。 |
+| `range-separator` | `string` | `至` | 区间分隔文字。 |
+| `aria-label` | `string` | `—` | 无障碍名称。 |
+| `tabindex` | `number` | `0` | 输入框的焦点顺序。 |
+| `placement` | `string` | `—` | 面板弹出位置。 |
+| `popper-class` | `string` | `—` | 附加到面板的类名。 |
+| `popper-style` | `object` | `—` | 面板的内联样式。 |
+| `clear-icon` | `string` | `—` | 清空按钮图标。 |
+| `validate-event` | `boolean` | `true` | 参与表单校验。 |
+| `show-now` | `boolean` | `true` | 提供选择此刻的快捷操作。 |
+| `editable` | `boolean` | `true` | 允许手动输入。 |
+| `automatic-dropdown` | `boolean` | `true` | 聚焦时自动展开。 |
+| `empty-values` | `unknown[]` | `—` | 视为空的值。 |
+| `value-on-clear` | `unknown \| Function` | `—` | 清空时写入的值。 |
+| `single-panel` | `boolean` | `false` | 使用单面板依次选择区间起点和终点。 |
+| `unlink-panels` | `boolean` | `false` | 允许区间的左右面板独立切换年月。 |
+| `date-format` | `string` | `—` | 日期部分显示格式。 |
+| `time-format` | `string` | `—` | 时间部分显示格式。 |
+| `default-time` | `Date \| Date[]` | `—` | 选择日期时带入的时间。 |
+| `shortcuts` | `{ text, value }[]` | `—` | 快捷项，可使用固定日期或返回日期的函数。 |
+| `disabled-date` | `(date) => boolean` | `—` | 指定不可选日期。 |
+| `cell-class-name` | `(date) => string` | `—` | 生成日期单元格类名。 |
+| `show-week-number` | `boolean` | `false` | 显示周数。 |
+| `show-footer` | `boolean` | `true` | 启用多选面板的底部操作。 |
+| `show-confirm` | `boolean` | `true` | 显示多选确认按钮。 |
+| `arrow-control` | `boolean` | `false` | 使用箭头增减时间。 |
+| `disabled-hours` | `(role, other) => number[]` | `—` | 返回禁用的小时。 |
+| `disabled-minutes` | `(hour, role, other) => number[]` | `—` | 返回禁用的分钟。 |
+| `disabled-seconds` | `(hour, minute, role, other) => number[]` | `—` | 返回禁用的秒。 |
 | `prefix-icon` | `string` | `—` | 更换触发按钮的图标。 |
 | `is-range` | `boolean` | `false` | 显示起止两个输入框，选定开始后自动切换到结束。 |
 | `v-model:visible` | `boolean` | `false` | 双向绑定浮层可见性。单向控制可用 :visible，JS 属性为 popupVisible。 |
 | `placeholder` | `string` | `按模式显示日期或时间提示` | 空值时的占位提示。 |
 | `min` | `string` | `—` | 下限，格式与输入模式一致。 |
 | `max` | `string` | `—` | 上限，格式与输入模式一致。 |
-| `clearable` | `boolean` | `false` | 提供清空操作。 |
+| `clearable` | `boolean` | `true` | 显示清除按钮。 |
 | `readonly` | `boolean` | `false` | 只读，阻止修改。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
 | `label` | `string` | `—` | 控件的无障碍名称。 |
+| `teleported` | `boolean` | `true` | 默认在浏览器顶层展开。设为 false 时在组件内部定位。 |
+| `append-to` | `string \| Element` | `—` | 指定浮层容器，可传 CSS 选择器或已挂载的元素。 |
+| `popper-options` | `object` | `—` | 支持 placement 以及 offset、flip 两个修饰器的偏移和备选方位。 |
+| `fallback-placements` | `string[]` | `—` | 首选方向空间不足时按顺序尝试的方位。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| `update:modelValue` | `string \| [string, string]` | 交互产生新值，v-model 据此回写。 |
-| `input` | `string \| [string, string]` | 值更新时触发。 |
-| `change` | `string \| [string, string]` | 选定或确认修改时触发。 |
+| `update:modelValue` | `string \| Date \| number \| 数组` | 交互产生新值，v-model 据此回写。 |
+| `input` | `string \| Date \| number \| 数组` | 值更新时触发。 |
+| `change` | `string \| Date \| number \| 数组` | 选定或确认修改时触发。 |
 | `visible-change` | `boolean` | 浮层显示或隐藏。 |
-| `clear` | `string \| [string, string]` | 点击清除按钮后触发。 |
+| `clear` | `unknown` | 清空后触发。 |
+| `focus` | `FocusEvent` | 获得焦点。 |
+| `blur` | `FocusEvent` | 失去焦点。 |
+| `calendar-change` | `Date[]` | 区间选择变化。 |
+| `panel-change` | `{ date, mode, view }` | 浏览其他年月时触发。 |
+
+| 方法 | 返回值 | 说明 |
+| --- | --- | --- |
+| `focus()` | `void` | 聚焦控件。 |
+| `blur()` | `void` | 移除焦点。 |
+| `handleOpen()` | `void` | 展开浮层。 |
+| `handleClose()` | `void` | 关闭浮层。 |
 
 | 插槽 | 说明 |
 | --- | --- |
+| `range-separator` | 自定义区间分隔内容。 |
 | `YYYY-MM-DD` | 在指定日期上追加标记。 |
+| `prev-month` | 日期面板切换按钮内容。 |
+| `next-month` | 日期面板切换按钮内容。 |
+| `prev-year` | 日期面板切换按钮内容。 |
+| `next-year` | 日期面板切换按钮内容。 |
+| `默认` | Vue 作用域插槽。自定义日期格，参数为 date、text、isCurrent 和 type。 |
 
 <a id="form"></a>
 
@@ -411,14 +673,14 @@
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| `validate` | `boolean` | 整体校验结束。 |
+| `validate` | `{ prop, valid, message }` | 单个字段校验完成。Vue 的 @validate 依次接收字段名、结果和错误信息。 |
 | `submit` | `object` | 点击 native-type=submit 且校验通过，返回字段对象。 |
 | `reset` | `object` | 恢复初始值后的字段对象。 |
 
 | 方法 | 返回值 | 说明 |
 | --- | --- | --- |
-| `validate(callback?)` | `Promise<boolean>` | 校验所有字段，可传入 (ok: boolean) => void。 |
-| `validateField(props)` | `Promise<boolean>` | 仅验证指定字段，支持字段名或名称数组。 |
+| `validate(callback?)` | `Promise<boolean>` | 校验所有字段。回调接收 (valid, fields)，失败时 fields 按字段名分组。省略回调时，成功返回 true，失败的 Promise 以错误字段对象拒绝。 |
+| `validateField(props?, callback?)` | `Promise<boolean>` | 校验指定字段，支持字段名或名称数组。回调与 validate 相同。 |
 | `setInitialValues(data)` | `void` | 设置指定字段的重置值，当前输入不变。 |
 | `resetFields(props?)` | `void` | 恢复初始值并触发 reset，可指定字段。 |
 | `clearValidate(props?)` | `void` | 清除错误，保留当前输入。 |
@@ -434,7 +696,7 @@
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `prop` | `string` | `—` | 字段键，需与数据和校验规则一致。 |
+| `prop` | `string \| string[]` | `—` | 字段路径，例如 contacts.0.email 或对应的路径数组。 |
 | `for` | `string` | `—` | 标签关联的控件 ID。 |
 | `inline-message` | `boolean` | `false` | 在字段旁显示错误信息。 |
 | `validate-status` | `success \| error \| validating` | `—` | 手动设置展示状态。 |
@@ -457,7 +719,7 @@
 | `validateMessage` | `string` | 当前错误信息。 |
 | `validateState` | `string` | 当前校验状态。 |
 | `setInitialValue(value)` | `void` | 设置当前项下次重置时使用的值。 |
-| `validate()` | `Promise<boolean>` | 校验当前字段。 |
+| `validate(trigger?, callback?)` | `Promise<boolean>` | 按 blur、change 或 input 触发时机校验，空字符串检查全部规则。回调接收结果和错误字段。 |
 | `clearValidate()` | `void` | 移除字段错误。 |
 | `resetField()` | `void` | 单独恢复当前字段的初始值。 |
 | `focus(options?)` | `void` | 将焦点移至本项的可用控件。 |
@@ -576,17 +838,38 @@
 | `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
 | `label` | `string` | `—` | 控件的无障碍名称。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
+| `id` | `string` | `—` | 宿主标识。 |
+| `aria-label` | `string` | `—` | 无障碍名称。 |
+| `validate-event` | `boolean` | `true` | 参与表单交互校验。 |
+| `readonly` | `boolean` | `false` | 只读。 |
+| `placeholder` | `string` | `—` | 空值提示。 |
+| `value-on-clear` | `number \| min \| max \| null` | `—` | 清空时写回的值。 |
+| `inputmode` | `string` | `decimal` | 输入法键盘模式。 |
+| `align` | `string` | `center` | 文本对齐方式。 |
+| `disabled-scientific` | `boolean` | `false` | 限制科学计数法输入。 |
+| `tabindex` | `number` | `0` | 焦点顺序。 |
+| `formatter` | `(number) => string` | `—` | 格式化显示文本。 |
+| `parser` | `(string) => number` | `—` | 把文本转换为数字。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
 | `update:modelValue` | `number` | 交互产生新值，v-model 据此回写。 |
 | `input` | `number` | 值更新时触发。 |
 | `change` | `number` | 选定或确认修改时触发。 |
+| `focus` | `FocusEvent` | 获得焦点。 |
+| `blur` | `FocusEvent` | 失去焦点。 |
+
+| 方法 | 返回值 | 说明 |
+| --- | --- | --- |
+| `focus()` | `void` | 聚焦控件。 |
+| `blur()` | `void` | 移除焦点。 |
 
 | 插槽 | 说明 |
 | --- | --- |
 | `prefix` | 前缀 |
 | `suffix` | 后缀 |
+| `decrease-icon` | 减少图标。 |
+| `increase-icon` | 增加图标。 |
 
 <a id="input-tag"></a>
 
@@ -608,6 +891,24 @@
 | `placeholder` | `string` | `回车添加` | 空值时的占位提示。 |
 | `max` | `number` | `不限` | 最多可添加的标签数。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
+| `id` | `string` | `—` | 宿主标识。 |
+| `aria-label` | `string` | `—` | 无障碍名称。 |
+| `validate-event` | `boolean` | `true` | 参与表单交互校验。 |
+| `readonly` | `boolean` | `false` | 只读。 |
+| `autofocus` | `boolean` | `false` | 自动聚焦。 |
+| `autocomplete` | `string` | `off` | 自动完成方式。 |
+| `tabindex` | `number` | `0` | 焦点顺序。 |
+| `maxlength` | `number` | `—` | 最大字符数。 |
+| `minlength` | `number` | `—` | 最小字符数。 |
+| `tag-type` | `string` | `—` | 标签颜色类型。 |
+| `tag-effect` | `string` | `—` | 标签主题。 |
+| `effect` | `string` | `—` | 未设置 tag-effect 时的主题。 |
+| `draggable` | `boolean` | `false` | 允许拖拽调整顺序。 |
+| `delimiter` | `string` | `—` | 确认时按分隔符批量添加。 |
+| `collapse-tags` | `boolean` | `false` | 折叠超出显示数量的标签。 |
+| `max-collapse-tags` | `number` | `1` | 最多可见标签。 |
+| `collapse-tags-tooltip` | `boolean` | `false` | 悬停查看折叠标签。 |
+| `save-on-blur` | `boolean` | `false` | 失去焦点时保存输入。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
@@ -616,11 +917,21 @@
 | `change` | `string[]` | 选定或确认修改时触发。 |
 | `add-tag` | `string` | 按回车添加的文本。 |
 | `remove-tag` | `string` | 被移除的文本。 |
+| `focus` | `FocusEvent` | 获得焦点。 |
+| `blur` | `FocusEvent` | 失去焦点。 |
+| `drag-tag` | `{ from, to, value }` | 拖拽完成。 |
+| `clear` | `void` | 清除全部标签。 |
+
+| 方法 | 返回值 | 说明 |
+| --- | --- | --- |
+| `focus()` | `void` | 聚焦控件。 |
+| `blur()` | `void` | 移除焦点。 |
 
 | 插槽 | 说明 |
 | --- | --- |
 | `prefix` | 前缀 |
 | `suffix` | 后缀 |
+| `tag` | 首个标签，后续项可使用 tag-1 等。 |
 
 <a id="input-otp"></a>
 
@@ -640,6 +951,12 @@
 | `length` | `number` | `6` | 输入框数量，1 至 20。 |
 | `mask` | `boolean` | `false` | 以密码形式显示。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
+| `id` | `string` | `—` | 宿主标识。 |
+| `aria-label` | `string` | `—` | 无障碍名称。 |
+| `validate-event` | `boolean` | `true` | 参与表单交互校验。 |
+| `validator` | `(char, index) => boolean` | `—` | 逐位判断是否允许输入。 |
+| `inputmode` | `string` | `numeric` | 软键盘模式。 |
+| `type` | `outlined \| filled \| underlined` | `outlined` | 输入框外观。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
@@ -647,6 +964,18 @@
 | `input` | `string` | 值更新时触发。 |
 | `change` | `string` | 选定或确认修改时触发。 |
 | `finish` | `string` | 输入达到指定位数时返回完整内容。 |
+| `focus` | `FocusEvent` | 获得焦点。 |
+| `blur` | `FocusEvent` | 失去焦点。 |
+
+| 方法 | 返回值 | 说明 |
+| --- | --- | --- |
+| `inputRefs` | `HTMLInputElement[]` | 各位输入框。 |
+| `focus(index?)` | `void` | 聚焦指定位置，默认首位。 |
+| `blur()` | `void` | 移除焦点。 |
+
+| 插槽 | 说明 |
+| --- | --- |
+| `separator` | 两组数字间的分隔内容。 |
 
 <a id="mention"></a>
 
@@ -658,7 +987,7 @@
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `v-model` | `string` | `空` | 完整文本，选择候选后替换末尾的 @关键字。 |
+| `v-model` | `string` | `空` | 输入完整文本。选中后从当前触发符到光标处替换为候选值，保留光标后的内容。 |
 | `value / model-value` | `string` | `空` | 初始值或单向绑定，可用 .value 或 .modelValue 读写。 |
 | `props` | `object` | `—` | 可用 label、value、disabled 和 children 指定数据字段名。 |
 | `placement` | `string` | `自动` | 面板方位和对齐，如 top-start。 |
@@ -681,30 +1010,50 @@
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
 | `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
 | `placeholder` | `string` | `请输入` | 空值时的占位提示。 |
-| `prefix` | `string` | `@` | 触发提及的字符。 |
+| `prefix` | `string \| string[]` | `@` | 触发提及的单字符，多个触发符可传数组。 |
 | `split` | `string` | `空格` | 选中后添加的分隔符。 |
-| `filter-option` | `(query, item) => boolean` | `—` | 自定义候选筛选。 |
+| `filter-option` | `false \| ((query, item) => boolean)` | `—` | 自定义筛选，传 false 由业务端提供候选项。 |
+| `teleported` | `boolean` | `true` | 默认在浏览器顶层展开。设为 false 时在组件内部定位。 |
+| `append-to` | `string \| Element` | `—` | 指定浮层容器，可传 CSS 选择器或已挂载的元素。 |
+| `popper-options` | `object` | `—` | 支持 placement 以及 offset、flip 两个修饰器的偏移和备选方位。 |
+| `fallback-placements` | `string[]` | `—` | 首选方向空间不足时按顺序尝试的方位。 |
+| `persistent` | `boolean` | `false` | 关闭后在组件内部保留面板节点。 |
+| `popper-style` | `string \| object` | `—` | 设置下拉面板样式，可传 CSS 文本或样式对象。 |
+| `autocomplete` | `string` | `off` | 原生输入框的自动补全策略。 |
+| `type` | `text \| textarea` | `text` | 单行或多行输入。 |
+| `rows` | `number` | `2` | 多行输入框显示行数。 |
+| `maxlength` | `number` | `—` | 输入文本的最大长度。 |
+| `readonly` | `boolean` | `false` | 只读，不能修改内容。 |
+| `clearable` | `boolean` | `false` | 允许清空内容。 |
+| `whole` | `boolean` | `false` | 在提及末尾按退格键，整体删除匹配候选项的提及和分隔符。 |
+| `check-is-whole` | `(pattern, prefix) => boolean` | `—` | 自定义是否整体删除，优先于 whole。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
 | `update:modelValue` | `string` | 交互产生新值，v-model 据此回写。 |
 | `input` | `string` | 值更新时触发。 |
 | `change` | `string` | 选定或确认修改时触发。 |
-| `select` | `Option` | 返回选中的对象，包含 label 与 value。 |
+| `select` | `Option & { prefix: string }` | 选中的候选项和本次触发符。 |
 | `visible-change` | `boolean` | 浮层显示或隐藏。 |
 | `focus` | `FocusEvent` | 控件获得焦点。 |
 | `blur` | `FocusEvent` | 控件失去焦点。 |
 | `popup-scroll` | `{ scrollTop, scrollLeft }` | 下拉列表滚动。 |
-| `end-reached` | `bottom` | 滚动到底部。 |
+| `end-reached` | `top \| bottom \| left \| right` | 滚动至边缘时返回方向。 |
 | `search-error` | `unknown` | 异步查询失败。 |
 | `search` | `string` | 提及关键词发生变化。 |
+| `clear` | `string` | 清空输入框。 |
+| `whole-remove` | `{ pattern, prefix }` | 退格键整体移除提及时返回已删除的关键词和触发符。 |
 
 | 方法 | 返回值 | 说明 |
 | --- | --- | --- |
 | `focus()` | `void` | 聚焦当前控件。 |
 | `blur()` | `void` | 移除焦点并关闭浮层。 |
 | `close()` | `void` | 收起面板。 |
-| `inputRef` | `HTMLInputElement \| null` | 只读，面板的搜索框或当前输入框。 |
+| `inputRef` | `HTMLInputElement \| HTMLTextAreaElement` | 原生输入控件。 |
+| `input` | `HTMLInputElement \| HTMLTextAreaElement` | 原生输入控件。 |
+| `tooltip` | `HTMLElement \| null` | 提及候选面板。 |
+| `dropdownVisible` | `boolean` | 是否展开候选面板。 |
+| `mentionPrefix` | `string` | 最近一次触发查询的符号。 |
 
 | 插槽 | 说明 |
 | --- | --- |
@@ -712,6 +1061,11 @@
 | `footer` | 下拉选项下方的说明。 |
 | `empty` | 空列表内容。 |
 | `loading` | 等待返回时的内容。 |
+| `label` | Vue 作用域插槽。自定义候选项，接收 item 和 index。 |
+| `prefix` | 输入区域装饰。 |
+| `suffix` | 输入区域装饰。 |
+| `prepend` | 输入区域装饰。 |
+| `append` | 输入区域装饰。 |
 
 ### `cv-option` · `CvOption`
 
@@ -741,6 +1095,13 @@
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
 | `button` | `boolean` | `false` | 按钮式选项。 |
 | `border` | `boolean` | `false` | 显示选项边框。 |
+| `aria-label` | `string` | `—` | 选项组名称。 |
+| `validate-event` | `boolean` | `true` | 参与校验。 |
+| `props` | `object` | `—` | 映射选项字段。 |
+| `type` | `string` | `—` | 设为 button 显示按钮选项。 |
+| `fill` | `string` | `—` | 选中背景。 |
+| `text-color` | `string` | `—` | 选中文字颜色。 |
+| `size` | `small \| default \| large` | `—` | 组件尺寸。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
@@ -761,6 +1122,11 @@
 | `value` | `string \| number` | `—` | 在组或共享绑定中的值。数字用 :value 传入。 |
 | `label` | `string` | `—` | 未填写插槽时的文字。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
+| `id` | `string` | `—` | 宿主标识。 |
+| `aria-label` | `string` | `—` | 无障碍名称。 |
+| `validate-event` | `boolean` | `true` | 参与表单交互校验。 |
+| `size` | `small \| default \| large` | `—` | 组件尺寸。 |
+| `tabindex` | `string` | `—` | 焦点顺序。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
@@ -793,12 +1159,31 @@
 | `clearable` | `boolean` | `false` | 再次点击同一分值可清零。 |
 | `color` | `string` | `#f7ba2a` | 星标颜色。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
+| `id` | `string` | `—` | 宿主标识。 |
+| `label` | `string` | `—` | 评分名称。 |
+| `aria-label` | `string` | `—` | 无障碍名称。 |
+| `low-threshold` | `number` | `2` | 低分上限。 |
+| `high-threshold` | `number` | `4` | 高分下限。 |
+| `colors` | `string[] \| object` | `—` | 低、中、高三档颜色。 |
+| `icons` | `string[] \| object` | `—` | 各档图标。 |
+| `void-color` | `string` | `—` | 未选中颜色。 |
+| `disabled-void-color` | `string` | `—` | 禁用时未选中颜色。 |
+| `void-icon` | `string` | `—` | 未选中图标。 |
+| `disabled-void-icon` | `string` | `—` | 禁用时未选中图标。 |
+| `text-color` | `string` | `—` | 文本颜色。 |
+| `show-text` | `boolean` | `false` | 展示评分文字。 |
+| `score-template` | `string` | `{value}` | 分值模板。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
 | `update:modelValue` | `number` | 交互产生新值，v-model 据此回写。 |
 | `input` | `number` | 值更新时触发。 |
 | `change` | `number` | 选定或确认修改时触发。 |
+
+| 方法 | 返回值 | 说明 |
+| --- | --- | --- |
+| `setCurrentValue(score)` | `void` | 预览评分，不改变已提交分数。 |
+| `resetCurrentValue()` | `void` | 取消预览。 |
 
 <a id="select"></a>
 
@@ -812,7 +1197,7 @@
 | --- | --- | --- | --- |
 | `v-model` | `string \| number \| Key[]` | `空` | 选中项的值，多选时为值数组。 |
 | `value / model-value` | `string \| number \| Key[]` | `空` | 初始值或单向绑定，可用 .value 或 .modelValue 读写。 |
-| `props` | `object` | `—` | 可用 label、value、disabled 和 children 指定数据字段名。 |
+| `props` | `object` | `—` | 通过 label、value、disabled 和 options 映射名称、值、禁用状态和分组子选项。 |
 | `placement` | `string` | `自动` | 面板方位和对齐，如 top-start。 |
 | `offset` | `number` | `7` | 面板与触发器间距。 |
 | `name` | `string` | `—` | 内部原生控件名称。 |
@@ -838,7 +1223,7 @@
 | `max-collapse-tags` | `number` | `1` | 折叠后最多保留的标签数。 |
 | `suffix-icon` | `string` | `arrow-down` | 下拉图标。 |
 | `id` | `string` | `—` | 宿主元素的 ID。 |
-| `value-on-clear` | `string` | `空字符串` | 清空单选的写入值。 |
+| `value-on-clear` | `unknown \| (() => unknown)` | `空字符串` | 清空单选时写入的值，级联路径和多选清空为数组。 |
 | `automatic-dropdown` | `boolean` | `false` | 聚焦触发器时打开面板。 |
 | `multiple-limit` | `number` | `0` | 最多选取几项，0 表示不限。 |
 | `allow-create` | `boolean` | `false` | 配合 filterable，允许确认新文本作为选项。 |
@@ -851,6 +1236,20 @@
 | `multiple` | `boolean` | `false` | 允许多选。 |
 | `filterable` | `boolean` | `false` | 显示搜索框，按名称过滤。 |
 | `clearable` | `boolean` | `false` | 提供清空操作。 |
+| `teleported` | `boolean` | `true` | 默认在浏览器顶层展开。设为 false 时在组件内部定位。 |
+| `append-to` | `string \| Element` | `—` | 指定浮层容器，可传 CSS 选择器或已挂载的元素。 |
+| `popper-options` | `object` | `—` | 支持 placement 以及 offset、flip 两个修饰器的偏移和备选方位。 |
+| `fallback-placements` | `string[]` | `—` | 首选方向空间不足时按顺序尝试的方位。 |
+| `persistent` | `boolean` | `false` | 关闭后在组件内部保留面板节点。 |
+| `popper-style` | `string \| object` | `—` | 设置下拉面板样式，可传 CSS 文本或样式对象。 |
+| `autocomplete` | `string` | `off` | 原生输入框的自动补全策略。 |
+| `effect` | `string` | `light` | dark 使用深色面板。 |
+| `tag-type` | `string` | `info` | 多选标签的颜色类型。 |
+| `tag-effect` | `string` | `light` | 标签样式，可选 light、dark 或 plain。 |
+| `empty-values` | `unknown[]` | `[]` | 认作空值的单选值列表，匹配时显示占位文字。 |
+| `fit-input-width` | `boolean \| number` | `false` | true 跟随触发器宽度，数字指定面板像素宽度。 |
+| `scrollbar-always-on` | `boolean` | `false` | 为列表保留纵向滚动条。 |
+| `remote-show-suffix` | `boolean` | `false` | 远程搜索时保留后缀图标。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
@@ -862,7 +1261,7 @@
 | `focus` | `FocusEvent` | 控件获得焦点。 |
 | `blur` | `FocusEvent` | 控件失去焦点。 |
 | `popup-scroll` | `{ scrollTop, scrollLeft }` | 下拉列表滚动。 |
-| `end-reached` | `bottom` | 滚动到底部。 |
+| `end-reached` | `top \| bottom \| left \| right` | 滚动至边缘时返回方向。 |
 | `search-error` | `unknown` | 异步查询失败。 |
 | `remove-tag` | `Key` | 多选时取消选中。 |
 | `clear` | `新值` | 点击清空图标。 |
@@ -882,6 +1281,8 @@
 | `empty` | 空列表内容。 |
 | `loading` | 等待返回时的内容。 |
 | `prefix` | 触发器前缀。 |
+| `label` | 自定义单选结果的显示内容。 |
+| `tag` | 替换多选项标签区域。默认标签可按关闭按钮移除。 |
 
 ### `cv-option` · `CvOption`
 
@@ -907,7 +1308,7 @@
 | --- | --- | --- | --- |
 | `v-model` | `string \| number \| Key[]` | `空` | 选中项的值，多选时为值数组。 |
 | `value / model-value` | `string \| number \| Key[]` | `空` | 初始值或单向绑定，可用 .value 或 .modelValue 读写。 |
-| `props` | `object` | `—` | 可用 label、value、disabled 和 children 指定数据字段名。 |
+| `props` | `object` | `—` | 通过 label、value、disabled 和 options 映射名称、值、禁用状态和分组子选项。 |
 | `placement` | `string` | `自动` | 面板方位和对齐，如 top-start。 |
 | `offset` | `number` | `7` | 面板与触发器间距。 |
 | `name` | `string` | `—` | 内部原生控件名称。 |
@@ -933,7 +1334,7 @@
 | `max-collapse-tags` | `number` | `1` | 折叠后最多保留的标签数。 |
 | `suffix-icon` | `string` | `arrow-down` | 下拉图标。 |
 | `id` | `string` | `—` | 宿主元素的 ID。 |
-| `value-on-clear` | `string` | `空字符串` | 清空单选的写入值。 |
+| `value-on-clear` | `unknown \| (() => unknown)` | `空字符串` | 清空单选时写入的值，级联路径和多选清空为数组。 |
 | `automatic-dropdown` | `boolean` | `false` | 聚焦触发器时打开面板。 |
 | `multiple-limit` | `number` | `0` | 最多选取几项，0 表示不限。 |
 | `allow-create` | `boolean` | `false` | 配合 filterable，允许确认新文本作为选项。 |
@@ -946,6 +1347,23 @@
 | `multiple` | `boolean` | `false` | 允许多选。 |
 | `filterable` | `boolean` | `false` | 显示搜索框，按名称过滤。 |
 | `clearable` | `boolean` | `false` | 提供清空操作。 |
+| `teleported` | `boolean` | `true` | 默认在浏览器顶层展开。设为 false 时在组件内部定位。 |
+| `append-to` | `string \| Element` | `—` | 指定浮层容器，可传 CSS 选择器或已挂载的元素。 |
+| `popper-options` | `object` | `—` | 支持 placement 以及 offset、flip 两个修饰器的偏移和备选方位。 |
+| `fallback-placements` | `string[]` | `—` | 首选方向空间不足时按顺序尝试的方位。 |
+| `persistent` | `boolean` | `false` | 关闭后在组件内部保留面板节点。 |
+| `popper-style` | `string \| object` | `—` | 设置下拉面板样式，可传 CSS 文本或样式对象。 |
+| `autocomplete` | `string` | `off` | 原生输入框的自动补全策略。 |
+| `effect` | `string` | `light` | dark 使用深色面板。 |
+| `tag-type` | `string` | `info` | 多选标签的颜色类型。 |
+| `tag-effect` | `string` | `light` | 标签样式，可选 light、dark 或 plain。 |
+| `empty-values` | `unknown[]` | `[]` | 认作空值的单选值列表，匹配时显示占位文字。 |
+| `fit-input-width` | `boolean \| number` | `true` | true 跟随触发器宽度，数字指定面板像素宽度。 |
+| `scrollbar-always-on` | `boolean` | `false` | 为列表保留纵向滚动条。 |
+| `remote-show-suffix` | `boolean` | `false` | 远程搜索时保留后缀图标。 |
+| `height` | `number` | `274` | 下拉列表的最大可见高度，单位 px。 |
+| `item-height` | `number` | `34` | 固定行高，单位 px。 |
+| `estimated-option-height` | `number` | `—` | 启用动态行高，以估计值定位，渲染后按实际高度校正。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
@@ -957,7 +1375,7 @@
 | `focus` | `FocusEvent` | 控件获得焦点。 |
 | `blur` | `FocusEvent` | 控件失去焦点。 |
 | `popup-scroll` | `{ scrollTop, scrollLeft }` | 下拉列表滚动。 |
-| `end-reached` | `bottom` | 滚动到底部。 |
+| `end-reached` | `top \| bottom \| left \| right` | 滚动至边缘时返回方向。 |
 | `search-error` | `unknown` | 异步查询失败。 |
 | `remove-tag` | `Key` | 多选时取消选中。 |
 | `clear` | `新值` | 点击清空图标。 |
@@ -977,6 +1395,8 @@
 | `empty` | 空列表内容。 |
 | `loading` | 等待返回时的内容。 |
 | `prefix` | 触发器前缀。 |
+| `label` | 自定义单选结果的显示内容。 |
+| `tag` | 替换多选项标签区域。默认标签可按关闭按钮移除。 |
 
 ### `cv-option` · `CvOption`
 
@@ -1010,6 +1430,22 @@
 | `show-input` | `boolean` | `false` | 同时显示数字输入框。 |
 | `label` | `string` | `—` | 控件的无障碍名称。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
+| `aria-label` | `string` | `—` | 单滑块名称。 |
+| `range-start-label` | `string` | `—` | 下限名称。 |
+| `range-end-label` | `string` | `—` | 上限名称。 |
+| `vertical` | `boolean` | `false` | 垂直方向。 |
+| `height` | `number` | `200` | 垂直高度，单位像素。 |
+| `show-stops` | `boolean` | `false` | 显示步长刻度。 |
+| `marks` | `Record<number, string \| { label }>` | `—` | 为指定位置添加文字标记。 |
+| `show-tooltip` | `boolean` | `true` | 悬停显示滑块提示。 |
+| `format-tooltip` | `(number) => string` | `—` | 格式化提示。 |
+| `format-value-text` | `(number) => string` | `—` | 读屏数值文本。 |
+| `show-input-controls` | `boolean` | `true` | 显示数字输入框的步进按钮。 |
+| `validate-event` | `boolean` | `true` | 参与表单校验。 |
+| `input-size` | `small \| default \| large` | `—` | show-input 开启时的数字输入框尺寸，默认跟随 size。 |
+| `tooltip-class` | `string` | `—` | 数值提示层的附加类名。可使用 ::part(tooltip) 设置跨组件样式。 |
+| `placement` | `string` | `top` | 提示框方位支持 top、bottom、left、right，并可追加 -start 或 -end 对齐。 |
+| `persistent` | `boolean` | `true` | 隐藏提示后保留节点。关闭 show-tooltip 时始终移除节点。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
@@ -1050,6 +1486,9 @@
 | `before-change` | `() => boolean \| Promise<boolean>` | `—` | 返回 false 或异步拒绝可取消切换。 |
 | `label` | `string` | `—` | 控件的无障碍名称。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
+| `active-color` | `string` | `—` | 开启时的轨道颜色。 |
+| `inactive-color` | `string` | `—` | 关闭时的轨道颜色。 |
+| `border-color` | `string` | `—` | 轨道边框颜色。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
@@ -1078,27 +1517,68 @@
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `v-model` | `string \| [string, string]` | `空` | 时间 HH:mm，区间为起止值数组。 |
-| `value / model-value` | `string \| [string, string]` | `空` | 初始值或单向绑定，可用 .value 或 .modelValue 读写。 |
-| `default-value` | `string` | `—` | 没有选中值时打开面板的初始日期或时间。 |
+| `v-model` | `string \| Date \| number \| 数组` | `空` | 时间 HH:mm，区间为起止值数组。 |
+| `value / model-value` | `string \| Date \| number \| 数组` | `空` | 初始值或单向绑定，可用 .value 或 .modelValue 读写。 |
+| `default-value` | `Date \| string \| 数组` | `—` | 没有选中值时打开面板的初始日期或时间。 |
+| `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
+| `id` | `string` | `—` | 控件标识。 |
+| `name` | `string` | `—` | 输入框名称。 |
+| `format` | `string` | `—` | 输入框的显示格式，例如 YYYY/MM/DD 或 HH:mm:ss。 |
+| `value-format` | `string` | `—` | 绑定值的格式。x 表示毫秒时间戳，X 表示秒时间戳。 |
+| `start-placeholder` | `string` | `—` | 区间起点提示。 |
+| `end-placeholder` | `string` | `—` | 区间终点提示。 |
+| `range-separator` | `string` | `至` | 区间分隔文字。 |
+| `aria-label` | `string` | `—` | 无障碍名称。 |
+| `tabindex` | `number` | `0` | 输入框的焦点顺序。 |
+| `placement` | `string` | `—` | 面板弹出位置。 |
+| `popper-class` | `string` | `—` | 附加到面板的类名。 |
+| `popper-style` | `object` | `—` | 面板的内联样式。 |
+| `clear-icon` | `string` | `—` | 清空按钮图标。 |
+| `validate-event` | `boolean` | `true` | 参与表单校验。 |
+| `save-on-blur` | `boolean` | `true` | 失焦时保存面板上选择的时间。 |
+| `editable` | `boolean` | `true` | 允许手动输入。 |
+| `automatic-dropdown` | `boolean` | `true` | 聚焦时自动展开。 |
+| `empty-values` | `unknown[]` | `—` | 视为空的值。 |
+| `value-on-clear` | `unknown \| Function` | `—` | 清空时写入的值。 |
+| `arrow-control` | `boolean` | `false` | 使用箭头增减时间。 |
+| `disabled-hours` | `(role, other) => number[]` | `—` | 返回禁用的小时。 |
+| `disabled-minutes` | `(hour, role, other) => number[]` | `—` | 返回禁用的分钟。 |
+| `disabled-seconds` | `(hour, minute, role, other) => number[]` | `—` | 返回禁用的秒。 |
 | `prefix-icon` | `string` | `—` | 更换触发按钮的图标。 |
 | `is-range` | `boolean` | `false` | 显示起止两个输入框，选定开始后自动切换到结束。 |
 | `v-model:visible` | `boolean` | `false` | 双向绑定浮层可见性。单向控制可用 :visible，JS 属性为 popupVisible。 |
 | `placeholder` | `string` | `按模式显示日期或时间提示` | 空值时的占位提示。 |
 | `min` | `string` | `—` | 下限，格式与输入模式一致。 |
 | `max` | `string` | `—` | 上限，格式与输入模式一致。 |
-| `clearable` | `boolean` | `false` | 提供清空操作。 |
+| `clearable` | `boolean` | `true` | 显示清除按钮。 |
 | `readonly` | `boolean` | `false` | 只读，阻止修改。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
 | `label` | `string` | `—` | 控件的无障碍名称。 |
+| `teleported` | `boolean` | `true` | 默认在浏览器顶层展开。设为 false 时在组件内部定位。 |
+| `append-to` | `string \| Element` | `—` | 指定浮层容器，可传 CSS 选择器或已挂载的元素。 |
+| `popper-options` | `object` | `—` | 支持 placement 以及 offset、flip 两个修饰器的偏移和备选方位。 |
+| `fallback-placements` | `string[]` | `—` | 首选方向空间不足时按顺序尝试的方位。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| `update:modelValue` | `string \| [string, string]` | 交互产生新值，v-model 据此回写。 |
-| `input` | `string \| [string, string]` | 值更新时触发。 |
-| `change` | `string \| [string, string]` | 选定或确认修改时触发。 |
+| `update:modelValue` | `string \| Date \| number \| 数组` | 交互产生新值，v-model 据此回写。 |
+| `input` | `string \| Date \| number \| 数组` | 值更新时触发。 |
+| `change` | `string \| Date \| number \| 数组` | 选定或确认修改时触发。 |
 | `visible-change` | `boolean` | 浮层显示或隐藏。 |
-| `clear` | `string \| [string, string]` | 点击清除按钮后触发。 |
+| `clear` | `unknown` | 清空后触发。 |
+| `focus` | `FocusEvent` | 获得焦点。 |
+| `blur` | `FocusEvent` | 失去焦点。 |
+
+| 方法 | 返回值 | 说明 |
+| --- | --- | --- |
+| `focus()` | `void` | 聚焦控件。 |
+| `blur()` | `void` | 移除焦点。 |
+| `handleOpen()` | `void` | 展开浮层。 |
+| `handleClose()` | `void` | 关闭浮层。 |
+
+| 插槽 | 说明 |
+| --- | --- |
+| `range-separator` | 自定义区间分隔内容。 |
 
 <a id="time-select"></a>
 
@@ -1120,8 +1600,26 @@
 | `max-time` | `string` | `23:59` | 晚于此时间的选项不可选。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
 | `placeholder` | `string` | `选择时间` | 空值时的占位提示。 |
+| `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
 | `v-model:visible` | `boolean` | `false` | 双向绑定浮层可见性。单向控制可用 :visible，JS 属性为 popupVisible。 |
-| `clearable` | `boolean` | `false` | 提供清空操作。 |
+| `clearable` | `boolean` | `true` | 显示清空按钮。 |
+| `empty-values` | `unknown[]` | `["", null, undefined]` | 视为空值的取值列表。 |
+| `value-on-clear` | `unknown \| (() => unknown)` | `空字符串` | 清空时写回的值，支持函数。 |
+| `popper-class` | `string \| object \| array` | `—` | 弹层附加类名。 |
+| `popper-style` | `string \| object \| array` | `—` | 弹层样式。 |
+| `include-end-time` | `boolean` | `false` | 步长无法整除区间时仍追加结束时间。 |
+| `editable` | `boolean` | `true` | 允许输入文字筛选时间。 |
+| `clear-icon` | `string` | `—` | 清空按钮图标。 |
+| `prefix-icon` | `string` | `—` | 输入框前缀图标。 |
+| `name` | `string` | `—` | 表单控件名称。 |
+| `effect` | `string` | `—` | 弹层主题。 |
+| `teleported` | `boolean` | `true` | 默认在浏览器顶层展开。设为 false 时在组件内部定位。 |
+| `append-to` | `string \| Element` | `—` | 指定浮层容器，可传 CSS 选择器或已挂载的元素。 |
+| `popper-options` | `object` | `—` | 支持 placement 以及 offset、flip 两个修饰器的偏移和备选方位。 |
+| `fallback-placements` | `string[]` | `—` | 首选方向空间不足时按顺序尝试的方位。 |
+| `persistent` | `boolean` | `false` | 关闭后在组件内部保留面板节点。 |
+| `id` | `string` | `—` | 触发按钮的标识。 |
+| `validate-event` | `boolean` | `true` | 启用表单交互校验。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
@@ -1130,6 +1628,13 @@
 | `change` | `string` | 选定或确认修改时触发。 |
 | `visible-change` | `boolean` | 浮层显示或隐藏。 |
 | `clear` | `string` | 清空选中的时间。 |
+| `focus` | `FocusEvent` | 获得焦点。 |
+| `blur` | `FocusEvent` | 失去焦点。 |
+
+| 方法 | 返回值 | 说明 |
+| --- | --- | --- |
+| `focus()` | `void` | 聚焦控件。 |
+| `blur()` | `void` | 移除焦点。 |
 
 <a id="transfer"></a>
 
@@ -1148,12 +1653,41 @@
 | `data` | `{ key, label, disabled? }[]` | `[]` | 左右两侧共用的项目数组。 |
 | `options` | `(string \| number \| Option)[]` | `[]` | 候选项。对象使用 label、value，可选 disabled 和嵌套的 children。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
+| `filter-placeholder` | `string` | `搜索` | 筛选提示。 |
+| `filter-method` | `(query, item) => boolean` | `—` | 自定义过滤。 |
+| `props` | `object` | `—` | 映射 key、label、disabled。 |
+| `target-order` | `original \| push \| unshift` | `original` | 目标列表顺序。 |
+| `titles` | `string[]` | `—` | 两侧面板标题。 |
+| `button-texts` | `string[]` | `—` | 移动按钮文字。 |
+| `render-content` | `(item) => string` | `—` | 自定义行文字。 |
+| `validate-event` | `boolean` | `true` | 参与表单校验。 |
+| `left-default-checked` | `Key[]` | `—` | 左侧默认勾选。 |
+| `right-default-checked` | `Key[]` | `—` | 右侧默认勾选。 |
+| `format` | `{ noChecked?: string, hasChecked?: string }` | `—` | 分别设置未勾选和勾选后的统计文字。用 ${checked} 表示已勾选数，${total} 表示筛选后的总数。 |
+| `virtual-scroll` | `boolean` | `false` | 只渲染可视区与附近几行。全选仍作用于全部筛选结果。 |
+| `item-size` | `number` | `30` | 虚拟滚动时每行的固定像素高度。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
 | `update:modelValue` | `Key[]` | 交互产生新值，v-model 据此回写。 |
 | `input` | `Key[]` | 值更新时触发。 |
 | `change` | `Key[]` | 选定或确认修改时触发。 |
+| `left-check-change` | `{ keys, moved }` | 勾选变化。 |
+| `right-check-change` | `{ keys, moved }` | 勾选变化。 |
+
+| 方法 | 返回值 | 说明 |
+| --- | --- | --- |
+| `clearQuery(side)` | `void` | 传 left 或 right 清空对应侧筛选词。 |
+| `leftPanel` | `{ query: string }` | 左侧面板，读写 query 设置筛选词。 |
+| `rightPanel` | `{ query: string }` | 右侧面板，读写 query 设置筛选词。 |
+
+| 插槽 | 说明 |
+| --- | --- |
+| `默认` | Vue 作用域插槽。使用 option 定制每行内容。 |
+| `left-footer` | 面板底部或空状态内容。 |
+| `right-footer` | 面板底部或空状态内容。 |
+| `left-empty` | 面板底部或空状态内容。 |
+| `right-empty` | 面板底部或空状态内容。 |
 
 <a id="tree-select"></a>
 
@@ -1167,7 +1701,7 @@
 | --- | --- | --- | --- |
 | `v-model` | `string \| number \| Key[]` | `空` | 选中项的值，多选时为值数组。 |
 | `value / model-value` | `string \| number \| Key[]` | `空` | 初始值或单向绑定，可用 .value 或 .modelValue 读写。 |
-| `props` | `object` | `—` | 可用 label、value、disabled 和 children 指定数据字段名。 |
+| `props` | `{ value?, label?, children?, disabled?, isLeaf?, class? }` | `—` | 指定键、标签、子节点和复选框禁用字段。懒加载用 isLeaf 标识叶子。class 可传字段名或 (data, node) => string \| Record&lt;string, boolean>。 |
 | `placement` | `string` | `自动` | 面板方位和对齐，如 top-start。 |
 | `offset` | `number` | `7` | 面板与触发器间距。 |
 | `name` | `string` | `—` | 内部原生控件名称。 |
@@ -1193,7 +1727,7 @@
 | `max-collapse-tags` | `number` | `1` | 折叠后最多保留的标签数。 |
 | `suffix-icon` | `string` | `arrow-down` | 下拉图标。 |
 | `id` | `string` | `—` | 宿主元素的 ID。 |
-| `value-on-clear` | `string` | `空字符串` | 清空单选的写入值。 |
+| `value-on-clear` | `unknown \| (() => unknown)` | `空字符串` | 清空单选时写入的值，级联路径和多选清空为数组。 |
 | `automatic-dropdown` | `boolean` | `false` | 聚焦触发器时打开面板。 |
 | `placeholder` | `string` | `请选择` | 空值时的占位提示。 |
 | `multiple` | `boolean` | `false` | 开启多选并显示父子复选框。 |
@@ -1201,6 +1735,31 @@
 | `check-strictly` | `boolean` | `false` | 父子勾选相互独立。 |
 | `filterable` | `boolean` | `false` | 显示搜索框，按名称过滤。 |
 | `clearable` | `boolean` | `false` | 提供清空操作。 |
+| `node-key` | `string` | `—` | 树节点键字段。 |
+| `default-expand-all` | `boolean` | `false` | 初始展开所有节点。 |
+| `default-expanded-keys` | `Key[]` | `—` | 初始展开的节点键。 |
+| `filter-node-method` | `Function` | `—` | 自定义树节点过滤。 |
+| `lazy` | `boolean` | `false` | 按需加载子节点。 |
+| `load` | `(node, resolve, reject) => void` | `—` | 获取子节点。 |
+| `teleported` | `boolean` | `true` | 默认在浏览器顶层展开。设为 false 时在组件内部定位。 |
+| `append-to` | `string \| Element` | `—` | 指定浮层容器，可传 CSS 选择器或已挂载的元素。 |
+| `popper-options` | `object` | `—` | 支持 placement 以及 offset、flip 两个修饰器的偏移和备选方位。 |
+| `fallback-placements` | `string[]` | `—` | 首选方向空间不足时按顺序尝试的方位。 |
+| `persistent` | `boolean` | `false` | 关闭后在组件内部保留面板节点。 |
+| `popper-style` | `string \| object` | `—` | 设置下拉面板样式，可传 CSS 文本或样式对象。 |
+| `autocomplete` | `string` | `off` | 原生输入框的自动补全策略。 |
+| `effect` | `string` | `light` | dark 使用深色面板。 |
+| `empty-values` | `unknown[]` | `[]` | 认作空值的单选值列表，匹配时显示占位文字。 |
+| `fit-input-width` | `boolean \| number` | `false` | true 跟随触发器宽度，数字指定面板像素宽度。 |
+| `highlight-current` | `boolean` | `false` | 高亮当前节点。关闭高亮后仍可通过 getCurrentNode() 读取当前项。 |
+| `scrollbar-always-on` | `boolean` | `false` | 为树列表保留纵向滚动条。 |
+| `render-content` | `(h, { node, data, store }) => Node \| string` | `—` | 自定义节点标签，保留展开箭头与勾选框。h 可用标签名、属性和子内容创建 DOM 元素。store 为组件实例。 |
+| `cache-data` | `TreeNode[]` | `[]` | 补充懒加载之前的标签。实际数据加载后优先显示真实节点，缓存不进入下拉列表。 |
+| `indent` | `number` | `14` | 每层节点缩进，单位 px。 |
+| `accordion` | `boolean` | `false` | 展开时收起同级的其他分支。 |
+| `check-on-click-node` | `boolean` | `false` | 勾选模式下点击节点名称时同步勾选。 |
+| `check-on-click-leaf` | `boolean` | `true` | 勾选模式下允许点击叶子名称切换复选框。 |
+| `expand-on-click-node` | `boolean` | `true` | 勾选模式下允许点击父节点名称切换展开状态。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
@@ -1212,10 +1771,17 @@
 | `focus` | `FocusEvent` | 控件获得焦点。 |
 | `blur` | `FocusEvent` | 控件失去焦点。 |
 | `popup-scroll` | `{ scrollTop, scrollLeft }` | 下拉列表滚动。 |
-| `end-reached` | `bottom` | 滚动到底部。 |
+| `end-reached` | `top \| bottom \| left \| right` | 滚动至边缘时返回方向。 |
 | `search-error` | `unknown` | 异步查询失败。 |
 | `remove-tag` | `Key` | 多选时取消选中。 |
 | `clear` | `新值` | 点击清空图标。 |
+| `node-click` | `object` | 树节点交互。 |
+| `current-change` | `object` | 树节点交互。 |
+| `check` | `object` | 树节点交互。 |
+| `check-change` | `object` | 树节点交互。 |
+| `node-expand` | `object` | 树节点交互。 |
+| `node-collapse` | `object` | 树节点交互。 |
+| `load-error` | `unknown` | 加载失败。 |
 
 | 方法 | 返回值 | 说明 |
 | --- | --- | --- |
@@ -1227,6 +1793,23 @@
 | `getHalfCheckedKeys()` | `Key[]` | 读取半选键。 |
 | `getCheckedKeys()` | `Key[]` | 读取勾选键。 |
 | `setCheckedKeys(keys)` | `void` | 写入选中键。 |
+| `treeRef` | `TreeSelectInstance` | 操作树节点的组件实例。 |
+| `selectRef` | `TreeSelectInstance` | 操作选择框的组件实例。 |
+| `filter(query)` | `void` | 按节点名称过滤。 |
+| `getNode(keyOrData)` | `TreeNode \| undefined` | 按键或数据查找节点，包含 parent、childNodes 和选中状态。 |
+| `getCheckedNodes(leafOnly?, includeHalfChecked?)` | `Row[]` | 读取勾选的数据，可限定叶子或包含半选父项。 |
+| `getHalfCheckedNodes()` | `Row[]` | 读取所有半选父项。 |
+| `setCheckedNodes(nodes, leafOnly?)` | `void` | 按节点数据批量勾选。 |
+| `setChecked(keyOrData, checked, deep?)` | `void` | 设置节点的勾选状态。deep 控制是否递归到子节点。 |
+| `getCurrentKey()` | `Key \| null` | 当前节点的键。 |
+| `getCurrentNode()` | `Row \| null` | 当前节点数据。 |
+| `setCurrentKey(key)` | `void` | 按键设置当前节点，传 null 清除。 |
+| `setCurrentNode(node)` | `void` | 用数据对象设置当前节点。 |
+| `updateKeyChildren(key, children)` | `void` | 替换指定节点的子树。 |
+| `append(data, parent?)` | `void` | 在父节点末尾添加数据，省略父节点时追加到根层级。 |
+| `insertBefore(data, target)` | `void` | 插入到指定节点之前。 |
+| `insertAfter(data, target)` | `void` | 插入到指定节点之后。 |
+| `remove(target)` | `void` | 删除指定节点及其子树。 |
 
 | 插槽 | 说明 |
 | --- | --- |
@@ -1264,6 +1847,24 @@
 | `name` | `string` | `file` | FormData 中的字段名。 |
 | `auto-upload` | `boolean` | `false` | 添加后自动向 action 发送 POST 请求。 |
 | `drag` | `boolean` | `false` | 启用拖放。 |
+| `directory` | `boolean` | `false` | 允许从文件夹选择多个文件。 |
+| `crossorigin` | `string` | `—` | 缩略图的跨域请求方式，支持 anonymous 和 use-credentials。 |
+| `on-preview` | `(file) => void` | `—` | 点击文件名时调用。 |
+| `on-remove` | `(file, files) => void` | `—` | 移除后返回文件及剩余列表。 |
+| `on-success` | `(response, file, files) => void` | `—` | 上传成功时返回响应和文件信息。 |
+| `on-error` | `(error, file, files) => void` | `—` | 上传失败时返回错误和文件信息。 |
+| `on-progress` | `(event, file, files) => void` | `—` | 读取 event.percent 跟踪进度。 |
+| `on-change` | `(file, files) => void` | `—` | 选中、上传成功或上传失败时调用。 |
+| `on-exceed` | `(files, existing) => void` | `—` | 超过数量上限时返回新文件与原列表。 |
+| `method` | `string` | `POST` | 上传请求方法。 |
+| `headers` | `HeadersInit` | `—` | 附加请求头。 |
+| `data` | `object \| (file) => object \| Promise` | `—` | 随请求发送的额外表单字段。 |
+| `with-credentials` | `boolean` | `false` | 跨域请求携带凭据。 |
+| `show-file-list` | `boolean` | `true` | 显示已选文件列表。 |
+| `list-type` | `text \| picture \| picture-card` | `text` | 图片模式在列表中展示本地缩略图。 |
+| `before-upload` | `(file) => boolean \| Blob \| Promise` | `—` | 返回 false 阻止上传，可返回处理后的文件。 |
+| `before-remove` | `(file, files) => boolean \| Promise` | `—` | 返回 false 或拒绝 Promise 可阻止移除。 |
+| `http-request` | `(options) => Promise \| { abort }` | `—` | 自定义上传请求，可通过 onSuccess、onError、onProgress 回传结果。 |
 | `multiple` | `boolean` | `false` | 允许同时选择多个文件。 |
 | `accept` | `string` | `—` | 允许的扩展名或 MIME 类型，以逗号分隔。 |
 | `limit` | `number` | `不限` | 文件数量上限。 |
@@ -1274,18 +1875,24 @@
 | `update:modelValue` | `File[]` | 交互产生新值，v-model 据此回写。 |
 | `input` | `File[]` | 值更新时触发。 |
 | `change` | `File[]` | 选定或确认修改时触发。 |
+| `preview` | `File` | 点击文件名。 |
+| `progress` | `{ file, percent }` | 上传进度。 |
 | `remove` | `File` | 用户移除的文件。 |
 | `exceed` | `File[]` | 超过数量限制时返回本次选择。 |
-| `success` | `{ file, response }` | 上传成功，response 是原生 Response。 |
+| `success` | `{ file, response }` | 上传成功，response 为解析后的响应内容。 |
 | `error` | `string \| { file, error }` | 类型不支持或上传出错。 |
 
 | 方法 | 返回值 | 说明 |
 | --- | --- | --- |
 | `submit()` | `Promise<void>` | 提交未成功且没有正在上传的文件。 |
-| `abort()` | `void` | 取消正在进行的请求。 |
-| `clearFiles()` | `void` | 取消请求并清空列表。 |
+| `abort(file?)` | `void` | 取消指定文件的上传，省略参数取消所有请求。 |
+| `clearFiles(states?)` | `void` | 按 ready、uploading、success、fail 清空文件，省略参数清空全部。 |
+| `handleStart(file)` | `void` | 将本地 File 加入列表，遵循格式、数量和自动上传设置。 |
+| `handleRemove(file)` | `Promise<void>` | 移除文件并取消该文件的上传。 |
 
 | 插槽 | 说明 |
 | --- | --- |
 | `默认` | 上传按钮或拖放区域内容。 |
+| `trigger` | 选择文件的触发内容。 |
+| `file` | 首个文件，自定义后续项使用 file-1 等。 |
 | `tip` | 文件限制等说明。 |

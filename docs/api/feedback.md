@@ -46,16 +46,21 @@
 | `v-model` | `boolean` | `false` | 控制开关，支持 v-model:visible。 |
 | `open` | `boolean` | `false` | 是否打开。JS 设置 .open 时调用 show 或 close。 |
 | `visible` | `boolean` | `false` | 与 open 等效的可见性属性。 |
-| `title` | `string` | `提示` | 标题。 |
-| `center` | `boolean` | `false` | 标题、正文和操作居中。 |
+| `title` | `string` | `空字符串` | 标题。 |
+| `aria-label` | `string` | `—` | 弹层的无障碍名称，未设置时读取 title。 |
+| `center` | `boolean` | `false` | 标题和底部操作栏居中。 |
 | `modal` | `boolean` | `true` | 显示背景遮罩。 |
 | `modal-penetrable` | `boolean` | `false` | modal 为 false 时允许交互穿过背景。 |
 | `lock-scroll` | `boolean` | `true` | 打开期间锁定页面滚动。 |
 | `open-delay` | `number` | `0` | 打开延时，单位毫秒。 |
 | `close-delay` | `number` | `0` | 关闭延时，单位毫秒。 |
 | `z-index` | `number` | `2000` | 非模态弹窗的定位层级。 |
-| `destroy-on-close` | `boolean` | `false` | 关闭后移除内部面板内容并重置输入，外部插槽归调用方管理。 |
-| `before-close` | `(done) => void` | `—` | 通过属性设置关闭拦截器，通过 done() 放行。服务接收 (action, instance, done)。 |
+| `destroy-on-close` | `boolean` | `false` | 首次打开时创建面板内容，关闭后销毁并重置内置输入。外部传入的插槽节点由调用方管理。 |
+| `append-to-body` | `boolean` | `false` | 打开时把弹层挂载到 document.body，关闭后放回原位置。 |
+| `append-to` | `string \| HTMLElement` | `—` | 指定挂载容器，优先于 append-to-body。可传选择器，也可用 JS 属性 appendTo 传入元素。 |
+| `custom-class` | `string` | `—` | 对话框元素的附加类名。 |
+| `transition` | `string \| object` | `—` | 传入过渡名称，none 关闭动画。对象可设 name、enterActiveClass、leaveActiveClass 和 duration。duration 可传毫秒数或 { enter, leave }。 |
+| `before-close` | `(done: (cancel?: boolean) => void) => void` | `—` | 在 beforeClose 中调用 done() 继续关闭，done(true) 取消本次请求。可等待异步操作后再调用。直接更新绑定值跳过拦截。 |
 | `close-icon` | `string` | `close` | 关闭图标。 |
 | `header-aria-level` | `number` | `2` | 标题的无障碍层级。 |
 | `modal-class` | `string` | `—` | 面板或对应区域的附加类名。 |
@@ -77,7 +82,7 @@
 | `cancel-button-loading` | `boolean` | `false` | 显示加载图标并禁用该按钮。可在 beforeClose 中通过实例设置。 |
 | `fullscreen` | `boolean` | `false` | 弹窗铺满视口。 |
 | `message` | `string` | `—` | 未传默认插槽时显示的消息。 |
-| `width` | `string` | `50%` | 弹层宽度。 |
+| `width` | `number \| string` | `50%` | 弹层宽度，数字按像素处理。 |
 | `show-close` | `boolean` | `true` | 显示右上角关闭按钮。 |
 | `close-on-click-modal` | `boolean` | `true` | 点击遮罩执行取消。 |
 | `close-on-press-escape` | `boolean` | `true` | 按 Escape 执行取消。 |
@@ -91,10 +96,10 @@
 | --- | --- | --- |
 | `update:modelValue` | `boolean` | 回写可见性。 |
 | `open` | `boolean` | 面板打开前。 |
-| `opened` | `—` | 面板可见性和焦点变化。 |
-| `open-auto-focus` | `—` | 面板可见性和焦点变化。 |
-| `close-auto-focus` | `—` | 面板可见性和焦点变化。 |
-| `closed` | `—` | 面板可见性和焦点变化。 |
+| `open-auto-focus` | `—` | 打开时优先聚焦插槽中带 autofocus 的元素，随后触发。 |
+| `opened` | `—` | 弹层进入动画结束后触发。 |
+| `close-auto-focus` | `—` | 尝试将焦点还给打开弹层前的元素后触发。 |
+| `closed` | `string` | 关闭完成后触发，返回关闭原因。 |
 | `before-close` | `string` | 通过组件请求关闭时触发，可 preventDefault() 阻止。 |
 | `confirm` | `string` | 点击确认，返回输入文本，可阻止关闭。 |
 | `cancel` | `string` | 取消操作，返回输入文本，可阻止关闭。 |
@@ -110,7 +115,8 @@
 | 插槽 | 说明 |
 | --- | --- |
 | `默认` | 自定义消息内容。 |
-| `header` | 自定义标题内容。 |
+| `header` | 替换标题文字，保留右上角关闭按钮。 |
+| `title` | 标题备用插槽，header 优先。 |
 | `footer` | 替换整个底部操作栏。 |
 
 <a id="drawer"></a>
@@ -126,16 +132,21 @@
 | `v-model` | `boolean` | `false` | 控制开关，支持 v-model:visible。 |
 | `open` | `boolean` | `false` | 是否打开。JS 设置 .open 时调用 show 或 close。 |
 | `visible` | `boolean` | `false` | 与 open 等效的可见性属性。 |
-| `title` | `string` | `提示` | 标题。 |
-| `center` | `boolean` | `false` | 标题、正文和操作居中。 |
+| `title` | `string` | `空字符串` | 标题。 |
+| `aria-label` | `string` | `—` | 弹层的无障碍名称，未设置时读取 title。 |
+| `center` | `boolean` | `false` | 标题和底部操作栏居中。 |
 | `modal` | `boolean` | `true` | 显示背景遮罩。 |
 | `modal-penetrable` | `boolean` | `false` | modal 为 false 时允许交互穿过背景。 |
 | `lock-scroll` | `boolean` | `true` | 打开期间锁定页面滚动。 |
 | `open-delay` | `number` | `0` | 打开延时，单位毫秒。 |
 | `close-delay` | `number` | `0` | 关闭延时，单位毫秒。 |
 | `z-index` | `number` | `2000` | 非模态弹窗的定位层级。 |
-| `destroy-on-close` | `boolean` | `false` | 关闭后移除内部面板内容并重置输入，外部插槽归调用方管理。 |
-| `before-close` | `(done) => void` | `—` | 通过属性设置关闭拦截器，通过 done() 放行。服务接收 (action, instance, done)。 |
+| `destroy-on-close` | `boolean` | `false` | 首次打开时创建面板内容，关闭后销毁并重置内置输入。外部传入的插槽节点由调用方管理。 |
+| `append-to-body` | `boolean` | `false` | 打开时把弹层挂载到 document.body，关闭后放回原位置。 |
+| `append-to` | `string \| HTMLElement` | `—` | 指定挂载容器，优先于 append-to-body。可传选择器，也可用 JS 属性 appendTo 传入元素。 |
+| `custom-class` | `string` | `—` | 对话框元素的附加类名。 |
+| `transition` | `string \| object` | `—` | 传入过渡名称，none 关闭动画。对象可设 name、enterActiveClass、leaveActiveClass 和 duration。duration 可传毫秒数或 { enter, leave }。 |
+| `before-close` | `(done: (cancel?: boolean) => void) => void` | `—` | 在 beforeClose 中调用 done() 继续关闭，done(true) 取消本次请求。可等待异步操作后再调用。直接更新绑定值跳过拦截。 |
 | `close-icon` | `string` | `close` | 关闭图标。 |
 | `header-aria-level` | `number` | `2` | 标题的无障碍层级。 |
 | `modal-class` | `string` | `—` | 面板或对应区域的附加类名。 |
@@ -143,9 +154,9 @@
 | `body-class` | `string` | `—` | 面板或对应区域的附加类名。 |
 | `footer-class` | `string` | `—` | 面板或对应区域的附加类名。 |
 | `with-header` | `boolean` | `true` | 显示标题和关闭按钮。 |
-| `resizable` | `boolean` | `false` | 允许拖动边缘改变尺寸。 |
-| `min-size` | `string` | `80px` | 最小尺寸，支持 px 和百分比。 |
-| `max-size` | `string` | `视口大小` | 最大尺寸。 |
+| `resizable` | `boolean \| { minSize?, maxSize? }` | `false` | 拖动边缘或聚焦手柄后按方向键调整尺寸。Home 和 End 跳到边界，Shift 加快步进。对象内的范围优先于单独属性。 |
+| `min-size` | `number \| string` | `4px` | 最小尺寸，支持像素和视口百分比。 |
+| `max-size` | `number \| string` | `100%` | 最大尺寸，支持像素和视口百分比。 |
 | `show-confirm-button` | `boolean` | `true` | 显示确认按钮。 |
 | `confirm-button-type` | `string` | `—` | 按钮类型。 |
 | `confirm-button-class` | `string` | `—` | 按钮类名。 |
@@ -156,8 +167,8 @@
 | `cancel-button-loading-icon` | `string` | `loading` | 异步操作时的图标名。 |
 | `cancel-button-loading` | `boolean` | `false` | 显示加载图标并禁用该按钮。可在 beforeClose 中通过实例设置。 |
 | `message` | `string` | `—` | 未传默认插槽时显示的消息。 |
-| `width` | `string` | `取 size` | 弹层宽度。 |
-| `size` | `string` | `30%` | 抽屉宽度或纵向抽屉高度。 |
+| `width` | `number \| string` | `取 size` | 弹层宽度，数字按像素处理。 |
+| `size` | `number \| string` | `30%` | 抽屉宽度或纵向抽屉高度。支持像素和视口百分比。 |
 | `direction` | `rtl \| ltr \| ttb \| btt` | `rtl` | 依次从右、左、上、下展开。 |
 | `show-close` | `boolean` | `true` | 显示右上角关闭按钮。 |
 | `close-on-click-modal` | `boolean` | `true` | 点击遮罩执行取消。 |
@@ -172,13 +183,13 @@
 | --- | --- | --- |
 | `update:modelValue` | `boolean` | 回写可见性。 |
 | `open` | `boolean` | 面板打开前。 |
-| `opened` | `—` | 面板可见性和焦点变化。 |
-| `open-auto-focus` | `—` | 面板可见性和焦点变化。 |
-| `close-auto-focus` | `—` | 面板可见性和焦点变化。 |
-| `closed` | `—` | 面板可见性和焦点变化。 |
-| `resize-start` | `number` | 拖动开始、移动和结束时返回尺寸。 |
-| `resize` | `number` | 拖动开始、移动和结束时返回尺寸。 |
-| `resize-end` | `number` | 拖动开始、移动和结束时返回尺寸。 |
+| `open-auto-focus` | `—` | 打开时优先聚焦插槽中带 autofocus 的元素，随后触发。 |
+| `opened` | `—` | 弹层进入动画结束后触发。 |
+| `close-auto-focus` | `—` | 尝试将焦点还给打开弹层前的元素后触发。 |
+| `closed` | `string` | 关闭完成后触发，返回关闭原因。 |
+| `resize-start` | `number` | 原生事件的 detail 为尺寸像素值，sourceEvent 为指针或键盘事件。Vue 回调接收 (event, size)，React 通过 event.detail 读取尺寸。 |
+| `resize` | `number` | 原生事件的 detail 为尺寸像素值，sourceEvent 为指针或键盘事件。Vue 回调接收 (event, size)，React 通过 event.detail 读取尺寸。 |
+| `resize-end` | `number` | 原生事件的 detail 为尺寸像素值，sourceEvent 为指针或键盘事件。Vue 回调接收 (event, size)，React 通过 event.detail 读取尺寸。 |
 | `before-close` | `string` | 通过组件请求关闭时触发，可 preventDefault() 阻止。 |
 | `confirm` | `string` | 点击确认，返回输入文本，可阻止关闭。 |
 | `cancel` | `string` | 取消操作，返回输入文本，可阻止关闭。 |
@@ -193,7 +204,8 @@
 | 插槽 | 说明 |
 | --- | --- |
 | `默认` | 自定义消息内容。 |
-| `header` | 自定义标题内容。 |
+| `header` | 替换标题文字，保留右上角关闭按钮。 |
+| `title` | 标题备用插槽，header 优先。 |
 | `footer` | 替换整个底部操作栏。 |
 
 <a id="loading"></a>
@@ -314,6 +326,7 @@
 | `open` | `boolean` | `false` | 是否打开。JS 设置 .open 时调用 show 或 close。 |
 | `visible` | `boolean` | `false` | 与 open 等效的可见性属性。 |
 | `title` | `string` | `提示` | 标题。 |
+| `aria-label` | `string` | `—` | 弹层的无障碍名称，未设置时读取 title。 |
 | `center` | `boolean` | `false` | 标题、正文和操作居中。 |
 | `modal` | `boolean` | `true` | 显示背景遮罩。 |
 | `modal-penetrable` | `boolean` | `false` | modal 为 false 时允许交互穿过背景。 |
@@ -321,8 +334,8 @@
 | `open-delay` | `number` | `0` | 打开延时，单位毫秒。 |
 | `close-delay` | `number` | `0` | 关闭延时，单位毫秒。 |
 | `z-index` | `number` | `2000` | 非模态弹窗的定位层级。 |
-| `destroy-on-close` | `boolean` | `false` | 关闭后移除内部面板内容并重置输入，外部插槽归调用方管理。 |
-| `before-close` | `(done) => void` | `—` | 通过属性设置关闭拦截器，通过 done() 放行。服务接收 (action, instance, done)。 |
+| `destroy-on-close` | `boolean` | `false` | 首次打开时创建面板内容，关闭后销毁并重置内置输入。外部传入的插槽节点由调用方管理。 |
+| `before-close` | `(action, instance, done) => void` | `—` | 在 beforeClose 中调用 done() 继续关闭，done(true) 取消本次请求。可等待异步操作后再调用。直接更新绑定值跳过拦截。 |
 | `close-icon` | `string` | `close` | 关闭图标。 |
 | `header-aria-level` | `number` | `2` | 标题的无障碍层级。 |
 | `modal-class` | `string` | `—` | 面板或对应区域的附加类名。 |
@@ -362,7 +375,7 @@
 | `cancel-button-loading` | `boolean` | `false` | 显示加载图标并禁用该按钮。可在 beforeClose 中通过实例设置。 |
 | `fullscreen` | `boolean` | `false` | 弹窗铺满视口。 |
 | `message` | `string` | `—` | 未传默认插槽时显示的消息。 |
-| `width` | `string` | `420px` | 弹层宽度。 |
+| `width` | `number \| string` | `420px` | 弹层宽度，数字按像素处理。 |
 | `show-close` | `boolean` | `true` | 显示右上角关闭按钮。 |
 | `close-on-click-modal` | `boolean` | `true` | 点击遮罩执行取消。 |
 | `close-on-press-escape` | `boolean` | `true` | 按 Escape 执行取消。 |
@@ -376,10 +389,10 @@
 | --- | --- | --- |
 | `update:modelValue` | `boolean` | 回写可见性。 |
 | `open` | `boolean` | 面板打开前。 |
-| `opened` | `—` | 面板可见性和焦点变化。 |
-| `open-auto-focus` | `—` | 面板可见性和焦点变化。 |
-| `close-auto-focus` | `—` | 面板可见性和焦点变化。 |
-| `closed` | `—` | 面板可见性和焦点变化。 |
+| `open-auto-focus` | `—` | 打开时优先聚焦插槽中带 autofocus 的元素，随后触发。 |
+| `opened` | `—` | 弹层进入动画结束后触发。 |
+| `close-auto-focus` | `—` | 尝试将焦点还给打开弹层前的元素后触发。 |
+| `closed` | `string` | 关闭完成后触发，返回关闭原因。 |
 | `before-close` | `string` | 通过组件请求关闭时触发，可 preventDefault() 阻止。 |
 | `confirm` | `string` | 点击确认，返回输入文本，可阻止关闭。 |
 | `cancel` | `string` | 取消操作，返回输入文本，可阻止关闭。 |
@@ -398,7 +411,8 @@
 | 插槽 | 说明 |
 | --- | --- |
 | `默认` | 自定义消息内容。 |
-| `header` | 自定义标题内容。 |
+| `header` | 替换标题文字，保留右上角关闭按钮。 |
+| `title` | 标题备用插槽，header 优先。 |
 | `footer` | 替换整个底部操作栏。 |
 
 <a id="notification"></a>
@@ -481,8 +495,11 @@
 | `focus-on-target` | `boolean` | `false` | 悬停时将焦点移到触发元素。 |
 | `persistent` | `boolean` | `false` | 隐藏后保留面板 DOM。 |
 | `teleported` | `boolean` | `true` | 浏览器支持时，将面板展示在顶层。 |
+| `append-to` | `string \| HTMLElement` | `—` | 指定浮层内容挂载容器。可传 CSS 选择器或元素。teleported 为 false 时留在组件内，关闭时归还插槽节点。 |
+| `popper-options` | `object` | `—` | 支持 placement 和 modifiers。offset 用 [横向偏移, 距离]，flip 可设置 enabled 和 fallbackPlacements，preventOverflow 与 arrow 可设置 padding。定位后调用 onFirstUpdate({ placement, elements })。 |
+| `transition` | `string` | `—` | none 关闭动画，zoom 使用缩放，fade 使用淡入淡出。 |
 | `popper-class` | `string` | `—` | 面板的附加类名。 |
-| `popper-style` | `string` | `—` | 面板的行内 CSS。 |
+| `popper-style` | `string \| object` | `—` | 面板的行内 CSS 或驼峰样式对象。 |
 | `aria-label` | `string` | `—` | 浮层的无障碍名称。 |
 | `raw-content` | `boolean` | `false` | 将可信的固定 content 解析为 HTML，不可用于未经处理的输入。 |
 | `enterable` | `boolean` | `true` | 鼠标可进入浮层。 |
@@ -515,9 +532,12 @@
 
 | 方法 | 返回值 | 说明 |
 | --- | --- | --- |
-| `hide()` | `void` | 立即隐藏。 |
-| `onOpen()` | `void` | 立即打开。 |
-| `onClose()` | `void` | 立即关闭。 |
+| `show(event?)` | `void` | 跳过显示延迟打开，传入的事件作为触发原因。 |
+| `hide(event?)` | `void` | 跳过收起延迟关闭。 |
+| `onOpen(event?)` | `void` | 打开浮层，与 show 相同。 |
+| `onClose(event?)` | `void` | 关闭浮层，与 hide 相同。 |
+| `focus(options?)` | `void` | 将焦点移到触发元素。 |
+| `focusContent(options?)` | `void` | 打开浮层并聚焦内容区域。按 Escape 返回触发元素。 |
 | `updatePopper()` | `void` | 重新定位。 |
 | `isFocusInsideContent()` | `boolean` | 检查内容是否有焦点。 |
 | `popperRef` | `HTMLElement \| null` | 获取浮层元素。 |
@@ -558,8 +578,11 @@
 | `persistent` | `boolean` | `true` | 隐藏后保留面板 DOM。 |
 | `tabindex` | `string` | `0` | 内容区域的键盘焦点顺序。 |
 | `teleported` | `boolean` | `true` | 浏览器支持时，将面板展示在顶层。 |
+| `append-to` | `string \| HTMLElement` | `—` | 指定浮层内容挂载容器。可传 CSS 选择器或元素。teleported 为 false 时留在组件内，关闭时归还插槽节点。 |
+| `popper-options` | `object` | `—` | 支持 placement 和 modifiers。offset 用 [横向偏移, 距离]，flip 可设置 enabled 和 fallbackPlacements，preventOverflow 与 arrow 可设置 padding。定位后调用 onFirstUpdate({ placement, elements })。 |
+| `transition` | `string` | `—` | none 关闭动画，zoom 使用缩放，fade 使用淡入淡出。 |
 | `popper-class` | `string` | `—` | 面板的附加类名。 |
-| `popper-style` | `string` | `—` | 面板的行内 CSS。 |
+| `popper-style` | `string \| object` | `—` | 面板的行内 CSS 或驼峰样式对象。 |
 | `aria-label` | `string` | `—` | 浮层的无障碍名称。 |
 | `raw-content` | `boolean` | `false` | 将可信的固定 content 解析为 HTML，不可用于未经处理的输入。 |
 | `enterable` | `boolean` | `true` | 鼠标可进入浮层。 |
@@ -583,9 +606,12 @@
 
 | 方法 | 返回值 | 说明 |
 | --- | --- | --- |
-| `hide()` | `void` | 立即隐藏。 |
-| `onOpen()` | `void` | 立即打开。 |
-| `onClose()` | `void` | 立即关闭。 |
+| `show(event?)` | `void` | 跳过显示延迟打开，传入的事件作为触发原因。 |
+| `hide(event?)` | `void` | 跳过收起延迟关闭。 |
+| `onOpen(event?)` | `void` | 打开浮层，与 show 相同。 |
+| `onClose(event?)` | `void` | 关闭浮层，与 hide 相同。 |
+| `focus(options?)` | `void` | 将焦点移到触发元素。 |
+| `focusContent(options?)` | `void` | 打开浮层并聚焦内容区域。按 Escape 返回触发元素。 |
 | `updatePopper()` | `void` | 重新定位。 |
 | `isFocusInsideContent()` | `boolean` | 检查内容是否有焦点。 |
 | `popperRef` | `HTMLElement \| null` | 获取浮层元素。 |
@@ -624,8 +650,11 @@
 | `focus-on-target` | `boolean` | `false` | 悬停时将焦点移到触发元素。 |
 | `persistent` | `boolean` | `false` | 隐藏后保留面板 DOM。 |
 | `teleported` | `boolean` | `true` | 浏览器支持时，将面板展示在顶层。 |
+| `append-to` | `string \| HTMLElement` | `—` | 指定浮层内容挂载容器。可传 CSS 选择器或元素。teleported 为 false 时留在组件内，关闭时归还插槽节点。 |
+| `popper-options` | `object` | `—` | 支持 placement 和 modifiers。offset 用 [横向偏移, 距离]，flip 可设置 enabled 和 fallbackPlacements，preventOverflow 与 arrow 可设置 padding。定位后调用 onFirstUpdate({ placement, elements })。 |
+| `transition` | `string` | `—` | none 关闭动画，zoom 使用缩放，fade 使用淡入淡出。 |
 | `popper-class` | `string` | `—` | 面板的附加类名。 |
-| `popper-style` | `string` | `—` | 面板的行内 CSS。 |
+| `popper-style` | `string \| object` | `—` | 面板的行内 CSS 或驼峰样式对象。 |
 | `aria-label` | `string` | `—` | 浮层的无障碍名称。 |
 | `raw-content` | `boolean` | `false` | 将可信的固定 content 解析为 HTML，不可用于未经处理的输入。 |
 | `enterable` | `boolean` | `true` | 鼠标可进入浮层。 |
@@ -649,9 +678,12 @@
 
 | 方法 | 返回值 | 说明 |
 | --- | --- | --- |
-| `hide()` | `void` | 立即隐藏。 |
-| `onOpen()` | `void` | 立即打开。 |
-| `onClose()` | `void` | 立即关闭。 |
+| `show(event?)` | `void` | 跳过显示延迟打开，传入的事件作为触发原因。 |
+| `hide(event?)` | `void` | 跳过收起延迟关闭。 |
+| `onOpen(event?)` | `void` | 打开浮层，与 show 相同。 |
+| `onClose(event?)` | `void` | 关闭浮层，与 hide 相同。 |
+| `focus(options?)` | `void` | 将焦点移到触发元素。 |
+| `focusContent(options?)` | `void` | 打开浮层并聚焦内容区域。按 Escape 返回触发元素。 |
 | `updatePopper()` | `void` | 重新定位。 |
 | `isFocusInsideContent()` | `boolean` | 检查内容是否有焦点。 |
 | `popperRef` | `HTMLElement \| null` | 获取浮层元素。 |

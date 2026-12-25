@@ -297,9 +297,11 @@
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `id` | `string` | `—` | 滚动条宿主 ID。 |
+| `id` | `string` | `—` | 同步到滚动内容容器的 ID。 |
 | `tag` | `string` | `div` | 内容标签，如 div、ul、section。 |
-| `native` | `boolean` | `false` | 使用原生滚动条配色。 |
+| `native` | `boolean` | `false` | 使用浏览器自带的滚动条。 |
+| `always` | `boolean` | `false` | 有溢出内容时始终显示滚动条。 |
+| `min-size` | `number` | `20` | 滑块最小长度，单位 px。 |
 | `noresize` | `boolean` | `false` | 不自动监听视口或内容尺寸变化。 |
 | `mask` | `boolean \| top \| bottom \| left \| right` | `false` | 尚有可滚动内容时在相应边缘淡出。 |
 | `role` | `string` | `region` | 滚动区域角色。 |
@@ -309,8 +311,8 @@
 | `distance` | `number` | `0` | 距边缘多少像素触发 end-reached。 |
 | `wrap-class` | `string` | `—` | 滚动容器类名。 |
 | `view-class` | `string` | `—` | 内容容器类名。 |
-| `wrap-style` | `string \| object` | `—` | 滚动容器样式。 |
-| `view-style` | `string \| object` | `—` | 内容容器样式。 |
+| `wrap-style` | `string \| object \| array` | `—` | 滚动容器样式。 |
+| `view-style` | `string \| object \| array` | `—` | 内容容器样式。 |
 | `height` | `string` | `auto` | 滚动视口高度。 |
 | `max-height` | `string` | `none` | 最大高度。 |
 
@@ -322,7 +324,7 @@
 | 方法 | 返回值 | 说明 |
 | --- | --- | --- |
 | `handleScroll()` | `void` | 手动处理滚动并派发事件。 |
-| `update()` | `void` | 更新滚动边缘遮罩。 |
+| `update()` | `void` | 重新计算滑块位置、长度和边缘遮罩。 |
 | `wrapRef` | `HTMLElement` | 只读，原生滚动容器。 |
 | `setScrollTop(px)` | `void` | 设置纵向位置。 |
 | `setScrollLeft(px)` | `void` | 设置横向位置。 |
@@ -342,9 +344,13 @@
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `size` | `number \| CSS 长度 \| small \| default \| large` | `8px` | 元素间距。三个预设分别为 8、12、16px。 |
+| `size` | `number \| [number, number] \| CSS 长度 \| small \| default \| large` | `8px` | 元素间距，数组依次指定水平和垂直距离。三个预设分别为 8、12、16px。 |
 | `direction` | `horizontal \| vertical` | `horizontal` | 排列方向。 |
 | `wrap` | `boolean` | `false` | 允许换行。 |
+| `prefix-cls` | `string` | `cv-space` | 子元素插槽及分隔符的样式类前缀。 |
+| `spacer` | `string \| number` | `—` | 相邻子元素之间的分隔符。 |
+| `class` | `string` | `—` | 容器的附加类名。 |
+| `style` | `string` | `—` | 容器的行内样式。 |
 | `fill` | `boolean` | `false` | 允许子元素伸展填满可用宽度。 |
 | `fill-ratio` | `number` | `100` | 子元素的起始占比。 |
 | `align` | `string` | `center` | 交叉轴对齐方式。 |
@@ -370,14 +376,16 @@
 | `sizes` | `(number \| string)[]` | `—` | 通过 :sizes 或 .sizes 设置各面板初始宽高。 |
 | `direction` | `horizontal \| vertical` | `horizontal` | 排列方向。 |
 | `layout` | `string` | `—` | 未设置 direction 时使用的排列方向。 |
+| `lazy` | `boolean` | `false` | 拖动时仅移动分隔条，松开后更新尺寸。 |
 | `height` | `string` | `200px` | 面板总高度。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
 | `update:modelValue` | `number[]` | 调整后的各面板像素数。 |
 | `resize-start` | `number` | 开始拖动的分隔条下标。 |
-| `resize` | `{ index, sizes }` | 分隔条下标与左右或上下两块的新尺寸，单位为 px。 |
+| `resize` | `{ index, sizes }` | 分隔条下标与所有面板的新尺寸，单位为 px。 |
 | `resize-end` | `number` | 结束拖动的分隔条下标。 |
+| `collapse` | `{ index, type, sizes }` | 收起或展开面板，type 为 start 或 end。 |
 
 | 插槽 | 说明 |
 | --- | --- |
@@ -387,12 +395,25 @@
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `size` | `string` | `均分` | 初始尺寸，如 32% 或 180px。 |
-| `min` | `number` | `24` | 最小像素尺寸。 |
+| `size` | `number \| string` | `均分` | 初始尺寸，如 32% 或 180px。 |
+| `min` | `number \| string` | `24` | 最小尺寸，支持像素和百分比。 |
+| `max` | `number \| string` | `—` | 最大尺寸，支持像素和百分比。 |
+| `resizable` | `boolean` | `true` | 允许鼠标或键盘调整相邻分隔条。 |
+| `collapsible` | `boolean` | `false` | 显示折叠和展开按钮。 |
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `update:size` | `number` | 调整后的面板尺寸，单位 px。 |
+
+| 方法 | 返回值 | 说明 |
+| --- | --- | --- |
+| `splitterPanelRef` | `HTMLElement` | 当前分割面板元素。 |
 
 | 插槽 | 说明 |
 | --- | --- |
 | `默认` | 子元素或文本。 |
+| `start-collapsible` | 自定义分隔条前侧折叠图标。 |
+| `end-collapsible` | 自定义分隔条后侧折叠图标。 |
 
 <a id="typography"></a>
 

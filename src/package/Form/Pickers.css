@@ -64,6 +64,20 @@ header button:nth-child(2) {
   padding: 6px;
   border: 1px solid var(--line);
 }
+.calendar header {
+  flex-wrap: wrap;
+}
+.calendar header select {
+  padding: 5px 8px;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.calendar header select:focus-visible {
+  outline: 2px solid var(--accent);
+}
 .swatch {
   width: 30px;
   height: 24px;
@@ -85,14 +99,35 @@ header button:nth-child(2) {
   min-width: 0;
   max-height: var(--available, 80vh);
 }
-.palette > button {
+.palette-actions {
   display: flex;
-  margin: 0 12px 12px auto;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+.palette-actions .btn {
   font-size: 13px;
   min-height: 30px;
 }
 .colors input[type="range"] {
   accent-color: var(--channel);
+  min-width: 0;
+}
+.colors input.hue {
+  appearance: none;
+  height: 8px;
+  border-radius: 8px;
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  --channel: var(--accent);
+}
+.colors input.hue::-webkit-slider-thumb {
+  appearance: none;
+  background: transparent;
+  width: 15px;
+  height: 15px;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #0003;
 }
 .colors button[aria-pressed="true"] {
   outline: 2px solid var(--accent);
@@ -184,6 +219,19 @@ header button:hover {
   display: flex;
   align-items: stretch;
 }
+.picker-body.dual {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.dual .pick-calendar + .pick-calendar {
+  border-left: 1px solid var(--line);
+}
+.dual .placeholder {
+  visibility: hidden;
+}
+.dual .pick-calendar + .clock {
+  flex: 1 1 150px;
+}
 .pick-calendar {
   width: min(316px, calc(100vw - 34px));
   padding: 14px 16px 10px;
@@ -197,6 +245,10 @@ header button:hover {
 .pick-heading {
   justify-content: space-between;
   margin-bottom: 12px;
+}
+.pick-heading > button {
+  display: grid;
+  place-items: center;
 }
 .pick-heading button {
   height: 30px;
@@ -217,6 +269,39 @@ header button:hover {
 .picker .days {
   gap: 3px 2px;
 }
+.picker .days.with-weeks {
+  grid-template-columns: 25px repeat(7, minmax(0, 1fr));
+}
+.with-weeks > small:nth-child(8n + 1) {
+  align-content: center;
+  border-right: 1px solid var(--line);
+}
+.picker .shortcuts {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  width: 0;
+  min-width: 100%;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+.shortcuts button {
+  white-space: nowrap;
+  border-radius: var(--radius);
+  background: var(--cv-fill-color-light);
+  padding: 5px 10px;
+  font-size: 13px;
+}
+.shortcuts button:hover,
+.arrows button:hover {
+  color: var(--accent-ink);
+  background: var(--soft);
+}
+.picker button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
 .picker .days button {
   min-width: 0;
   height: 34px;
@@ -225,7 +310,8 @@ header button:hover {
 .days .muted {
   color: var(--cv-text-color-disabled);
 }
-.days .inside {
+.days .inside,
+.periods .inside {
   background: var(--soft);
   color: var(--accent-ink);
 }
@@ -287,6 +373,21 @@ header button:hover {
   flex: 1;
   text-align: center;
 }
+.clock.arrows {
+  align-items: center;
+}
+.arrows button {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  width: 100%;
+  border-radius: var(--radius);
+}
+.arrows b {
+  display: block;
+  font-size: 20px;
+  color: var(--accent-ink);
+}
 .clock small {
   display: block;
   line-height: 28px;
@@ -314,6 +415,34 @@ header button:hover {
 .periods button.active:enabled:hover {
   background: var(--accent);
   color: white;
+}
+@media (max-width: 810px) {
+  .dual .pick-calendar + .clock {
+    display: flex;
+    border: 0;
+    border-top: 1px solid var(--line);
+    padding: 4px 14px;
+    flex-basis: 100%;
+  }
+  .picker .dual .pick-calendar + .clock .time-list {
+    height: 100px;
+  }
+}
+@media (max-width: 670px) {
+  .picker-body.dual {
+    flex-direction: column;
+    align-items: center;
+  }
+  .dual .pick-calendar + .pick-calendar {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .dual .pick-calendar + .clock {
+    width: 100%;
+  }
+  .popup.picker:has(.dual) {
+    width: min(336px, calc(100vw - 32px));
+  }
 }
 @media (max-width: 510px) {
   .picker-body {
@@ -389,9 +518,44 @@ header button:hover {
   height: 27px;
   padding-inline: 6px;
 }
-:host(cv-color-picker-panel[border]) .colors,
-:host(cv-date-picker-panel[border]) .calendar {
+:host(cv-color-picker-panel[border]) .colors {
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 12px;
+}
+:host(cv-color-picker-panel[border="false"]) .colors {
+  border: 0;
+  box-shadow: none;
+}
+.inline-picker {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--cv-radius-panel);
+  font-variant-numeric: tabular-nums;
+  background: var(--surface);
+}
+:host([border="false"]) .inline-picker {
+  border: 0;
+}
+.inline-picker .dates {
+  width: calc(100% - 24px);
+  margin: 12px 12px 0;
+}
+.inline-picker .pick-calendar {
+  min-width: 0;
+  max-width: 100%;
+}
+.inline-picker .picker-body {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.inline-picker .clock {
+  flex: 1 1 140px;
+}
+.inline-picker footer {
+  position: static;
+  border-radius: 0 0 var(--cv-radius-panel) var(--cv-radius-panel);
 }

@@ -60,6 +60,7 @@ export class Button extends CvComponent {
     tag: "button" as keyof typeof tags,
     expand: false,
     inheritedSize: "",
+    inheritedType: "",
     inheritedDisabled: false,
   };
 
@@ -68,7 +69,7 @@ export class Button extends CvComponent {
   }
 
   get type() {
-    return this.state.type || this.group?.type || "";
+    return this.state.type || this.group?.type || this.state.inheritedType;
   }
 
   set type(value: string) {
@@ -126,6 +127,8 @@ export class Button extends CvComponent {
   attributeChangedCallback(name: string, _old: string | null, value: string | null) {
     if (Object.hasOwn(flags, name)) {
       this.state[name as keyof typeof flags] = flag(value);
+      if (value === null && this.isConnected && ["plain", "round", "text", "dashed", "auto-insert-space"].includes(name))
+        this.syncButtonDefaults();
     } else if (Object.hasOwn(strings, name)) {
       this.state[name as keyof typeof strings] = value ?? "";
     } else if (name === "type" && value !== null) {
@@ -165,7 +168,19 @@ export class Button extends CvComponent {
     });
   }
 
+  private syncButtonDefaults() {
+    const config = this.closest("cv-config-provider")?.button ?? {};
+    this.state.inheritedType = option(String(config.type ?? ""), buttonTypes);
+    for (const key of ["plain", "round", "text", "dashed", "auto-insert-space"] as const) {
+      if (this.hasAttribute(key)) continue;
+      const value = config[key === "auto-insert-space" ? "autoInsertSpace" : key];
+      this.state[key] = value === true || value === "true";
+    }
+  }
+
   private syncConfig = () => {
+    this.syncButtonDefaults();
+    this.observeLabel();
     const provider = this.closest("cv-form-item[size],cv-form[size],cv-config-provider[size]");
     this.state.inheritedSize = option(provider?.getAttribute("size") ?? "", buttonSizes);
     this.state.inheritedDisabled = !!this.closest(
@@ -176,7 +191,6 @@ export class Button extends CvComponent {
   connectedCallback() {
     this.syncConfig();
     this.addEventListener("cv-config", this.syncConfig);
-    this.observeLabel();
     super.connectedCallback();
   }
 
@@ -233,7 +247,7 @@ export class Button extends CvComponent {
     const isButton = s.tag === "button";
     const isAnchor = s.tag === "a" && !!s.href;
     const blocked = this.disabled || s.loading;
-    const color = CSS.supports("color", s.color) ? s.color : undefined;
+    const color = globalThis.CSS?.supports("color", s.color) ? s.color : undefined;
     const classes = [
       ns.b(),
       ns.m(this.type),

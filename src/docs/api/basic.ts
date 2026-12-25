@@ -31,7 +31,7 @@ const area = { props: [str("height", "区域高度，含 CSS 单位。", "60px")
 const resize = event(
   "resize",
   "{ index, sizes }",
-  "分隔条下标与左右或上下两块的新尺寸，单位为 px。",
+  "分隔条下标与所有面板的新尺寸，单位为 px。",
 );
 export const basic: Record<string, Api> = {
   button: {
@@ -197,9 +197,11 @@ export const basic: Record<string, Api> = {
   },
   scrollbar: {
     props: [
-      str("id", "滚动条宿主 ID。"),
+      str("id", "同步到滚动内容容器的 ID。"),
       str("tag", "内容标签，如 div、ul、section。", "div"),
-      bool("native", "使用原生滚动条配色。"),
+      bool("native", "使用浏览器自带的滚动条。"),
+      bool("always", "有溢出内容时始终显示滚动条。"),
+      num("min-size", "滑块最小长度，单位 px。", 20),
       bool("noresize", "不自动监听视口或内容尺寸变化。"),
       p(
         "mask",
@@ -214,8 +216,8 @@ export const basic: Record<string, Api> = {
       num("distance", "距边缘多少像素触发 end-reached。", 0),
       str("wrap-class", "滚动容器类名。"),
       str("view-class", "内容容器类名。"),
-      p("wrap-style", "string | object", "滚动容器样式。"),
-      p("view-style", "string | object", "内容容器样式。"),
+      p("wrap-style", "string | object | array", "滚动容器样式。"),
+      p("view-style", "string | object | array", "内容容器样式。"),
       str("height", "滚动视口高度。", "auto"),
       str("max-height", "最大高度。", "none"),
     ],
@@ -226,7 +228,7 @@ export const basic: Record<string, Api> = {
     ],
     methods: [
       method("handleScroll()", "手动处理滚动并派发事件。"),
-      method("update()", "更新滚动边缘遮罩。"),
+      method("update()", "重新计算滑块位置、长度和边缘遮罩。"),
       method("wrapRef", "只读，原生滚动容器。", "HTMLElement"),
       method("setScrollTop(px)", "设置纵向位置。"),
       method("setScrollLeft(px)", "设置横向位置。"),
@@ -237,12 +239,16 @@ export const basic: Record<string, Api> = {
     props: [
       p(
         "size",
-        "number | CSS 长度 | small | default | large",
-        "元素间距。三个预设分别为 8、12、16px。",
+        "number | [number, number] | CSS 长度 | small | default | large",
+        "元素间距，数组依次指定水平和垂直距离。三个预设分别为 8、12、16px。",
         "8px",
       ),
       direction(),
       bool("wrap", "允许换行。"),
+      str("prefix-cls", "子元素插槽及分隔符的样式类前缀。", "cv-space"),
+      p("spacer", "string | number", "相邻子元素之间的分隔符。"),
+      str("class", "容器的附加类名。"),
+      str("style", "容器的行内样式。"),
       bool("fill", "允许子元素伸展填满可用宽度。"),
       num("fill-ratio", "子元素的起始占比。", 100),
       ...alignment,
@@ -256,6 +262,7 @@ export const basic: Record<string, Api> = {
       p("sizes", "(number | string)[]", "通过 :sizes 或 .sizes 设置各面板初始宽高。"),
       direction(),
       str("layout", "未设置 direction 时使用的排列方向。"),
+      bool("lazy", "拖动时仅移动分隔条，松开后更新尺寸。"),
       str("height", "面板总高度。", "200px"),
     ],
     events: [
@@ -263,15 +270,24 @@ export const basic: Record<string, Api> = {
       event("resize-start", "number", "开始拖动的分隔条下标。"),
       resize,
       event("resize-end", "number", "结束拖动的分隔条下标。"),
+      event("collapse", "{ index, type, sizes }", "收起或展开面板，type 为 start 或 end。"),
     ],
     slots: [slot("两个或更多 cv-splitter-panel。")],
     children: {
       "cv-splitter-panel": {
         props: [
-          str("size", "初始尺寸，如 32% 或 180px。", "均分"),
-          num("min", "最小像素尺寸。", 24),
+          p("size", "number | string", "初始尺寸，如 32% 或 180px。", "均分"),
+          p("min", "number | string", "最小尺寸，支持像素和百分比。", "24"),
+          p("max", "number | string", "最大尺寸，支持像素和百分比。"),
+          bool("resizable", "允许鼠标或键盘调整相邻分隔条。", true),
+          bool("collapsible", "显示折叠和展开按钮。"),
         ],
-        slots: contents,
+        events: [event("update:size", "number", "调整后的面板尺寸，单位 px。")],
+        slots: [
+          ...contents,
+          slot("自定义分隔条前侧折叠图标。", "start-collapsible"),
+          slot("自定义分隔条后侧折叠图标。", "end-collapsible"),
+        ],
       },
     },
   },
@@ -288,6 +304,15 @@ export const basic: Record<string, Api> = {
       str("color", "子组件主题主色。", "继承"),
       size,
       bool("disabled", "禁用范围内支持该配置的控件。"),
+      num("z-index", "默认浮层层级。"),
+      p("empty-values", "unknown[]", "选择器和日期等组件视为空值的列表。"),
+      p("value-on-clear", "unknown | (() => unknown)", "清空时的值或取值函数。"),
+      p("button", "{ type?, plain?, text?, round?, dashed?, autoInsertSpace? }", "按钮样式。"),
+      p("link", "{ type?, underline? }", "链接颜色与下划线。"),
+      p("card", "{ shadow?: 'always' | 'hover' | 'never' }", "卡片阴影。"),
+      p("dialog", "{ alignCenter?, draggable?, overflow?, transition? }", "对话框居中、拖动、越界与过渡效果。"),
+      p("table", "{ showOverflowTooltip?, tooltipFormatter? }", "单元格提示。格式化函数接收 row、column、cellValue 组成的对象。"),
+      p("message", "{ duration?, placement?, offset?, showClose? }", "内部 cv-message 的显示时长、位置、偏移和关闭按钮。"),
     ],
     slots: [slot("接受局部配置的组件。")],
   },

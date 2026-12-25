@@ -1,5 +1,6 @@
 import { html, nothing, type TemplateResult } from "lit-html";
 import { ref } from "@vue/reactivity";
+import { ref as elementRef } from "lit-html/directives/ref.js";
 import { CvComponent } from "./CvComponent";
 import { declareElement } from "./registry";
 import base from "../styles/controls.css?inline";
@@ -53,12 +54,38 @@ export function define(name: string, ctor: CustomElementConstructor, extra = "")
   });
   declareElement("cv-" + name, ctor);
 }
+// 只有实际消费配置的组件和属性才向上查找，避免普通字段触发 DOM 遍历。
+const inheritedFields: Record<string, Record<string, string>> = {
+  "cv-link": { type: "type", underline: "underline" },
+  "cv-card": { shadow: "shadow" },
+  "cv-dialog": { "align-center": "alignCenter", draggable: "draggable", overflow: "overflow", transition: "transition" },
+  "cv-table": { "show-overflow-tooltip": "showOverflowTooltip", tooltipFormatter: "tooltipFormatter" },
+  "cv-message": { "show-close": "showClose", placement: "placement", offset: "offset", duration: "duration" },
+};
+inheritedFields["cv-table-v2"] = inheritedFields["cv-table"];
 export abstract class CvElement extends CvComponent {
   protected styles = base;
   protected css(extra: string) {
     return base + "\n" + extra;
   }
   private revision = ref(0);
+  private scopeHandlers?: Record<string, (el: Element, scope?: Row) => void>;
+  // 框架负责渲染插槽内容，Lit 负责容器及其增删。节点回收时同步释放插槽。
+  setScopeHandlers(handlers?: Record<string, (el: Element, scope?: Row) => void>) {
+    this.scopeHandlers = handlers;
+    this.refresh();
+  }
+  protected hasScope(name: string) { return !!this.scopeHandlers?.[name]; }
+  protected scopedSlot(name: string, scope: Row, fallback: unknown) {
+    const handler = this.scopeHandlers?.[name];
+    if (!handler) return fallback;
+    let current: Element | undefined;
+    return html`<span style="display:contents" ${elementRef(el => {
+      if (current) handler(current);
+      current = el;
+      if (el) handler(el, scope);
+    })}></span>`;
+  }
   private supplied: Row = Object.create(null);
   private cancel?: AbortController;
   protected get signal() {
@@ -67,18 +94,37 @@ export abstract class CvElement extends CvComponent {
   protected refresh() {
     this.revision.value++;
   }
-  protected str(key: string, def = "") {
-    return this.getAttribute(key) ?? def;
+  private configValue(key: string, fallback?: any): any {
+    const scope = this.localName;
+    if (scope === "cv-config-provider") return fallback;
+    if (key === "z-index" && scope !== "cv-watermark") return this.settings?.zIndex ?? fallback;
+    if ((key === "empty-values" || key === "value-on-clear") && scope !== "cv-input-number") {
+      const provider = this.settings;
+      if (!provider) return fallback;
+      const setting = key === "empty-values" ? provider.emptyValues : provider.valueOnClear;
+      return setting === undefined ? fallback : setting;
+    }
+    const field = inheritedFields[scope]?.[key];
+    if (!field) return fallback;
+    const group = scope === "cv-table-v2" ? "table" : scope.slice(3);
+    const config = (this.settings as Row | null)?.[group];
+    return config?.[field] ?? fallback;
+  }
+  protected str(key: string, def = ""): string {
+    return this.getAttribute(key) ?? String(this.configValue(key, def));
   }
   protected num(key: string, def: number) {
-    const n = Number(this.getAttribute(key) ?? def);
+    const n = Number(this.getAttribute(key) ?? this.configValue(key, def));
     return Number.isFinite(n) ? n : def;
   }
   protected has(key: string) {
-    return this.hasAttribute(key) && this.getAttribute(key)?.toLowerCase() !== "false";
+    const value = this.getAttribute(key);
+    if (value !== null) return value.toLowerCase() !== "false";
+    const inherited = this.configValue(key, false);
+    return !!inherited && inherited !== "false";
   }
-  protected get settings(): Element | null {
-    return this.closest("cv-config-provider");
+  protected get settings(): HTMLElementTagNameMap["cv-config-provider"] | null {
+    return this.parentElement?.closest("cv-config-provider") ?? null;
   }
   get size() {
     return this.str(
@@ -102,10 +148,12 @@ export abstract class CvElement extends CvComponent {
     if (v) this.setAttribute("disabled", "");
     else this.removeAttribute("disabled");
   }
-  protected read(k: string, def: any = "") {
+  protected read(k: string, ...fallback: [any?]) {
+    // 未提供默认值时按文本读取。显式 undefined 表示可选的函数或对象属性。
+    const def = fallback.length ? fallback[0] : "";
     if (k in this.supplied) return this.supplied[k];
     const raw = this.getAttribute(k);
-    if (raw === null) return def;
+    if (raw === null) return this.configValue(k, def);
     return (this.supplied[k] = parse(raw, def));
   }
   protected write(k: string, v: any) {
@@ -174,7 +222,7 @@ export abstract class CvElement extends CvComponent {
     document.addEventListener(
       "pointerdown",
       (e) => {
-        if (!e.composedPath().includes(this)) close();
+        if (!e.composedPath().includes(this) && !(this.panel && e.composedPath().includes(this.panel))) close();
       },
       { signal: this.signal },
     );
@@ -195,7 +243,13 @@ export abstract class CvElement extends CvComponent {
   protected changed(_name: string, _value: string | null) {}
   connectedCallback() {
     super.connectedCallback();
-    this.addEventListener("cv-config", () => this.refresh(), { signal: this.signal });
+    this.addEventListener("cv-config", (event) => {
+      this.refresh();
+      if (this.localName === "cv-message" && (event as CustomEvent).detail === "message") {
+        this.changed("duration", null);
+        this.changed("placement", null);
+      }
+    }, { signal: this.signal });
   }
   disconnectedCallback() {
     this.cancel?.abort();

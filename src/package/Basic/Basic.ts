@@ -1,5 +1,5 @@
 import { html as staticHtml, literal } from "lit-html/static.js";
-import { CvElement, define, html, nothing, clamp } from "../../utils/CvElement";
+import { CvElement, define, html, nothing, clamp, type Row } from "../../utils/CvElement";
 import { renderIcon } from "../../icons/lit";
 import styles from "./Basic.css?inline";
 
@@ -44,11 +44,13 @@ class Basic extends CvElement {
     return !!node && (node.scrollHeight > node.clientHeight || node.scrollWidth > node.clientWidth);
   }
   private styleText(name: string) {
-    const value = this.read(name);
-    if (!value || typeof value !== "object") return value || "";
-    return Object.entries(value)
-      .map(([key, v]) => key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase()) + ":" + v)
-      .join(";");
+    const values = this.read(name);
+    return [values].flat().map(value => {
+      if (!value || typeof value !== "object") return value || "";
+      return Object.entries(value)
+        .map(([key, v]) => key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase()) + ":" + v)
+        .join(";");
+    }).join(";");
   }
   private lastX = 0;
   private lastY = 0;
@@ -59,6 +61,20 @@ class Basic extends CvElement {
   update() {
     const box = this.wrapRef;
     if (!box) return;
+    for (const vertical of [true, false]) {
+      const track = this.shadowRoot!.querySelector<HTMLElement>(vertical ? ".track.y" : ".track.x");
+      if (!track) continue;
+      const thumb = track.firstElementChild as HTMLElement;
+      const visible = vertical ? box.clientHeight : box.clientWidth;
+      const total = vertical ? box.scrollHeight : box.scrollWidth;
+      const offset = vertical ? box.scrollTop : box.scrollLeft;
+      track.hidden = total <= visible || !visible;
+      if (track.hidden) continue;
+      const length = vertical ? track.clientHeight : track.clientWidth;
+      const size = clamp(length * visible / total, Math.max(0, this.num("min-size", 20)), length);
+      thumb.style[vertical ? "height" : "width"] = size + "px";
+      thumb.style[vertical ? "top" : "left"] = (length - size) * offset / (total - visible) + "px";
+    }
     const mask = this.str("mask", "false");
     const show = (side: string, condition: boolean) =>
       box.toggleAttribute(
@@ -69,6 +85,32 @@ class Basic extends CvElement {
     show("bottom", box.scrollTop + box.clientHeight < box.scrollHeight - 1);
     show("left", box.scrollLeft > 0);
     show("right", box.scrollLeft + box.clientWidth < box.scrollWidth - 1);
+  }
+  private scrollTrack(vertical: boolean) {
+    const start = (event: PointerEvent) => {
+      const box = this.wrapRef;
+      if (!box || event.button > 0) return;
+      const track = event.currentTarget as HTMLElement;
+      const thumb = track.firstElementChild as HTMLElement;
+      const axis = vertical ? "clientY" : "clientX";
+      const side = vertical ? "top" : "left";
+      const length = vertical ? "clientHeight" : "clientWidth";
+      const available = track[length] - thumb[length];
+      if (available <= 0) return;
+      const extent = (vertical ? box.scrollHeight : box.scrollWidth) - box[length];
+      const origin = event.target === thumb ? event[axis] - thumb.getBoundingClientRect()[side] : thumb[length]/2;
+      const move = (e: PointerEvent) => {
+        const offset = e[axis] - track.getBoundingClientRect()[side] - origin;
+        box[vertical ? "scrollTop" : "scrollLeft"] = extent * clamp(offset/available, 0, 1);
+        this.update();
+      };
+      track.setPointerCapture?.(event.pointerId);
+      track.onpointermove = move;
+      track.onlostpointercapture = () => { track.onpointermove = null; };
+      move(event);
+    };
+    return html`<span class="track ${vertical ? "y" : "x"}" aria-hidden="true" hidden
+      @pointerdown=${start}><span part="thumb"></span></span>`;
   }
   handleScroll() {
     const el = this.wrapRef;
@@ -90,7 +132,7 @@ class Basic extends CvElement {
     this.resize?.disconnect();
     const el = this.wrapRef;
     if (!this.isConnected || !el) return;
-    if (!this.has("noresize")) {
+    if (!this.has("noresize") && typeof ResizeObserver !== "undefined") {
       this.resize ??= new ResizeObserver(() => this.update());
       this.resize.observe(el);
       if (el.firstElementChild) this.resize.observe(el.firstElementChild);
@@ -107,7 +149,7 @@ class Basic extends CvElement {
         "vertical",
         !!this.querySelector(":scope > cv-header,:scope > cv-footer"),
       );
-    if (tag === "cv-config-provider" || tag === "cv-row" || tag === "cv-container") {
+    if (tag === "cv-config-provider" || tag === "cv-row" || tag === "cv-container" || tag === "cv-space") {
       this.observer = new MutationObserver(() => {
         this.refresh();
         this.configure();
@@ -121,10 +163,10 @@ class Basic extends CvElement {
     this.observer?.disconnect();
     super.disconnectedCallback();
   }
-  protected changed() {
-    if (this.isConnected) this.configure();
+  protected changed(key: string) {
+    if (this.isConnected) this.configure(key);
   }
-  private configure() {
+  private configure(key?: string) {
     if (this.localName === "cv-container")
       this.toggleAttribute(
         "vertical",
@@ -137,29 +179,58 @@ class Basic extends CvElement {
         "--cv-component-size",
         ["small", "large"].includes(size) ? `var(--cv-component-size-${size})` : "",
       );
-      this.querySelectorAll("*").forEach((node) => node.dispatchEvent(new Event("cv-config")));
+      const z = this.getAttribute("z-index");
+      this.style.setProperty("--cv-z-index", z !== null && Number.isFinite(+z) ? z : "");
+      this.querySelectorAll("*").forEach((node) => {
+        if (node.localName.startsWith("cv-")) node.dispatchEvent(new CustomEvent("cv-config", { detail: key }));
+      });
     }
     if (this.localName === "cv-row")
       this.style.setProperty("--cv-gutter", this.num("gutter", 0) / 2 + "px");
   }
   private get length() {
+    const size = this.read("size");
+    if (Array.isArray(size) && size.length) return lengthOf(String(size[1] ?? size[0])) + " " + lengthOf(String(size[0]));
     const v = this.str("size", "8px");
     return Number.isFinite(+v)
       ? v + "px"
       : (({ small: "8px", default: "12px", large: "16px" } as Record<string, string>)[v] ?? v);
+  }
+  private spaceItems() {
+    const spacer = this.str("spacer");
+    const prefix = this.str("prefix-cls", "cv-space");
+    if (!spacer && !this.hasAttribute("prefix-cls")) {
+      for (const child of this.children) if (child.slot.startsWith("cv-space-")) child.removeAttribute("slot");
+      return html`<slot></slot>`;
+    }
+    return Array.from(this.children, (child, index) => {
+      const name = "cv-space-" + index;
+      child.slot = name;
+      return html`${index && spacer ? html`<span class="${prefix}__spacer" aria-hidden="true">${spacer}</span>` : nothing}
+        <slot name=${name} class="${prefix}__item"></slot>`;
+    });
   }
   private get box() {
     return this.shadowRoot!.querySelector(".scroll")!;
   }
   setScrollTop(value: number) {
     this.box.scrollTop = value;
+    this.update();
   }
   setScrollLeft(value: number) {
     this.box.scrollLeft = value;
+    this.update();
   }
   scrollTo(x?: number | ScrollToOptions, y?: number) {
-    if (typeof x === "number") this.box.scrollTo(x, y ?? 0);
-    else this.box.scrollTo(x);
+    const box = this.wrapRef;
+    if (!box) return;
+    const options = typeof x === "number" ? { left: x, top: y ?? 0 } : x;
+    if (box.scrollTo) box.scrollTo(options);
+    else {
+      box.scrollLeft = options?.left ?? box.scrollLeft;
+      box.scrollTop = options?.top ?? box.scrollTop;
+    }
+    this.update();
   }
   protected view() {
     const { disabled } = this;
@@ -170,7 +241,8 @@ class Basic extends CvElement {
           href=${disabled ? nothing : this.str("href", "#")}
           target=${this.str("target", "_self")}
           rel="noopener"
-          class=${this.str("underline", "hover")}
+          data-tone=${this.str("type")}
+          class=${this.str("underline", "hover") || "always"}
           @click=${(e: Event) => {
             if (disabled) {
               e.preventDefault();
@@ -191,12 +263,13 @@ class Basic extends CvElement {
       case "cv-scrollbar":
         queueMicrotask(() => this.trackScroll());
         return staticHtml`<div part="wrap" class="scroll ${this.str("wrap-class")}"
-          role=${this.str("role", "region")} aria-label=${this.str("aria-label") || nothing}
-          aria-orientation=${this.str("aria-orientation") || nothing} tabindex=${this.str("tabindex", "0")}
+          tabindex=${this.str("tabindex", "0")}
           style="height:${lengthOf(this.str("height", "auto"))};max-height:${lengthOf(this.str("max-height", "none"))};${this.styleText("wrap-style")}"
           @scroll=${() => this.handleScroll()}>
-          <${this.elementTag} part="view" class=${this.str("view-class")} style=${this.styleText("view-style")}><slot></slot></${this.elementTag}>
-        </div>`;
+          <${this.elementTag} part="view" id=${this.id || nothing}
+            role=${this.str("role", "region")} aria-label=${this.str("aria-label") || nothing}
+            aria-orientation=${this.str("aria-orientation") || nothing} class=${this.str("view-class")} style=${this.styleText("view-style")}><slot></slot></${this.elementTag}>
+        </div>${this.has("native") ? nothing : [this.scrollTrack(false), this.scrollTrack(true)]}`;
       case "cv-space":
       case "cv-row":
         return staticHtml`<${this.elementTag}
@@ -207,10 +280,10 @@ class Basic extends CvElement {
             "alignment",
             this.str("align", "center"),
           )};justify-content:${this.str("justify", "flex-start")};flex-wrap:${
-            this.has("wrap") || this.localName === "cv-row" ? "wrap" : "nowrap"
+            this.has("wrap") || this.has("fill") || this.localName === "cv-row" ? "wrap" : "nowrap"
           }"
         >
-          <slot></slot>
+          ${this.localName === "cv-space" ? this.spaceItems() : html`<slot></slot>`}
         </${this.elementTag}>`;
       case "cv-col":
         for (const key of ["span", "xs", "sm", "md", "lg", "xl"])
@@ -266,6 +339,45 @@ class Basic extends CvElement {
     return html`<slot></slot>`;
   }
 }
+class ConfigProvider extends Basic {
+  private group(key: string): Row {
+    const parent = this.settings as Row | null;
+    const value = this.read(key);
+    return { ...parent?.[key], ...(value && typeof value === "object" ? value : {}) };
+  }
+  get button(): Row { return this.group("button"); }
+  set button(value: Row) { this.write("button", value); }
+  get link(): Row { return this.group("link"); }
+  set link(value: Row) { this.write("link", value); }
+  get card(): Row { return this.group("card"); }
+  set card(value: Row) { this.write("card", value); }
+  get dialog(): Row { return this.group("dialog"); }
+  set dialog(value: Row) { this.write("dialog", value); }
+  get table(): Row { return this.group("table"); }
+  set table(value: Row) { this.write("table", value); }
+  get message(): Row { return this.group("message"); }
+  set message(value: Row) { this.write("message", value); }
+  get emptyValues(): unknown[] | undefined {
+    const values = this.read("empty-values", undefined);
+    return Array.isArray(values) ? values : this.settings?.emptyValues;
+  }
+  set emptyValues(value: unknown[] | undefined) { this.write("empty-values", value); }
+  get valueOnClear(): unknown {
+    const value = this.read("value-on-clear", undefined);
+    return value === undefined ? this.settings?.valueOnClear : value;
+  }
+  set valueOnClear(value: unknown) { this.write("value-on-clear", value); }
+  get zIndex(): number | undefined {
+    const value = this.getAttribute("z-index");
+    return value != null && Number.isFinite(+value) ? Number(value) : this.settings?.zIndex;
+  }
+  set zIndex(value: number | undefined) {
+    if (value == null) this.removeAttribute("z-index");
+    else this.setAttribute("z-index", String(value));
+  }
+}
+define("config-provider", ConfigProvider, "z-index empty-values value-on-clear button link card dialog table message");
+
 for (const tag of [
   "container",
   "aside",
@@ -282,12 +394,11 @@ for (const tag of [
   "border",
   "color",
   "typography",
-  "config-provider",
 ]) {
   define(
     tag,
     class extends Basic {},
-    "href target underline icon line-clamp truncated max-height gutter alignment align wrap justify span xs sm md lg xl offset push pull tag fill fill-ratio wrap-class wrap-style view-style view-class native noresize mask distance tabindex role aria-label aria-orientation radius weight line-height",
+    "href target underline icon line-clamp truncated max-height gutter alignment align wrap justify span xs sm md lg xl offset push pull tag fill fill-ratio prefix-cls spacer id always min-size wrap-class wrap-style view-style view-class native noresize mask distance tabindex role aria-label aria-orientation radius weight line-height",
   );
 }
 
@@ -308,6 +419,6 @@ declare global {
     "cv-border": Basic;
     "cv-color": Basic;
     "cv-typography": Basic;
-    "cv-config-provider": Basic;
+    "cv-config-provider": ConfigProvider;
   }
 }

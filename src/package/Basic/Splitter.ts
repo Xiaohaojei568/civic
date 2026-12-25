@@ -1,9 +1,15 @@
 import { CvElement, define, html, clamp } from "../../utils/CvElement";
+const length = (size: number | string) => Number.isFinite(+size) ? `${size}px` : String(size);
 class Splitter extends CvElement {
   protected styles = this.css(
-    `:host{display:block;width:100%}.panels{display:flex;overflow:hidden}.vertical{flex-direction:column}::slotted(*){flex:1;overflow:auto;min-height:0;min-width:0}.bar{width:8px;background:var(--cv-fill-color);cursor:col-resize;touch-action:none;flex:none}.vertical .bar{width:100%;height:8px;cursor:row-resize}.bar{display:grid;place-items:center;transition:background var(--cv-ease)}.bar:after{content:"";border-radius:4px;width:3px;height:24px;background:var(--muted)}.vertical .bar:after{height:3px;width:24px}.bar:hover{background:var(--soft)}.bar:hover:after{background:var(--accent)}.panels{border-radius:var(--cv-radius-panel);box-shadow:0 0 0 1px var(--line)}`,
+    `:host{display:block;width:100%}.panels{display:flex;overflow:hidden}.vertical{flex-direction:column}::slotted(*){flex:1;overflow:auto;min-height:0;min-width:0}.bar{width:8px;background:var(--cv-fill-color);cursor:col-resize;touch-action:none;flex:none}.vertical .bar{width:100%;height:8px;cursor:row-resize}.bar{display:grid;place-items:center;transition:background var(--cv-ease)}.bar:after{content:"";border-radius:4px;width:3px;height:24px;background:var(--muted)}.vertical .bar:after{height:3px;width:24px}.bar:hover{background:var(--soft)}.bar:hover:after{background:var(--accent)}.panels{border-radius:var(--cv-radius-panel);box-shadow:0 0 0 1px var(--line)}
+    .bar{position:relative}.bar[aria-disabled=true]{cursor:default}
+    .toggle{position:absolute;display:flex;flex-direction:column;gap:30px;align-items:center;justify-content:center;pointer-events:none;z-index:1}
+    .vertical .toggle{flex-direction:row}
+    button{cursor:pointer;pointer-events:auto;background:var(--cv-bg-color,#fff);color:var(--muted);padding:0;border:1px solid var(--line);border-radius:4px;min-width:14px;line-height:18px}
+    button:hover{color:var(--accent)}button:disabled{cursor:not-allowed}`,
   );
-  get sizes() {
+  get sizes(): number[] {
     return Array.from(
       this.children,
       (el) => (el as HTMLElement)[this.vertical() ? "offsetHeight" : "offsetWidth"],
@@ -14,44 +20,99 @@ class Splitter extends CvElement {
       const el = node as HTMLElement;
       const value = values[i] ?? el.getAttribute("size");
       el.style.flex =
-        i === this.children.length - 1 || value == null
+        (i === this.children.length - 1 && values.length >= this.children.length) || value == null
           ? "1"
-          : "0 0 " + (typeof value === "number" ? value + "px" : value);
+          : "0 0 " + length(value);
     });
   }
   private vertical() {
-    return ["vertical"].includes(this.str("direction", this.str("layout")));
+    return this.str("direction", this.str("layout")) === "vertical";
   }
-  private resize(index: number, delta: number) {
-    if (this.disabled) return;
-    const a = this.children[index] as HTMLElement,
-      b = this.children[index + 1] as HTMLElement;
-    const axis = this.vertical() ? "offsetHeight" : "offsetWidth";
-    const x = a[axis],
-      total = x + b[axis];
-    const amount = clamp(
-      x + delta,
-      Math.max(0, parseFloat(a.getAttribute("min") || "24")),
-      total - parseFloat(b.getAttribute("min") || "24"),
+  private locked(i: number) {
+    return this.disabled || [this.children[i], this.children[i+1]].some(
+      panel => panel.getAttribute("resizable") === "false",
     );
-    a.style.flex = `0 0 ${amount}px`;
-    b.style.flex = index + 2 === this.children.length ? "1" : `0 0 ${total - amount}px`;
-    this.emit("update:modelValue", this.sizes);
-    this.emit("resize", { index, sizes: [amount, total - amount] });
+  }
+  private distance(index: number, delta: number) {
+    const sizes = this.sizes;
+    const available = sizes.reduce((sum, n) => sum + n, 0);
+    const limit = (i: number, kind: "min" | "max") => {
+      const value = this.children[i].getAttribute(kind) ?? "";
+      const n = parseFloat(value);
+      return Number.isFinite(n)
+        ? Math.max(0, value.endsWith("%") ? n * available / 100 : n)
+        : kind === "min" ? 24 : Infinity;
+    };
+    const x = sizes[index], y = sizes[index + 1];
+    const low = Math.max(limit(index,"min") - x, y - limit(index+1,"max"));
+    const high = Math.min(limit(index,"max") - x, y - limit(index+1,"min"));
+    return high < low ? 0 : clamp(delta, low, high);
+  }
+  private commitSizes(index: number, delta: number) {
+    const sizes = this.sizes;
+    sizes[index] += delta;
+    sizes[index + 1] -= delta;
+    this.sizes = sizes;
+    for (const i of [index, index+1]) {
+      this.children[i].dispatchEvent(new CustomEvent("update:size", {
+        detail: sizes[i], bubbles: true, composed: true,
+      }));
+    }
+    this.emit("update:modelValue", sizes);
+    this.emit("resize", { index, sizes });
+    if (this.saved.has(this.children[index]) || this.saved.has(this.children[index+1])) this.refresh();
+    return sizes;
+  }
+  private saved = new WeakMap<Element, number>();
+  private collapse(index: number, start: boolean) {
+    if (this.disabled) return;
+    const sizes = this.sizes;
+    const i = start ? index : index + 1;
+    const panel = this.children[i];
+    const current = sizes[i];
+    const total = sizes[index] + sizes[index+1];
+    if (current) this.saved.set(panel, current);
+    const amount = current ? 0 : Math.min(this.saved.get(panel) ?? total / 2, total);
+    const result = this.commitSizes(index, (amount-current) * (start ? 1 : -1));
+    this.emit("collapse", { index, type: start ? "start" : "end", sizes: result });
+  }
+  private toggles(index: number) {
+    return [true, false].map(start => {
+      const panel = this.children[start ? index : index + 1];
+      if (!panel.matches('[collapsible]:not([collapsible="false"])')) return null;
+      const name = start ? "start" : "end";
+      const content = panel.querySelector(':scope > [slot="'+name+'-collapsible"]');
+      const closed = this.saved.has(panel) && !this.sizes[start ? index : index + 1];
+      const arrow = start !== closed ? (this.vertical() ? "⌃" : "‹") : (this.vertical() ? "⌄" : "›");
+      return html`<button type="button" ?disabled=${this.disabled}
+        aria-label=${(closed ? "展开" : "折叠") + (start ? "前一个面板" : "后一个面板")}
+        aria-expanded=${!closed}
+        @pointerdown=${(e: Event) => e.stopPropagation()}
+        @click=${() => this.collapse(index, start)}>${content?.cloneNode(true) ?? arrow}</button>`;
+    });
   }
   private drag(e: PointerEvent, i: number) {
-    if (this.disabled) return;
+    if (this.locked(i) || e.button > 0) return;
     const el = e.currentTarget as HTMLElement;
-    el.setPointerCapture(e.pointerId);
+    el.setPointerCapture?.(e.pointerId);
     const axis = this.vertical() ? "clientY" : "clientX";
-    let pos = e[axis];
+    let pos = e[axis], pending = 0;
+    const lazy = this.has("lazy");
     this.emit("resize-start", i);
-    el.onpointermove = (next) => {
-      this.resize(i, next[axis] - pos);
-      pos = next[axis];
+    el.onpointermove = next => {
+      const delta = this.distance(i, next[axis] - pos);
+      if (lazy) {
+        pending = delta;
+        el.style.transform = (this.vertical() ? "translateY(" : "translateX(") + delta + "px)";
+      } else if (delta) {
+        this.commitSizes(i, delta);
+        pos += delta;
+      }
     };
-    el.onlostpointercapture = () => {
-      el.onpointermove = null;
+    el.onpointerup = el.onpointercancel = el.onlostpointercapture = (event: Event) => {
+      el.onpointermove = el.onpointerup = el.onpointercancel = el.onlostpointercapture = null;
+      el.style.transform = "";
+      if (lazy && pending && event.type !== "pointercancel") this.commitSizes(i, pending);
       this.emit("resize-end", i);
     };
   }
@@ -59,7 +120,7 @@ class Splitter extends CvElement {
     for (const { target, attributeName } of records)
       if (attributeName === "size" && target.parentNode === this) {
         const pane = target as HTMLElement;
-        pane.style.flex = pane.hasAttribute("size") ? "0 0 " + pane.getAttribute("size") : "";
+        pane.style.flex = pane.hasAttribute("size") ? "0 0 " + length(pane.getAttribute("size")!) : "";
       }
     this.refresh();
   });
@@ -69,7 +130,7 @@ class Splitter extends CvElement {
       childList: true,
       attributes: true,
       subtree: true,
-      attributeFilter: ["size"],
+      attributeFilter: ["size", "resizable", "collapsible"],
     });
   }
   disconnectedCallback() {
@@ -79,39 +140,54 @@ class Splitter extends CvElement {
   protected view() {
     return html`<div
       class="panels ${this.vertical() ? "vertical" : ""}"
-      style="height:${this.str("height", "200px")}"
+      style="height:${length(this.str("height", "200px"))}"
     >
       ${Array.from(this.children).map((node, i) => {
         const el = node as HTMLElement;
         el.slot = "p" + i;
         if (el.hasAttribute("size") && !el.style.flex)
-          el.style.flex = "0 0 " + el.getAttribute("size");
+          el.style.flex = "0 0 " + length(el.getAttribute("size")!);
         return html`${
           i
             ? html`<div
                 class="bar"
                 role="separator"
-                tabindex=${this.disabled ? -1 : 0} aria-disabled=${this.disabled} style=${this.disabled ? "cursor:not-allowed" : ""}
+                tabindex=${this.locked(i-1) ? -1 : 0} aria-disabled=${this.locked(i-1)}
                 aria-label="调整面板"
                 aria-orientation=${this.vertical() ? "horizontal" : "vertical"}
                 @pointerdown=${(e: PointerEvent) => this.drag(e, i - 1)}
                 @keydown=${(e: KeyboardEvent) => {
-                  if (e.key.startsWith("Arrow")) {
+                  if (!this.locked(i - 1) && e.key.startsWith("Arrow")) {
                     e.preventDefault();
-                    this.resize(i - 1, ["ArrowRight", "ArrowDown"].includes(e.key) ? 10 : -10);
+                    this.commitSizes(i - 1, this.distance(i - 1, ["ArrowRight", "ArrowDown"].includes(e.key) ? 10 : -10));
                   }
                 }}
-              ></div>`
+              ><span class="toggle">${this.toggles(i-1)}</span></div>`
             : null
         }<slot name="p${i}"></slot>`;
       })}
     </div>`;
   }
 }
-define("splitter", Splitter, "layout");
+define("splitter", Splitter, "layout lazy");
+
+class SplitterPanel extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" }).append(document.createElement("slot"));
+  }
+  get size() { return this.getAttribute("size") ?? ""; }
+  set size(value: string | number) {
+    if (value == null) this.removeAttribute("size");
+    else this.setAttribute("size", String(value));
+  }
+  get splitterPanelRef() { return this; }
+}
+define("splitter-panel", SplitterPanel);
 
 declare global {
   interface HTMLElementTagNameMap {
     "cv-splitter": Splitter;
+    "cv-splitter-panel": SplitterPanel;
   }
 }

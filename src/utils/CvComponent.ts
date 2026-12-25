@@ -16,6 +16,7 @@ export abstract class CvComponent extends HTMLElement {
   state: object = {};
   protected styles = "";
   private renderEffect?: ReactiveEffectRunner;
+  private renderPart?: ReturnType<typeof render>;
 
   abstract render(): TemplateResult;
 
@@ -47,12 +48,14 @@ export abstract class CvComponent extends HTMLElement {
       this.state = reactive(this.state);
     }
 
+    this.renderPart?.setConnected(true);
     this.renderEffect = effect(() => {
-      render(this.render(), root);
+      this.renderPart = render(this.render(), root);
     });
   }
 
   disconnectedCallback() {
+    this.renderPart?.setConnected(false);
     if (this.renderEffect) {
       stop(this.renderEffect);
       this.renderEffect = undefined;

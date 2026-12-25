@@ -1,4 +1,8 @@
 import type { Api } from "./shared";
+import { addDisplayDocs } from "./display-extra";
+import { addChoiceDocs } from "./choices-extra";
+import { addSelectionDocs } from "./selection-extra";
+import { addInstanceDocs } from "./instances";
 import { basic } from "./basic";
 import { form } from "./form";
 import { display } from "./data";
@@ -12,6 +16,11 @@ export const reference: Record<string, Api> = {
   ...navigation,
   ...feedback,
 };
+
+addInstanceDocs(reference);
+addSelectionDocs(reference);
+addChoiceDocs(reference);
+addDisplayDocs(reference);
 
 // 示例和包入口共享同一组标签，包含 layout、checkbox 等主标签与目录名不同的组件。
 export function componentTags(slug: string) {

@@ -19,6 +19,6 @@ const scroller = ref(null);
     </div>
     已经到底了
   </CvScrollbar>
-  <CvButton @click="scroller.el.setScrollTop(400)">滚到底部</CvButton>
+  <CvButton @click="scroller.setScrollTop(400)">滚到底部</CvButton>
   <CvSegmented v-model="height" :options="['120px', '200px']" />
 </template>

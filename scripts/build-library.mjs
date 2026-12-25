@@ -34,12 +34,14 @@ function notices(mode) {
   const fromReactivity = createRequire(require.resolve("@vue/reactivity"));
   const licenses = new Map();
   for (const [library, dir] of [
+    ["async-validator", "node_modules/async-validator"],
     ["lit-html", "node_modules/lit-html"],
     ["@vue/reactivity", "node_modules/@vue/reactivity"],
     ["@vue/shared", dirname(fromReactivity.resolve("@vue/shared/package.json"))],
   ]) {
+    if (mode === "vue" && library.startsWith("@vue/")) continue;
     if (mode !== "html" && library === "lit-html") continue;
-    const text = readFileSync(join(dir, "LICENSE"), "utf8").trim();
+    const text = readFileSync(join(dir, library === "async-validator" ? "LICENSE.md" : "LICENSE"), "utf8").trim();
     licenses.set(text, [...(licenses.get(text) ?? []), library]);
   }
   return [...licenses].map(([text, names]) => names.join(", ") + "\n\n" + text).join("\n\n") + "\n";
@@ -114,5 +116,5 @@ for (const [mode, env] of Object.entries(environments)) {
   writeFileSync(outDir + "/package.json", JSON.stringify(pkg, null, 2) + "\n");
   writeFileSync(outDir + "/style.css.d.ts", "export {};\n");
   writeFileSync(outDir + "/README.md", packageGuide(mode, target, description));
-  if (mode !== "vue") writeFileSync(outDir + "/THIRD_PARTY_NOTICES.txt", notices(mode));
+  writeFileSync(outDir + "/THIRD_PARTY_NOTICES.txt", notices(mode));
 }

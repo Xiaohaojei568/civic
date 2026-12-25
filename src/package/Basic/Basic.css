@@ -52,6 +52,11 @@ a {
   font-weight: 500;
   transition: color var(--cv-ease);
 }
+a[data-tone="success"] { --accent: var(--cv-color-success); }
+a[data-tone="warning"] { --accent: var(--cv-color-warning); }
+a[data-tone="danger"] { --accent: var(--cv-color-danger); }
+a[data-tone="info"] { --accent: var(--cv-color-info); }
+a[data-tone="default"] { --accent: var(--cv-text-color-regular); }
 a.hover:hover,
 a.always,
 a.true {
@@ -79,11 +84,29 @@ a[aria-disabled="true"] {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.scroll {
-  overflow: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--cv-text-color-disabled) transparent;
+.scroll { overflow: auto; }
+:host(cv-scrollbar) { position: relative; }
+.track {
+  position: absolute;
+  touch-action: none;
+  user-select: none;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--cv-ease);
 }
+.track[hidden] { display: none; }
+.track.y { inset: 2px 2px 2px auto; width: 6px; }
+.track.x { inset: auto 2px 2px; height: 6px; }
+.track > span {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+.track:hover > span { background: var(--muted); }
+:host(:hover) .track, :host(:focus-within) .track, :host([always]:not([always="false"])) .track { opacity: 1; }
+:host(cv-space[fill]:not([fill="false"])) { display: block; width: 100%; }
 .swatch {
   min-width: 108px;
   padding: 20px;
@@ -91,9 +114,10 @@ a[aria-disabled="true"] {
   border-radius: 7px;
 }
 .scroll {
-  scrollbar-color: var(--line) transparent;
-  scrollbar-width: thin;
+  scrollbar-width: none;
 }
+.scroll::-webkit-scrollbar { display: none; }
+:host([native]:not([native="false"])) .scroll::-webkit-scrollbar { display: initial; }
 .swatch {
   box-shadow: inset 0 0 0 1px #1117370a;
 }
@@ -137,7 +161,7 @@ a:hover {
 :host(cv-space[fill]:not([fill="false"])) ::slotted(*) {
   flex: 1 0 var(--fill-ratio);
 }
-:host([native]) .scroll {
+:host([native]:not([native="false"])) .scroll {
   scrollbar-width: auto;
   scrollbar-color: auto;
 }

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { resolve, dirname, join } from "node:path";
 import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import vue from "@vitejs/plugin-vue";
+import { execFileSync } from "node:child_process";
 
 // 导出表正确也可能多发其他框架的代码，同时核对包描述和文件清单。
 const modes = ["html", "vue", "react"];
@@ -59,6 +60,42 @@ try {
   mkdirSync(outDir, { recursive: true });
   for (const mode of modes)
     cpSync("dist/" + mode, join(root, mode, "node_modules/civicui"), { recursive: true });
+  // 让发布包的声明直接检查网页中展示的 TypeScript 提交示例。
+  const formScript = readFileSync("examples/vue/form.vue", "utf8")
+    .split('<script setup lang="ts">')[1].split('</script>')[0].replace('import "civicui/style.css";', "");
+  const fixture = join(root, "vue/form.mts");
+  writeFileSync(fixture, formScript + `
+    import type { InputInstance, TreeInstance, TableInstance, ValidateFieldsError } from "civicui/vue";
+    declare const mounted: InstanceType<typeof CvForm>;
+    const form: FormInstance = mounted;
+    submitForm(formRef.value);
+    await form.validateField("name", (valid, fields) => {
+      const errors: ValidateFieldsError | undefined = fields;
+      if (!valid) console.log(errors?.name?.[0]?.message);
+    });
+    ref<InputInstance>().value?.focus();
+    ref<TreeInstance>().value?.getCheckedNodes(true);
+    ref<TableInstance>().value?.toggleAllSelection();
+  `);
+  const reactFixture = join(root, "react/form.ts");
+  writeFileSync(reactFixture, `
+    import { createRef, type ComponentProps, type ComponentRef } from "react";
+    import { CvForm, CvUpload, type FormInstance } from "civicui/react";
+    const formRef = createRef<ComponentRef<typeof CvForm>>();
+    async function submitForm(form: FormInstance | undefined) {
+      if (!form) return;
+      await form.validate((valid, fields) => {
+        if (!valid) console.log(fields?.name?.[0].message);
+      });
+    }
+    submitForm(formRef.current ?? undefined);
+    const upload: ComponentProps<typeof CvUpload> = {
+      onChange(file, files) { console.log(file.name, files.length); }
+    };
+  `);
+  for (const file of [fixture, reactFixture]) execFileSync(process.execPath, ["node_modules/typescript/bin/tsc", "--ignoreConfig",
+    "--noEmit", "--strict", "--target", "es2023", "--module", "esnext", "--moduleResolution",
+    "bundler", file], { stdio: "inherit" });
   // 单独打包，避免多页面共用分块掩盖未使用的组件实现。
   for (const mode of ["vue", "react"]) {
     const entry = join(root, mode, "button.js");

@@ -28,10 +28,3 @@
   --cv-ease: 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
   --cv-border-radius-round: 20px;
 }
-[data-cv-tour] {
-  position: relative;
-  z-index: 2000;
-  outline: 4px solid white;
-  outline-offset: 3px;
-  border-radius: 5px;
-}

@@ -33,19 +33,26 @@ function modal(drawer = false, service = false): Api {
       model("boolean", "控制开关，支持 v-model:visible。", "false"),
       bool("open", "是否打开。JS 设置 .open 时调用 show 或 close。"),
       bool("visible", "与 open 等效的可见性属性。"),
-      { ...title, initial: "提示" },
-      bool("center", "标题、正文和操作居中。"),
+      { ...title, initial: service ? "提示" : "空字符串" },
+      str("aria-label", "弹层的无障碍名称，未设置时读取 title。"),
+      bool("center", service ? "标题、正文和操作居中。" : "标题和底部操作栏居中。"),
       bool("modal", "显示背景遮罩。", true),
       bool("modal-penetrable", "modal 为 false 时允许交互穿过背景。"),
       bool("lock-scroll", "打开期间锁定页面滚动。", true),
       num("open-delay", "打开延时，单位毫秒。", 0),
       num("close-delay", "关闭延时，单位毫秒。", 0),
       num("z-index", "非模态弹窗的定位层级。", 2000),
-      bool("destroy-on-close", "关闭后移除内部面板内容并重置输入，外部插槽归调用方管理。"),
+      bool("destroy-on-close", "首次打开时创建面板内容，关闭后销毁并重置内置输入。外部传入的插槽节点由调用方管理。"),
+      ...(!service ? [
+        bool("append-to-body", "打开时把弹层挂载到 document.body，关闭后放回原位置。"),
+        p("append-to", "string | HTMLElement", "指定挂载容器，优先于 append-to-body。可传选择器，也可用 JS 属性 appendTo 传入元素。"),
+        str("custom-class", "对话框元素的附加类名。"),
+        p("transition", "string | object", "传入过渡名称，none 关闭动画。对象可设 name、enterActiveClass、leaveActiveClass 和 duration。duration 可传毫秒数或 { enter, leave }。"),
+      ] : []),
       p(
         "before-close",
-        "(done) => void",
-        "通过属性设置关闭拦截器，通过 done() 放行。服务接收 (action, instance, done)。",
+        service ? "(action, instance, done) => void" : "(done: (cancel?: boolean) => void) => void",
+        "在 beforeClose 中调用 done() 继续关闭，done(true) 取消本次请求。可等待异步操作后再调用。直接更新绑定值跳过拦截。",
       ),
       str("close-icon", "关闭图标。", "close"),
       num("header-aria-level", "标题的无障碍层级。", 2),
@@ -55,9 +62,9 @@ function modal(drawer = false, service = false): Api {
       ...(drawer
         ? [
             bool("with-header", "显示标题和关闭按钮。", true),
-            bool("resizable", "允许拖动边缘改变尺寸。"),
-            str("min-size", "最小尺寸，支持 px 和百分比。", "80px"),
-            str("max-size", "最大尺寸。", "视口大小"),
+            p("resizable", "boolean | { minSize?, maxSize? }", "拖动边缘或聚焦手柄后按方向键调整尺寸。Home 和 End 跳到边界，Shift 加快步进。对象内的范围优先于单独属性。", "false"),
+            p("min-size", "number | string", "最小尺寸，支持像素和视口百分比。", "4px"),
+            p("max-size", "number | string", "最大尺寸，支持像素和视口百分比。", "100%"),
           ]
         : [
             bool("draggable", "拖动标题栏移动面板。"),
@@ -96,10 +103,10 @@ function modal(drawer = false, service = false): Api {
       ]),
       ...(!drawer ? [bool("fullscreen", "弹窗铺满视口。")] : []),
       message,
-      str("width", "弹层宽度。", drawer ? "取 size" : service ? "420px" : "50%"),
+      p("width", "number | string", "弹层宽度，数字按像素处理。", drawer ? "取 size" : service ? "420px" : "50%"),
       ...(drawer
         ? [
-            str("size", "抽屉宽度或纵向抽屉高度。", "30%"),
+            p("size", "number | string", "抽屉宽度或纵向抽屉高度。支持像素和视口百分比。", "30%"),
             p("direction", "rtl | ltr | ttb | btt", "依次从右、左、上、下展开。", "rtl"),
           ]
         : []),
@@ -114,12 +121,13 @@ function modal(drawer = false, service = false): Api {
     events: [
       update,
       event("open", "boolean", "面板打开前。"),
-      ...["opened", "open-auto-focus", "close-auto-focus", "closed"].map((k) =>
-        event(k, "—", "面板可见性和焦点变化。"),
-      ),
+      event("open-auto-focus", "—", "打开时优先聚焦插槽中带 autofocus 的元素，随后触发。"),
+      event("opened", "—", "弹层进入动画结束后触发。"),
+      event("close-auto-focus", "—", "尝试将焦点还给打开弹层前的元素后触发。"),
+      event("closed", "string", "关闭完成后触发，返回关闭原因。"),
       ...(drawer
         ? ["resize-start", "resize", "resize-end"].map((k) =>
-            event(k, "number", "拖动开始、移动和结束时返回尺寸。"),
+            event(k, "number", "原生事件的 detail 为尺寸像素值，sourceEvent 为指针或键盘事件。Vue 回调接收 (event, size)，React 通过 event.detail 读取尺寸。"),
           )
         : []),
       event("before-close", "string", "通过组件请求关闭时触发，可 preventDefault() 阻止。"),
@@ -144,7 +152,8 @@ function modal(drawer = false, service = false): Api {
           ]
         : []),
     ],
-    slots: [body, slot("自定义标题内容。", "header"), slot("替换整个底部操作栏。", "footer")],
+    slots: [body, slot("替换标题文字，保留右上角关闭按钮。", "header"),
+      slot("标题备用插槽，header 优先。", "title"), slot("替换整个底部操作栏。", "footer")],
   };
 }
 function toast(notification = false): Api {
@@ -273,8 +282,11 @@ function floating(kind: "popconfirm" | "popover" | "tooltip"): Api {
       bool("persistent", "隐藏后保留面板 DOM。", kind === "popover"),
       ...(kind === "popover" ? [str("tabindex", "内容区域的键盘焦点顺序。", "0")] : []),
       bool("teleported", "浏览器支持时，将面板展示在顶层。", true),
+      p("append-to", "string | HTMLElement", "指定浮层内容挂载容器。可传 CSS 选择器或元素。teleported 为 false 时留在组件内，关闭时归还插槽节点。"),
+      p("popper-options", "object", "支持 placement 和 modifiers。offset 用 [横向偏移, 距离]，flip 可设置 enabled 和 fallbackPlacements，preventOverflow 与 arrow 可设置 padding。定位后调用 onFirstUpdate({ placement, elements })。"),
+      str("transition", "none 关闭动画，zoom 使用缩放，fade 使用淡入淡出。"),
       str("popper-class", "面板的附加类名。"),
-      str("popper-style", "面板的行内 CSS。"),
+      p("popper-style", "string | object", "面板的行内 CSS 或驼峰样式对象。"),
       str("aria-label", "浮层的无障碍名称。"),
       bool("raw-content", "将可信的固定 content 解析为 HTML，不可用于未经处理的输入。"),
       bool("enterable", "鼠标可进入浮层。", true),
@@ -309,9 +321,12 @@ function floating(kind: "popconfirm" | "popover" | "tooltip"): Api {
       ...(confirm ? [event("confirm", "—", "确认操作。"), event("cancel", "—", "取消操作。")] : []),
     ],
     methods: [
-      method("hide()", "立即隐藏。"),
-      method("onOpen()", "立即打开。"),
-      method("onClose()", "立即关闭。"),
+      method("show(event?)", "跳过显示延迟打开，传入的事件作为触发原因。"),
+      method("hide(event?)", "跳过收起延迟关闭。"),
+      method("onOpen(event?)", "打开浮层，与 show 相同。"),
+      method("onClose(event?)", "关闭浮层，与 hide 相同。"),
+      method("focus(options?)", "将焦点移到触发元素。"),
+      method("focusContent(options?)", "打开浮层并聚焦内容区域。按 Escape 返回触发元素。"),
       method("updatePopper()", "重新定位。"),
       method("isFocusInsideContent()", "检查内容是否有焦点。", "boolean"),
       method("popperRef", "获取浮层元素。", "HTMLElement | null"),

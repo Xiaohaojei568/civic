@@ -8,6 +8,13 @@ import styles from "./Feedback.css?inline";
 const cssSize = (raw: string) => (/^\d+(\.\d+)?$/.test(raw) ? raw + "px" : raw);
 type Action = "confirm" | "cancel" | "close";
 type Validator = (value: string) => boolean | string | void;
+type ResizeOptions = { minSize?: string | number; maxSize?: string | number };
+type ModalTransition = {
+  name?: string;
+  duration?: number | { enter?: number; leave?: number };
+  enterActiveClass?: string;
+  leaveActiveClass?: string;
+};
 export class Modal extends CvElement {
   protected styles = this.css(styles);
   private delay?: number;
@@ -18,6 +25,13 @@ export class Modal extends CvElement {
   private reason = "close";
   private dx = 0;
   private dy = 0;
+  private resized?: number;
+  private endDrag?: () => void;
+  private request = 0;
+  private previousFocus?: HTMLElement;
+  private anchor?: Comment;
+  private moving = false;
+  private stopTransition?: () => void;
   private get drawer() {
     return this.localName === "cv-drawer";
   }
@@ -26,6 +40,25 @@ export class Modal extends CvElement {
   }
   get dialog() {
     return this.shadowRoot?.querySelector("dialog");
+  }
+  get appendTo(): string | HTMLElement {
+    return this.read("append-to");
+  }
+  set appendTo(target: string | HTMLElement) {
+    this.write("append-to", target ?? "");
+  }
+  get transition(): string | ModalTransition {
+    return this.read("transition");
+  }
+  set transition(value: string | ModalTransition) {
+    this.write("transition", value ?? "");
+  }
+  get resizable(): boolean | ResizeOptions {
+    const config = this.read("resizable", false);
+    return config && typeof config === "object" ? config : config !== false && config !== "false";
+  }
+  set resizable(value: boolean | ResizeOptions) {
+    this.write("resizable", value ?? false);
   }
   get open() {
     return this.has("open") || this.has("visible") || this.value === true || this.value === "true";
@@ -41,7 +74,7 @@ export class Modal extends CvElement {
     this.write("input-pattern", value);
   }
   inputValidator?: Validator;
-  beforeClose?: (done: () => void) => void;
+  beforeClose?: (done: (cancel?: boolean) => void) => void;
   get confirmButtonLoading() {
     return this.has("confirm-button-loading");
   }
@@ -77,6 +110,15 @@ export class Modal extends CvElement {
   }
   protected changed(name: string, value: string | null) {
     if (name === "input-value") this.answer = value ?? "";
+    if (["width", "size", "direction", "min-size", "max-size", "resizable"].includes(name)) {
+      this.endDrag?.();
+      if (this.drawer && this.resized !== undefined)
+        this.dialog?.style.setProperty("--width", cssSize(this.str("width", this.str("size", "30%"))));
+      this.resized = undefined;
+    }
+    if (name === "fullscreen" || name === "draggable") this.resetPosition();
+    if (["value", "model-value", "visible", "open"].includes(name) && !this.open) this.request++;
+    if (name === "lock-scroll" && this.dialog?.open) this.syncLock();
   }
   show() {
     if (this.open) return;
@@ -88,8 +130,11 @@ export class Modal extends CvElement {
   }
   close(action = "close") {
     if (!this.open || !this.emit("before-close", action)) return;
-    const done = () => {
-      if (!this.open) return;
+    const request = ++this.request;
+    const done = (cancel = false) => {
+      if (!this.open || request !== this.request) return;
+      this.request++;
+      if (cancel) return;
       this.reason = action;
       this.removeAttribute("open");
       this.removeAttribute("visible");
@@ -99,6 +144,56 @@ export class Modal extends CvElement {
     };
     if (this.beforeClose) this.beforeClose(done);
     else done();
+  }
+  private syncLock() {
+    if (this.str("lock-scroll") !== "false") this.unlock ??= lockPage();
+    else {
+      this.unlock?.();
+      this.unlock = undefined;
+    }
+  }
+  // 挂载期间保留原位置，让嵌套弹层关闭后回到原有的插槽。
+  private relocate(restore = false) {
+    const target = this.appendTo;
+    let parent: Element | null = null;
+    if (!restore) {
+      if (typeof target === "string") {
+        if (target) {
+          try { parent = document.querySelector(target); } catch { return; }
+        } else if (this.has("append-to-body")) parent = document.body;
+      } else parent = target;
+      if (!parent?.isConnected || parent === this.parentNode || this.contains(parent)) return;
+    }
+    this.moving = true;
+    try {
+      if (parent) {
+        this.anchor = document.createComment("cv-modal");
+        this.before(this.anchor);
+        parent.append(this);
+      } else {
+        if (this.anchor?.isConnected) this.anchor.replaceWith(this);
+        else this.anchor?.remove();
+        this.anchor = undefined;
+      }
+    } finally {
+      this.moving = false;
+    }
+  }
+  private rememberFocus() {
+    let current = document.activeElement;
+    while (current?.shadowRoot?.activeElement) current = current.shadowRoot.activeElement;
+    this.previousFocus = current instanceof HTMLElement ? current : undefined;
+  }
+  private focusContent() {
+    const preferred = this.querySelector<HTMLElement>("[autofocus]:not(:disabled)") ??
+      (this.has("show-input") ? this.dialog?.querySelector("input") : undefined) ??
+      this.querySelector<HTMLElement>("input:enabled, textarea:enabled, select:enabled, button:enabled, [tabindex='0']");
+    if (this.str("autofocus") !== "false") preferred?.focus({ preventScroll: true });
+  }
+  private restoreFocus() {
+    if (this.previousFocus?.isConnected && document.activeElement !== this.previousFocus)
+      this.previousFocus.focus({ preventScroll: true });
+    this.previousFocus = undefined;
   }
   private check() {
     if (!this.has("show-input")) return true;
@@ -129,12 +224,42 @@ export class Modal extends CvElement {
     if (this.box && this.has("distinguish-cancel-and-close")) this.close();
     else this.finish(false);
   }
+  private animatePanel(el: HTMLDialogElement, open: boolean, complete: () => void) {
+    const config = this.transition;
+    const options = typeof config === "string" ? { name: config } : config;
+    const phase = open ? "enter" : "leave";
+    const active = options[open ? "enterActiveClass" : "leaveActiveClass"] ||
+      (options.name ? options.name + "-" + phase + "-active" : "");
+    const duration = typeof options.duration === "number" ? options.duration : options.duration?.[phase];
+    const classes = active.split(/\s+/).filter(Boolean);
+    if (duration != null && duration >= 0) el.style.animationDuration = duration + "ms";
+    if (classes.length) el.classList.add(...classes);
+    const animations = open || active ? el.getAnimations?.() ?? [] : [];
+    let timer: number | undefined;
+    const stop = () => {
+      if (this.stopTransition !== stop) return;
+      clearTimeout(timer);
+      this.stopTransition = undefined;
+      if (classes.length) el.classList.remove(...classes);
+      if (duration != null) el.style.removeProperty("animation-duration");
+    };
+    const finish = () => {
+      if (this.stopTransition !== stop) return;
+      stop();
+      if (this.isConnected && this.open === open) complete();
+    };
+    this.stopTransition = stop;
+    if (duration != null && duration > 0) timer = window.setTimeout(finish, duration);
+    else if (animations.length) Promise.allSettled(animations.map(a => a.finished)).then(finish);
+    else finish();
+  }
   private sync = () => {
     const el = this.dialog;
     if (!this.isConnected || !el) return;
     const open = this.open;
     if (this.pending !== undefined && this.pending !== open) {
       clearTimeout(this.delay);
+      this.stopTransition?.();
       this.pending = undefined;
     }
     if (open === el.open || this.pending === open) return;
@@ -144,27 +269,42 @@ export class Modal extends CvElement {
       if (!this.isConnected || this.open !== open || el.open === open) return;
       if (open) {
         this.reason = "close";
+        this.rememberFocus();
+        this.relocate();
         this.emit("open", true);
-        if (this.str("lock-scroll") !== "false") this.unlock = lockPage();
+        if (!this.isConnected || !this.open) {
+          this.relocate(true);
+          return;
+        }
+        this.syncLock();
         if (this.str("modal") === "false" && this.has("modal-penetrable")) el.show();
         else el.showModal();
-        if (this.has("show-input") && this.str("autofocus") !== "false")
-          el.querySelector("input")?.focus();
-        this.emit("open-auto-focus");
-        this.emit("opened");
-      } else {
-        el.close();
-        this.unlock?.();
-        this.unlock = undefined;
-        this.resetPosition();
-        this.error = "";
-        this.emit("close", this.reason);
-        this.emit("close-auto-focus");
-        this.emit("closed", this.reason);
-        if (this.has("destroy-on-close")) {
-          this.answer = this.str("input-value");
-          this.refresh();
+        if (this.drawer && this.resizable) {
+          const rect = el.getBoundingClientRect();
+          el.querySelector(".resize")?.setAttribute("aria-valuenow", String(Math.round(
+            this.resized ?? (this.horizontal ? rect.width : rect.height))));
         }
+        this.focusContent();
+        this.emit("open-auto-focus");
+        this.animatePanel(el, true, () => this.emit("opened"));
+      } else {
+        this.stopTransition?.();
+        this.pending = false;
+        this.animatePanel(el, false, () => {
+          this.pending = undefined;
+          el.close();
+          this.unlock?.();
+          this.unlock = undefined;
+          this.resetPosition();
+          this.error = "";
+          this.relocate(true);
+          this.restoreFocus();
+          this.emit("close", this.reason);
+          this.emit("close-auto-focus");
+          if (this.has("destroy-on-close")) this.answer = this.str("input-value");
+          this.refresh();
+          this.emit("closed", this.reason);
+        });
       }
     };
     const ms = this.num(open ? "open-delay" : "close-delay", 0);
@@ -172,6 +312,7 @@ export class Modal extends CvElement {
     else execute();
   };
   connectedCallback() {
+    if (this.moving) return;
     super.connectedCallback();
     if (this.box)
       window.addEventListener(
@@ -183,16 +324,71 @@ export class Modal extends CvElement {
       );
   }
   disconnectedCallback() {
+    if (this.moving) return;
+    this.request++;
+    this.stopTransition?.();
+    this.endDrag?.();
+    this.anchor?.remove();
+    this.anchor = undefined;
     clearTimeout(this.delay);
     this.pending = undefined;
-    this.dialog?.close();
+    if (this.dialog?.open) {
+      this.dialog.close();
+      this.restoreFocus();
+    }
     this.unlock?.();
     this.unlock = undefined;
     super.disconnectedCallback();
   }
   resetPosition() {
+    this.endDrag?.();
     this.dx = this.dy = 0;
     this.dialog?.style.removeProperty("translate");
+  }
+  private get horizontal() {
+    return !["ttb", "btt"].includes(this.str("direction"));
+  }
+  private get reverse() {
+    return ["rtl", "btt"].includes(this.str("direction", "rtl"));
+  }
+  private get bounds() {
+    const config = this.resizable;
+    const limit = this.horizontal ? innerWidth : innerHeight;
+    const px = (key: "minSize" | "maxSize", fallback: number) => {
+      const value = String((typeof config === "object" && config[key] != null) ? config[key] :
+        this.str(key === "minSize" ? "min-size" : "max-size"));
+      const n = parseFloat(value);
+      if (!Number.isFinite(n)) return fallback;
+      return clamp(value.endsWith("%") ? limit * n / 100 : n, 0, limit);
+    };
+    const max = px("maxSize", limit);
+    return { min: Math.min(px("minSize", 4), max), max };
+  }
+  private resizeEvent(name: string, event: Event, size: number) {
+    const change = new CustomEvent(name, { detail: size, bubbles: true, composed: true });
+    this.dispatchEvent(Object.assign(change, { sourceEvent: event }));
+  }
+  private setSize(value: number, event: Event) {
+    const { min, max } = this.bounds;
+    this.resized = clamp(value, min, max);
+    this.dialog?.style.setProperty("--width", this.resized + "px");
+    this.dialog?.querySelector(".resize")?.setAttribute("aria-valuenow", String(Math.round(this.resized)));
+    this.resizeEvent("resize", event, this.resized);
+    return this.resized;
+  }
+  private resizeKey(event: KeyboardEvent) {
+    const rect = this.dialog?.getBoundingClientRect();
+    if (!rect || !this.resizable) return;
+    const { min, max } = this.bounds;
+    const size = this.resized ?? (this.horizontal ? rect.width : rect.height);
+    const step = (this.reverse ? -1 : 1) * (event.shiftKey ? 40 : 10);
+    const next: Record<string, number> = { Home: min, End: max,
+      [this.horizontal ? "ArrowLeft" : "ArrowUp"]: size - step,
+      [this.horizontal ? "ArrowRight" : "ArrowDown"]: size + step };
+    if (!Object.hasOwn(next, event.key)) return;
+    event.preventDefault();
+    this.resizeEvent("resize-start", event, size);
+    this.resizeEvent("resize-end", event, this.setSize(next[event.key], event));
   }
   private drag(e: PointerEvent, resize = false) {
     const el = this.dialog;
@@ -203,41 +399,28 @@ export class Modal extends CvElement {
         (!this.has("draggable") ||
           this.has("fullscreen") ||
           this.drawer ||
-          (e.target as Element).closest("button")))
+          e.composedPath().some(item => item instanceof Element &&
+            item.matches("button, a, input, textarea, select, [contenteditable], [role=button]"))))
     )
       return;
     const target = e.currentTarget as HTMLElement;
     e.preventDefault();
-    target.setPointerCapture(e.pointerId);
+    this.endDrag?.();
+    target.setPointerCapture?.(e.pointerId);
     const box = el.getBoundingClientRect(),
       x = this.dx,
       y = this.dy;
-    const direction = this.str("direction", "rtl"),
-      horizontal = direction === "rtl" || direction === "ltr";
-    const limit = horizontal ? innerWidth : innerHeight;
-    const pixels = (key: string, fallback: number) => {
-      const value = this.str(key);
-      return !value
-        ? fallback
-        : value.endsWith("%")
-          ? (limit * parseFloat(value)) / 100
-          : parseFloat(value);
-    };
-    let size = horizontal ? box.width : box.height;
-    if (resize) this.emit("resize-start", size);
+    const horizontal = this.horizontal;
+    const initial = horizontal ? box.width : box.height;
+    let size = initial;
+    if (resize) this.resizeEvent("resize-start", e, size);
     const move = (next: PointerEvent) => {
+      if (next.pointerId !== e.pointerId) return;
       const diffX = next.clientX - e.clientX,
         diffY = next.clientY - e.clientY;
       if (resize) {
-        const delta =
-          (horizontal ? diffX : diffY) * (direction === "rtl" || direction === "btt" ? -1 : 1);
-        size = clamp(
-          (horizontal ? box.width : box.height) + delta,
-          pixels("min-size", 80),
-          pixels("max-size", limit),
-        );
-        el.style.setProperty("--width", size + "px");
-        this.emit("resize", size);
+        const delta = (horizontal ? diffX : diffY) * (this.reverse ? -1 : 1);
+        size = this.setSize(initial + delta, next);
       } else {
         const free = this.has("overflow");
         this.dx = x + (free ? diffX : clamp(diffX, -box.left, innerWidth - box.right));
@@ -245,15 +428,20 @@ export class Modal extends CvElement {
         el.style.translate = this.dx + "px " + this.dy + "px";
       }
     };
-    target.addEventListener("pointermove", move);
-    target.addEventListener(
-      "lostpointercapture",
-      () => {
-        target.removeEventListener("pointermove", move);
-        if (resize) this.emit("resize-end", size);
-      },
-      { once: true },
-    );
+    const controller = new AbortController();
+    const end = (event = e) => {
+      if (event.pointerId !== e.pointerId) return;
+      controller.abort();
+      this.endDrag = undefined;
+      if (target.hasPointerCapture?.(e.pointerId)) target.releasePointerCapture(e.pointerId);
+      if (resize) this.resizeEvent("resize-end", event, size);
+    };
+    this.endDrag = end;
+    const options = { signal: controller.signal };
+    target.addEventListener("pointermove", move, options);
+    target.addEventListener("pointerup", end, options);
+    target.addEventListener("pointercancel", end, options);
+    target.addEventListener("lostpointercapture", end, options);
   }
   private actionButton(action: "confirm" | "cancel") {
     if (this.str("show-" + action + "-button") === "false") return nothing;
@@ -266,7 +454,7 @@ export class Modal extends CvElement {
   }
   protected view() {
     queueMicrotask(this.sync);
-    const width = cssSize(
+    const width = this.resized !== undefined ? this.resized + "px" : cssSize(
       this.str("width", this.drawer ? this.str("size", "30%") : this.box ? "420px" : "50%"),
     );
     const top =
@@ -277,9 +465,21 @@ export class Modal extends CvElement {
     const icon = this.str("icon", type === "primary" ? "info" : type);
     const body = this.str("message");
     const content = this.open || !this.has("destroy-on-close") || this.dialog?.open;
-    return html`<dialog aria-label=${this.str("title", "对话框")}
+    const resize = this.drawer && this.resizable && content;
+    const limits = resize ? this.bounds : undefined;
+    const transition = this.transition;
+    const name = typeof transition === "string" ? transition : transition.name;
+    return html`<dialog part="dialog" aria-label=${this.str("aria-label", this.str("title", this.drawer ? "抽屉" : "对话框"))}
+      data-transition=${name || nothing}
       class="${this.drawer ? "drawer " + this.str("direction", "rtl") : ""} ${this.str("custom-class")} ${this.str("modal-class")}"
       style="--width:${width};margin-top:${top};z-index:${this.num("z-index", 2000)};${this.str("custom-style")}"
+      @keydown=${(e: KeyboardEvent) => {
+        if (e.key === "Escape" && !e.defaultPrevented && this.str("modal") === "false" &&
+          this.has("modal-penetrable") && this.str("close-on-press-escape") !== "false") {
+          e.preventDefault();
+          this.dismiss();
+        }
+      }}
       @cancel=${(e: Event) => {
         e.preventDefault();
         if (this.str("close-on-press-escape") !== "false") this.dismiss();
@@ -301,7 +501,7 @@ export class Modal extends CvElement {
         ${
           this.str("with-header") !== "false"
             ? html`<header part="header" class=${this.str("header-class")} @pointerdown=${(e: PointerEvent) => this.drag(e)}>
-          <slot name="header"><span role="heading" aria-level=${this.str("header-aria-level", "2")}>${this.str("title", this.box ? "提示" : "")}</span></slot>
+          <slot name="header"><slot name="title"><span role="heading" aria-level=${this.str("header-aria-level", "2")}>${this.str("title", this.box ? "提示" : "")}</span></slot></slot>
           ${this.str("show-close") !== "false" ? html`<button type="button" aria-label="关闭" @click=${() => this.close()}>${renderIcon(this.str("close-icon", "close"))}</button>` : nothing}
         </header>`
             : nothing
@@ -334,7 +534,12 @@ export class Modal extends CvElement {
       </div>`
           : nothing
       }
-      ${this.drawer && this.has("resizable") ? html`<div part="resize" class="resize" @pointerdown=${(e: PointerEvent) => this.drag(e, true)}></div>` : nothing}
+      ${limits ? html`<div part="resize" class="resize" role="separator" tabindex="0"
+          aria-label="调整抽屉大小" aria-orientation=${this.horizontal ? "vertical" : "horizontal"}
+          aria-valuemin=${limits.min} aria-valuemax=${limits.max}
+          aria-valuenow=${this.resized ?? nothing}
+          @keydown=${(e: KeyboardEvent) => this.resizeKey(e)}
+          @pointerdown=${(e: PointerEvent) => this.drag(e, true)}></div>` : nothing}
     </dialog>`;
   }
 }
@@ -343,6 +548,7 @@ for (const tag of ["dialog", "drawer", "message-box"])
     tag,
     class extends Modal {},
     "confirm-button-loading cancel-button-loading confirm-button-loading-icon cancel-button-loading-icon " +
+    "transition append-to append-to-body aria-label draggable overflow open-delay close-delay min-size max-size " +
     "message show-input show-cancel-button show-confirm-button cancel-button-text confirm-button-text close-on-click-modal close-on-press-escape modal modal-penetrable lock-scroll with-header resizable show-close close-icon header-aria-level z-index modal-class custom-class custom-style header-class body-class footer-class icon input-type input-placeholder input-pattern input-error-message input-value confirm-button-class cancel-button-class confirm-button-type cancel-button-type dangerously-use-html-string destroy-on-close top align-center fullscreen",
   );
 

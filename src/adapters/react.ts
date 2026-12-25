@@ -23,8 +23,13 @@ export interface CivicProps {
 type ElementFor<T extends string> = T extends keyof HTMLElementTagNameMap
   ? HTMLElementTagNameMap[T]
   : HTMLElement;
+type UploadHooks = Pick<HTMLElementTagNameMap["cv-upload"],
+  "onChange" | "onPreview" | "onRemove" | "onExceed" | "onProgress" | "onSuccess" | "onError">;
+type PropsFor<T extends string> = T extends "cv-upload"
+  ? Omit<CivicProps, keyof UploadHooks> & UploadHooks
+  : CivicProps;
 export type CivicReact<T extends string> = ForwardRefExoticComponent<
-  CivicProps & RefAttributes<ElementFor<T>>
+  PropsFor<T> & RefAttributes<ElementFor<T>>
 >;
 export function reactComponent<T extends string>(tag: T): CivicReact<T> {
   const component = forwardRef<ElementFor<T>, CivicProps>((props, forwarded) => {
@@ -42,5 +47,5 @@ export function reactComponent<T extends string>(tag: T): CivicReact<T> {
     return createElement(tag, { ref, class: className, style, slot }, children);
   });
   component.displayName = tag;
-  return component;
+  return component as CivicReact<T>;
 }

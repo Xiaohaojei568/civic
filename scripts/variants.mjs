@@ -92,7 +92,7 @@ function source(mode, key, demo) {
     }
     if (command) {
       if (react) attributes.push(`onClick={() => panel.current.${command}}`);
-      else if (vue) attributes.push(`@click="panel.el.${command}"`);
+        else if (vue) attributes.push(`@click="panel.${command}"`);
       else {
         const id = "action-" + key + "-" + ++actionIndex;
         attributes.push(`id="${id}"`);

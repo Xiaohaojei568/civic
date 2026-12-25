@@ -3,16 +3,13 @@ import { CvElement, html, define, type Row, nothing } from "../../utils/CvElemen
 import itemStyles from "./FormItem.css?inline";
 import formStyles from "./Form.css?inline";
 
-export interface FormRule {
-  required?: boolean;
-  type?: "number" | "integer" | "email" | "string" | "array" | "boolean";
-  min?: number;
-  max?: number;
-  pattern?: string | RegExp;
-  message?: string;
-  trigger?: "blur" | "change" | "input" | ("blur" | "change" | "input")[];
-  validator?: (value: any, model: Row) => unknown | Promise<unknown>;
-}
+import {
+  assignField, fieldKey, lookup, report, validateRules,
+  type FormRule, type FormItemProp, type FormValidateCallback, type ValidateError, type ValidateFieldsError,
+} from "./validation";
+export type * from "./validation";
+
+type Keys = FormItemProp | FormItemProp[];
 type Rules = FormRule | FormRule[];
 type Field = CvElement & { checked?: boolean };
 const controls =
@@ -21,33 +18,10 @@ const focusable =
   "input:not([type=hidden]),textarea,select,[role=combobox],[role=switch],[role=radiogroup],[role=group],button";
 const asList = (rules?: Rules) => (rules ? (Array.isArray(rules) ? rules : [rules]) : []);
 const length = (v: string) => (/^\d+$/.test(v) ? v + "px" : v);
-const clone = (v: any): any => (Array.isArray(v) ? v.map(clone) : v);
-
-function matches(value: any, rule: FormRule) {
-  if (
-    value == null ||
-    (typeof value === "string" && !value.trim()) ||
-    (Array.isArray(value) && !value.length)
-  )
-    return !rule.required;
-  if (rule.type === "email" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)) return false;
-  if (rule.type === "number" && !Number.isFinite(value)) return false;
-  if (rule.type === "integer" && !Number.isInteger(value)) return false;
-  if (rule.type === "string" && typeof value !== "string") return false;
-  if (rule.type === "boolean" && typeof value !== "boolean") return false;
-  if (rule.type === "array" && !Array.isArray(value)) return false;
-  const n =
-    rule.type === "number" || rule.type === "integer"
-      ? value
-      : Array.isArray(value)
-        ? value.length
-        : String(value).length;
-  return !(
-    (rule.min != null && n < rule.min) ||
-    (rule.max != null && n > rule.max) ||
-    (rule.pattern && !new RegExp(rule.pattern).test(value))
-  );
-}
+const clone = (v: any): any => Array.isArray(v) ? v.map(clone)
+  : v instanceof Date ? new Date(v)
+  : v && Object.getPrototypeOf(v) === Object.prototype
+    ? Object.fromEntries(Object.entries(v).map(([k, value]) => [k, clone(value)])) : v;
 
 class FormItem extends CvElement {
   protected styles = this.css(itemStyles);
@@ -58,8 +32,18 @@ class FormItem extends CvElement {
   private get form() {
     return this.closest<Form>("cv-form");
   }
+  get prop(): FormItemProp {
+    return this.read("prop", this.str("name"));
+  }
+  set prop(value: FormItemProp) {
+    if (Array.isArray(value)) this.write("prop", value);
+    else this.setAttribute("prop", value);
+  }
   get key() {
-    return this.str("prop", this.str("name"));
+    return fieldKey(this.prop);
+  }
+  get propString() {
+    return this.key;
   }
   get control() {
     const id = this.str("for");
@@ -68,17 +52,21 @@ class FormItem extends CvElement {
         this.querySelector<Field>("#" + CSS.escape(id)) ??
         (this.ownerDocument.getElementById(id) as Field | null)
       );
-    return this.querySelector<Field>(controls) ?? (this.firstElementChild as Field | null);
+    return this.querySelector<Field>(controls) ?? this.querySelector<Field>(":scope > :not([slot])");
   }
   private get check() {
     return this.control?.matches('cv-checkbox,cv-radio,input[type="checkbox"]');
   }
   get fieldValue() {
-    return this.check ? this.control?.checked : this.control?.value;
+    if (!this.control || !("value" in this.control)) return this.form?.readValue(this.key);
+    return this.check ? this.control.checked : this.control.value;
   }
   set fieldValue(value: any) {
     const el = this.control;
-    if (!el) return;
+    if (!el || !("value" in el)) {
+      this.form?.writeValue(this.key, value);
+      return;
+    }
     if (this.check) el.checked = !!value;
     else if (!Object.is(el.value, value)) el.value = value;
   }
@@ -108,9 +96,10 @@ class FormItem extends CvElement {
   }
   private status = "" as "" | "validating" | "success";
   private get checks() {
-    const rules = [...asList(this.form?.rules?.[this.key]), ...asList(this.rules)];
+    const rules = [...asList(this.rules), ...asList(lookup(this.form?.rules ?? {}, this.key)?.value)];
     if (this.has("required") && !rules.some((rule) => rule.required))
-      rules.unshift({ required: true, message: this.str("message") });
+      rules.unshift({ required: true, message: this.str("message") || undefined });
+    if (this.str("required") === "false") return rules.map(rule => ({ ...rule, required: false }));
     return rules;
   }
   private get required() {
@@ -138,7 +127,7 @@ class FormItem extends CvElement {
       this.accessibility();
   }
   capture(force = false) {
-    if ((this.captured && !force) || !this.key || !this.control) return;
+    if ((this.captured && !force) || !this.key) return;
     this.setInitialValue(this.fieldValue);
   }
   private get target() {
@@ -170,42 +159,37 @@ class FormItem extends CvElement {
     this.error = "";
   }
   resetField() {
-    if (this.captured) this.fieldValue = clone(this.initial);
+    if (this.captured) {
+      this.fieldValue = clone(this.initial);
+      this.form?.writeValue(this.key, this.fieldValue);
+    }
     this.clearValidate();
   }
-  async validate(trigger?: "change" | "blur" | "input") {
-    const el = this.control;
-    if (!el) return true;
-    const rules = this.checks.filter(
-      (rule) =>
-        !trigger ||
-        !rule.trigger ||
-        (Array.isArray(rule.trigger) ? rule.trigger.includes(trigger) : rule.trigger === trigger),
-    );
-    if (!rules.length && trigger) return !this.error;
+  async validate(trigger = "", callback?: FormValidateCallback) {
+    const errors = await this.checkRules(trigger);
+    return report(errors.length ? { [this.key]: errors } : {}, callback);
+  }
+  async checkRules(trigger = ""): Promise<ValidateError[]> {
+    const rules = this.checks.filter(rule =>
+      !trigger || !rule.trigger || (Array.isArray(rule.trigger)
+        ? rule.trigger.includes(trigger) : rule.trigger === trigger));
+    if (!rules.length && trigger) return [];
     const version = ++this.version;
-    this.status = "validating";
-    this.refresh();
     const value = this.fieldValue;
-    let problem = "";
-    for (const rule of rules) {
-      try {
-        if (!matches(value, rule))
-          problem = rule.message || "请填写有效的" + this.str("label", this.key);
-        else if (rule.validator) {
-          const result = await rule.validator(value, this.form?.model ?? {});
-          if (result === false) problem = rule.message || "校验未通过";
-          if (typeof result === "string") problem = result;
-        }
-      } catch (error) {
-        problem = error instanceof Error ? error.message : String(error);
-      }
-      if (problem || version !== this.version) break;
+    this.status = "validating";
+    this.error = "";
+    const errors = await validateRules(this.key, this.str("label", this.key), value, this.form?.model ?? {}, rules);
+    if (version !== this.version || !Object.is(value, this.fieldValue)) {
+      if (version === this.version) this.clearValidate();
+      // 过期结果不能覆盖当前错误，也不能让较早的提交继续执行。
+      return [{ field: this.key, fieldValue: value, message: "字段值已变化，请重新校验" }];
     }
-    if (version !== this.version || !Object.is(value, this.fieldValue)) return false;
-    this.status = problem ? "" : "success";
-    this.error = problem;
-    return !this.error;
+    this.status = errors.length ? "" : "success";
+    this.error = errors[0]?.message ?? "";
+    if (this.error && !errors.length)
+      errors.push({ field: this.key, fieldValue: value, message: this.error });
+    this.form?.fieldValidated(this.prop, !errors.length, this.error);
+    return errors;
   }
   protected view() {
     const prop = (name: string, def = "") =>
@@ -255,8 +239,10 @@ class Form extends CvElement {
     this.write("scroll-into-view-options", value);
   }
   setInitialValues(data: Row) {
-    for (const field of this.fields)
-      if (Object.hasOwn(data, field.key)) field.setInitialValue(data[field.key]);
+    for (const field of this.fields) {
+      const initial = lookup(data, field.key);
+      if (initial) field.setInitialValue(initial.value);
+    }
   }
   private generation = 0;
   private observer = new MutationObserver(() => {
@@ -265,8 +251,9 @@ class Form extends CvElement {
   private known = new WeakSet<FormItem>();
   private bound = new WeakSet<FormItem>();
   private initialize(f: FormItem) {
-    if (Object.hasOwn(this.pending, f.key)) {
-      f.fieldValue = this.pending[f.key];
+    const supplied = lookup(this.pending, f.key);
+    if (supplied) {
+      f.fieldValue = supplied.value;
       this.bound.add(f);
     }
     f.capture(this.bound.has(f));
@@ -277,7 +264,7 @@ class Form extends CvElement {
     if (key === "rules") {
       if (this.previousRules && this.str("validate-on-rule-change") !== "false")
         queueMicrotask(() => {
-          if (this.isConnected) void this.validateField();
+          if (this.isConnected) void this.validateField(undefined, () => {});
         });
       this.previousRules = true;
     }
@@ -286,25 +273,38 @@ class Form extends CvElement {
   }
   get fields() {
     return Array.from(this.querySelectorAll<FormItem>("cv-form-item")).filter(
-      (f) => f.key && f.control && f.closest("cv-form") === this,
+      (f) => f.key && f.closest("cv-form") === this,
     );
   }
-  getField(prop: string) {
-    return this.fields.find((f) => f.key === prop);
+  getField(prop: FormItemProp) {
+    return this.fields.find(f => f.key === fieldKey(prop));
   }
-  private selected(keys?: string | string[]) {
-    return keys == null
-      ? this.fields
-      : this.fields.filter((f) => (Array.isArray(keys) ? keys.includes(f.key) : keys === f.key));
+  private selected(keys?: Keys) {
+    if (!keys?.length) return this.fields;
+    const paths = (Array.isArray(keys) ? keys : [keys]).map(fieldKey);
+    const exact = this.fields.filter(f => paths.includes(f.key));
+    if (!exact.length && Array.isArray(keys) && keys.every(k => typeof k === "string"))
+      return this.fields.filter(f => f.key === fieldKey(keys as string[]));
+    return exact;
   }
-  get model() {
-    return Object.fromEntries(this.fields.map((f) => [f.key, f.fieldValue]));
+  readValue(key: string) {
+    return lookup(this.pending, key)?.value;
+  }
+  writeValue(key: string, value: any) {
+    this.pending = { ...this.pending };
+    assignField(this.pending, key, value);
+  }
+  get model(): Row {
+    const result = { ...this.pending };
+    for (const field of this.fields) assignField(result, field.key, field.fieldValue);
+    return result;
   }
   set model(data: Row) {
     this.pending = data ?? {};
     for (const f of this.fields) {
-      if (Object.hasOwn(this.pending, f.key)) {
-        f.fieldValue = this.pending[f.key];
+      const supplied = lookup(this.pending, f.key);
+      if (supplied) {
+        f.fieldValue = supplied.value;
         if (!this.bound.has(f)) {
           // 标签升级可能早于绑定，首次收到模型时记录真实的重置值。
           f.capture(true);
@@ -314,31 +314,34 @@ class Form extends CvElement {
       this.known.add(f);
     }
   }
-  async validateField(keys?: string | string[]) {
+  fieldValidated(prop: FormItemProp, valid: boolean, message: string) {
+    this.emit("validate", { prop, valid, message });
+  }
+  async validateField(keys?: Keys, callback?: FormValidateCallback) {
     const fields = this.selected(keys);
-    const ok = (await Promise.all(fields.map((field) => field.validate()))).every(Boolean);
-    if (!ok && this.has("scroll-to-error")) {
-      const first = fields.find((f) => f.error);
+    const results = await Promise.all(fields.map(field => field.checkRules()));
+    const errors: ValidateFieldsError = Object.create(null);
+    for (const issues of results) for (const error of issues)
+      (errors[error.field] ??= []).push(error);
+    if (this.has("scroll-to-error")) {
+      const first = fields.find(f => f.error);
       first?.scrollIntoView(this.scrollIntoViewOptions);
       first?.focus({ preventScroll: true });
     }
-    return ok;
+    return report(errors, callback);
   }
-  async validate(callback?: (ok: boolean) => void) {
-    const ok = await this.validateField();
-    callback?.(ok);
-    this.emit("validate", ok);
-    return ok;
+  validate(callback?: FormValidateCallback) {
+    return this.validateField(undefined, callback);
   }
-  clearValidate(keys?: string | string[]) {
-    this.selected(keys).forEach((f) => f.clearValidate());
+  clearValidate(keys?: Keys) {
+    this.selected(keys).forEach(f => f.clearValidate());
   }
-  scrollToField(prop: string) {
+  scrollToField(prop: FormItemProp) {
     this.getField(prop)?.scrollIntoView(this.scrollIntoViewOptions);
   }
-  resetFields(keys?: string | string[]) {
+  resetFields(keys?: Keys) {
     this.generation++;
-    this.selected(keys).forEach((f) => f.resetField());
+    this.selected(keys).forEach(f => f.resetField());
     this.emit("reset", this.model);
   }
   connectedCallback() {
@@ -360,7 +363,7 @@ class Form extends CvElement {
             this.generation++;
             field.clearValidate();
             if (
-              !asList(this.rules[field.key])
+              !asList(lookup(this.rules, field.key)?.value)
                 .concat(asList(field.rules))
                 .some((rule) => rule.trigger?.includes("input"))
             )
@@ -375,12 +378,12 @@ class Form extends CvElement {
             return;
           if (
             name === "focusout" &&
-            !asList(this.rules[field.key])
+            !asList(lookup(this.rules, field.key)?.value)
               .concat(asList(field.rules))
               .some((rule) => rule.trigger?.includes("blur"))
           )
             return;
-          void field.validate(name === "focusout" ? "blur" : name);
+          void field.checkRules(name === "focusout" ? "blur" : name);
         },
         { signal },
       );
@@ -399,7 +402,7 @@ class Form extends CvElement {
         if (button.nativeType === "reset") this.resetFields();
         if (button.nativeType === "submit") {
           const token = ++this.generation;
-          if ((await this.validate()) && token === this.generation && this.isConnected)
+          if ((await this.validate(() => {})) && token === this.generation && this.isConnected)
             this.emit("submit", this.model);
         }
       },

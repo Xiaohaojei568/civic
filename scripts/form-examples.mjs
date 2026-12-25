@@ -95,7 +95,30 @@ export function formSource(mode, key, demo, helpers) {
   if (demo.submit) {
     variable("result", "", true);
     const label = demo.private ? '"校验通过"' : '"校验通过　" + JSON.stringify(event.detail)';
-    if (html) {
+    if (demo.callback && vue) {
+      props.push('ref="formRef"', `@reset="result = ''"`, `@update:model-value="result = ''"`);
+      setup.push(`const formRef = ref<FormInstance>();
+const submitForm = async (formEl: FormInstance | undefined) => {
+  if (!formEl) return;
+  await formEl.validate((valid, fields) => {
+    if (valid) {
+      result.value = "校验通过　" + JSON.stringify(form.value);
+    } else {
+      result.value = Object.values(fields ?? {}).flat().map(e => e.message).join("、");
+    }
+  });
+};`);
+    } else if (demo.callback && react) {
+      props.push('ref={formRef}', 'onReset={() => setResult("")}', 'onInput={() => setResult("")}');
+      setup.push(`const formRef = useRef(null);
+const submitForm = async (formEl) => {
+  if (!formEl) return;
+  await formEl.validate((valid, fields) => {
+    setResult(valid ? "校验通过　" + JSON.stringify(form)
+      : Object.values(fields).flat().map(e => e.message).join("、"));
+  });
+};`);
+    } else if (html) {
       props.unshift(`id="${key}"`);
       actions.push(
         `const panel = document.querySelector("#${key}");`,
@@ -124,10 +147,10 @@ panel.addEventListener("input", () => { ${prefix("result")} = ""; });`,
       props.push(react ? "ref={panel}" : 'ref="panel"');
     }
     for (const [id, text, call] of [
-      ["email", "检查邮箱", "validateField('email')"],
+      ["email", "检查邮箱", "validateField('email', () => {})"],
       ["clear", "清除提示", "clearValidate()"],
     ])
-      action(id, text, "panel." + call, "panel.el." + call, "panel.current." + call);
+      action(id, text, "panel." + call, "panel." + call, "panel.current." + call);
   }
   if (demo.dynamic) {
     if (html) {
@@ -178,7 +201,9 @@ function addEmail() {
   }
   if (demo.submit) {
     buttons.push(
-      node("button", `type="primary" ${prop("native-type")}="submit"`, demo.submit),
+      node("button", `type="primary" ${prop("native-type")}="submit"` +
+        (demo.callback && vue ? ' @click.prevent="submitForm(formRef)"'
+        : demo.callback && react ? ' onClick={event => { event.preventDefault(); submitForm(formRef.current); }}' : ""), demo.submit),
       node("button", prop("native-type") + '="reset"', "重置"),
     );
     fields.push(block("form-item", demo.props?.inline ? 'label-width="0"' : "", buttons));
@@ -196,7 +221,7 @@ function addEmail() {
   const defs = variables.join("\n");
   const deps = `import { ${[...imports].sort().join(", ")} } from "civicui/${mode}";\nimport "civicui/style.css";`;
   if (react)
-    return `import { useState${demo.methods || demo.dynamic ? ", useRef" : ""} } from "react";
+    return `import { useState${demo.callback || demo.methods || demo.dynamic ? ", useRef" : ""} } from "react";
 ${deps}
 ${defs}
 
@@ -209,8 +234,8 @@ ${indent(template, 6)}
   );
 }`;
   if (vue)
-    return `<script setup>
-import { ref } from "vue";
+    return `<script setup${demo.callback ? ' lang="ts"' : ""}>
+import { ref } from "vue";${demo.callback ? '\nimport type { FormInstance } from "civicui/vue";' : ""}
 ${deps}
 
 ${[defs, ...setup].filter(Boolean).join("\n")}

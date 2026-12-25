@@ -298,7 +298,7 @@ button svg,
     transform: none;
   }
 }
-.popup[popover] {
+.popup:is([popover], [data-local]) {
   position: fixed;
   inset: auto;
   margin: 0;
@@ -313,19 +313,22 @@ button svg,
   scrollbar-color: var(--line) transparent;
   overscroll-behavior: contain;
 }
-.popup[popover] .item {
+.popup:is([popover], [data-local]) .item {
   min-height: 34px;
   padding: 5px 10px;
   border-radius: 8px;
 }
-.popup[popover] .item svg {
+.popup:is([popover], [data-local]) .item svg {
   margin-left: auto;
 }
-.popup[popover] .item:enabled:hover {
+.popup:is([popover], [data-local]) .item:enabled:hover {
   background: var(--soft);
   color: var(--accent-ink);
 }
-.popup[popover] .virtual .item {
+.popup:is([popover], [data-local]) .virtual .item {
   min-height: 32px;
   height: 32px;
 }
+
+.popup[hidden] { display: none !important; }
+.popup[data-local] { z-index: var(--cv-z-index, 2000); }

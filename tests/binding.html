@@ -269,7 +269,13 @@
       editor.setAttribute("inline-message","");
       editor.setAttribute("require-asterisk-position","right");
       const fieldEl=editor.getField("user");
-      await editor.validate();
+      const passed=await editor.validate((valid, fields) => {
+        ok(!valid && fields.user[0].field==="user" && !!fields.user[0].message,"表单回调按字段返回校验错误");
+      });
+      ok(!passed,"回调模式返回 false");
+      let invalid;
+      try { await editor.validate(); } catch (err) { invalid=err; }
+      ok(invalid?.user[0].message===fieldEl.validateMessage,"表单 Promise 拒绝值");
       ok(fieldEl.validateState==="error"&&fieldEl.validateMessage&&fieldEl.shadowRoot.querySelector(".state.error"),"校验状态及图标");
       ok(fieldEl.shadowRoot.querySelector(".body.inline")&&fieldEl.shadowRoot.querySelector(".caption b.right"),"行内提示和星号位置");
       editor.setInitialValues({user:"Ada"});
@@ -279,6 +285,26 @@
       fieldEl.resetField();
       ok(editor.model.user==="Lin","字段重置值");
       editor.remove();
+      {
+        const container = document.createElement("div");
+        const pop = document.createElement("cv-select");
+        document.body.append(container, pop);
+        pop.options = ["北京", "杭州"];
+        pop.setAttribute("persistent", "");
+        pop.appendTo = container;
+        pop.handleOpen();
+        const panel = container.firstElementChild.shadowRoot.querySelector("[part=panel]");
+        ok(panel && pop.popperRef === panel, "下拉面板挂载至外部容器");
+        panel.querySelector(".item").click();
+        ok(pop.value === "北京" && !container.childElementCount, "外部面板选择并归位");
+        pop.setAttribute("teleported", "false");
+        pop.handleOpen();
+        ok(pop.popperRef === panel && panel.hasAttribute("data-local") && !panel.hidden, "保留面板并切换为内部定位");
+        pop.handleClose();
+        ok(panel.hidden, "保留面板时收起");
+        pop.remove();
+        container.remove();
+      }
       const item = document.createElement("cv-icon");
       item.name = "arrowRight";
       document.body.append(item);

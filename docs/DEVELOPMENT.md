@@ -30,6 +30,7 @@ pnpm dev
 | 默认构建 | `pnpm run build` | 检查类型，只生成 `dist` 中的组件包 |
 | 预检 npm 包 | `pnpm run pack:check` | 查看文件清单与体积，不上传 |
 | 生成 npm 发布包 | `pnpm run pack:prod` | 检查类型、构建组件库，在仓库根目录生成三个独立的 `.tgz` 文件 |
+| 检查公开实例 | `pnpm run test:instances` | 先执行 `pnpm run build:lib`，再检查成品包的公开成员和三个环境的表单校验、重置与引用 |
 | 验证发布标签 | `pnpm run test:tags` | 使用本地注册表验证压缩包、安装命令、锁文件重装和框架版固定版本更新 |
 | 构建站点 | `pnpm run build:site` | 构建组件包、检查文档、生成独立的 `site-dist` |
 | 预览产物 | `pnpm preview` | 在浏览器检查 `site-dist`，不重新构建 |
@@ -233,7 +234,7 @@ function reset() {
 </template>
 ```
 
-在 Vue 中使用导入的 PascalCase 包装组件，无需在模板编译器里声明 `isCustomElement`。这里的 `<script setup>` 由 Vue 编译，使用 Vue 自己的 `ref` 和 `v-model`。项目 HTML 的 `v-module` 别名不会注册成 Vue 指令。挂载后用 `pager.value?.el` 访问真实元素。默认插槽直接成为子节点，具名插槽由包装器创建带 `slot` 的容器。普通事件使用 `@change="handler"`，读取传入事件的 `detail`。
+在 Vue 中使用导入的 PascalCase 包装组件，无需在模板编译器里声明 `isCustomElement`。这里的 `<script setup>` 由 Vue 编译，使用 Vue 自己的 `ref` 和 `v-model`。项目 HTML 的 `v-module` 别名不会注册成 Vue 指令。模板引用支持直接调用组件方法，例如 `inputRef.value?.focus()`。需要宿主元素时仍可使用 `.el`。默认插槽直接成为子节点，具名插槽由包装器创建带 `slot` 的容器。普通事件使用 `@change="handler"`，读取传入事件的 `detail`。
 
 ### React 函数组件
 
@@ -426,7 +427,25 @@ async function refreshTable(request, table) {
 
 ### 表单和上传联调
 
-在 [表单示例](../examples/form.html) 中，对照 `cv-form-item` 的 `prop` 与模型键。`validate()` 返回 Promise，逐个字段检查必填、字符串长度、正则和自定义校验。自定义校验返回 `false` 或抛出错误时失败。`clearValidate()` 清除错误显示，`resetFields()` 恢复连接后记录的初始模型并触发重置。异步加载后的默认值要由业务侧保存并按需重新传入。
+在 [表单示例](../examples/form.html) 的「提交与重置」中，选择 Vue 可查看 [完整的 TypeScript 写法](../examples/vue/form.vue)。在模板中指定 `<CvForm ref="formRef" :model="profile" :rules="rules">`，用 `@click="submitForm(formRef)"` 触发业务提交。每个 `CvFormItem` 的 `prop` 对应一个模型字段，支持 `contacts.0.email` 这样的嵌套路径。
+
+```ts
+import { ref } from "vue"
+import type { FormInstance } from "civicui/vue"
+
+const formRef = ref<FormInstance>()
+const submitForm = async (formEl: FormInstance | undefined) => {
+  if (!formEl) return
+  await formEl.validate((valid, fields) => {
+    if (valid) console.log("校验通过", formEl.model)
+    else console.log("校验失败", fields)
+  })
+}
+```
+
+- 传回调时，失败可从 `fields?.email?.[0]?.message` 读取首条错误。只检查邮箱可用 `formEl.validateField("email", callback)`。省略回调时用 `try/catch` 接收失败的字段对象。校验事件按字段触发，Vue 监听器接收 `(prop, valid, message)`。
+- `FormRules<T>` 可以声明必填、类型、长度、范围、正则和触发时机。自定义 `validator(rule, value, callback)` 完成时调用 `callback()`，失败时调用 `callback(new Error("提示"))`。异步规则可用 `asyncValidator: async (rule, value) => { … }`，抛出错误表示失败。原有的 `validator(value, model)` 简写按参数个数识别。
+- `clearValidate()` 清除提示并保留输入。要把异步加载的数据作为重置基准，先传入模型，再调用 `setInitialValues(data)`。`resetFields()` 恢复已记录的值并触发重置。
 
 在 [上传示例](../examples/upload.html) 中，先验证 `accept`、`multiple` 和 `limit`。未指定 `action` 时可在本地管理文件列表。配置地址后调用 `submit()`，或开启 `auto-upload`。每个文件使用单独的 POST 请求，表单字段名取 `name`，默认 `file`。成功事件包含 `file`、`response`，请求失败事件包含 `file`、`error`，格式不支持时可能收到字符串。`abort()` 取消进行中的请求。调试时使用自己的测试接口。
 

@@ -1,6 +1,7 @@
 import "./elements";
 import { registerElements } from "./utils/registry";
-export type { FormRule } from "./package/Form/Form";
+export type * from "./package/Form/validation";
+export type * from "./instances";
 export type { Button } from "./package/Button/Button";
 export { loading, type LoadingOptions } from "./package/Feedback/Feedback";
 export { messageBox, type BoxOptions } from "./package/Feedback/Modal";

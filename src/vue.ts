@@ -5,7 +5,8 @@ import { registerElements } from "./utils/registry";
 import { vLoading } from "./utils/loadingDirective";
 
 export * from "./adapters/vue-components";
-export type { FormRule } from "./package/Form/Form";
+export type * from "./package/Form/validation";
+export type * from "./instances";
 export { vLoading };
 export { loading } from "./package/Feedback/Feedback";
 export { message, notify } from "./package/Feedback/Toast";

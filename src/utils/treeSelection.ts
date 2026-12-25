@@ -6,39 +6,37 @@ export function treeSelection(
   key: (node: Row) => unknown,
   initial: Iterable<unknown>,
   strict: boolean,
-  change?: { id: unknown; checked: boolean },
+  change?: { id: unknown; checked: boolean; deep?: boolean },
+  children: (node: Row) => Row[] = node => node.children ?? [],
+  disabled: (node: Row) => boolean = node => !!node.disabled,
 ) {
-  const checked = new Set(initial);
+  const requested = new Set(initial);
+  const checked = new Set<unknown>();
   const half = new Set<unknown>();
-  if (strict) {
-    if (change) {
-      if (change.checked) checked.add(change.id);
-      else checked.delete(change.id);
-    }
-    return { checked, half };
-  }
 
   function visit(node: Row, inherited?: boolean) {
     const id = key(node);
-    const next = node.disabled
+    const next = disabled(node)
       ? undefined
       : change && change.id === id
         ? change.checked
         : inherited;
-    const selected = next ?? checked.has(id);
+    const selected = next ?? requested.has(id);
     if (selected) checked.add(id);
     else checked.delete(id);
     let count = 0,
       full = 0,
       partial = false;
-    for (const child of node.children ?? []) {
-      visit(child, next ?? (selected ? true : undefined));
-      if (child.disabled) continue;
+    for (const child of children(node)) {
+      const cascade = change?.deep ?? !strict;
+      visit(child, cascade && next !== undefined ? next :
+        (!strict && selected && change?.id !== id ? true : undefined));
+      if (strict || disabled(child)) continue;
       count++;
       if (checked.has(key(child))) full++;
       if (half.has(key(child))) partial = true;
     }
-    if (!count || node.disabled) return;
+    if (!count || disabled(node) || (change?.deep === false && change.id === id)) return;
     if (full === count) checked.add(id);
     else {
       checked.delete(id);

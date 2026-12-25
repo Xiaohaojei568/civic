@@ -198,7 +198,23 @@ define(
   Input,
   "clear-icon rows maxlength minlength show-word-limit word-limit-position show-password autocomplete formatter parser model-modifiers prefix-icon suffix-icon count-graphemes autosize resize autofocus form inputmode tabindex input-style aria-label",
 );
-class NumberInput extends CvElement {
+abstract class InputGroup extends CvElement {
+  get inputRefs() { return Array.from(this.shadowRoot?.querySelectorAll("input") ?? []); }
+  focus(options?: FocusOptions | number) {
+    const index = typeof options === "number" ? options : 0;
+    this.inputRefs[index]?.focus(typeof options === "number" ? undefined : options);
+  }
+  blur() {
+    const active = this.shadowRoot?.activeElement;
+    if (active instanceof HTMLElement) active.blur();
+  }
+}
+class NumberInput extends InputGroup {
+  get formatter(): ((value: number) => string) | undefined { return this.read("formatter", undefined); }
+  set formatter(fn: (value: number) => string) { this.write("formatter", fn); }
+  parser?: (value: string) => string | number;
+  get valueOnClear() { return this.read("value-on-clear", null); }
+  set valueOnClear(value: number | "min" | "max" | null) { this.write("value-on-clear", value); }
   protected styles = this.css(css);
   protected view() {
     const min = this.num("min", -Infinity),
@@ -214,6 +230,7 @@ class NumberInput extends CvElement {
       15,
     );
     const set = (n: number) => {
+      if (!Number.isFinite(n) || this.has("readonly")) return;
       if (this.has("step-strictly") && step > 0) n = Math.round(n / step) * step;
       this.commit(Number(clamp(n, min, max).toFixed(precision)));
     };
@@ -221,17 +238,30 @@ class NumberInput extends CvElement {
       this.str("controls") !== "false"
         ? html`<button
             aria-label=${d < 0 ? "减少" : "增加"}
-            ?disabled=${this.disabled || (d < 0 ? v <= min : v >= max)}
+            ?disabled=${this.disabled || this.has("readonly") || (d < 0 ? v <= min : v >= max)}
             @click=${() => set(v + d * step)}
           >
-            ${renderIcon(d < 0 ? this.str("decrease-icon", "minus") : this.str("increase-icon", "plus"), "15")}
+            <slot name=${d < 0 ? "decrease-icon" : "increase-icon"}>${renderIcon(d < 0 ? this.str("decrease-icon", "minus") : this.str("increase-icon", "plus"), "15")}</slot>
           </button>`
         : null;
     return html`<div class="field num ${this.size}">
       ${control(-1)}<slot name="prefix"></slot><input
-        aria-label=${this.str("label", "数值")}
-        type="number"
-        .value=${live(v.toFixed(precision))}
+        aria-label=${this.str("aria-label", this.str("label", "数值"))}
+        type=${this.formatter ? "text" : "number"}
+        inputmode=${this.str("inputmode", "decimal")}
+        .value=${live(this.value == null ? "" : this.formatter ? this.formatter(v) : v.toFixed(precision))}
+        placeholder=${this.str("placeholder")}
+        style="text-align:${this.str("align", "center")}"
+        tabindex=${this.num("tabindex", 0)}
+        ?readonly=${this.has("readonly")}
+        @keydown=${(e: KeyboardEvent) => {
+          if (e.isComposing || this.has("readonly")) return;
+          if (this.has("disabled-scientific") && /^[eE]$/.test(e.key)) e.preventDefault();
+          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+            e.preventDefault();
+            set(v + (e.key === "ArrowUp" ? step : -step));
+          }
+        }}
         step=${step}
         min=${Number.isFinite(min) ? min : nothing}
         max=${Number.isFinite(max) ? max : nothing}
@@ -239,7 +269,14 @@ class NumberInput extends CvElement {
         @input=${(e: Event) => e.stopPropagation()}
         @change=${(e: Event) => {
           e.stopPropagation();
-          set(Number((e.target as HTMLInputElement).value));
+          const raw = (e.target as HTMLInputElement).value.trim();
+          if (!raw) {
+            const fallback = this.valueOnClear;
+            const n = fallback === "min" ? min : fallback === "max" ? max : fallback;
+            if (n == null || !Number.isFinite(+n)) this.commit(null);
+            else set(+n);
+          } else if (!this.has("disabled-scientific") || !/[eE]/.test(raw))
+            set(Number(this.parser ? this.parser(raw) : raw));
           this.refresh();
         }}
       /><slot name="suffix"></slot>${control(1)}
@@ -249,56 +286,89 @@ class NumberInput extends CvElement {
 define(
   "input-number",
   NumberInput,
-  "precision controls step-strictly increase-icon decrease-icon controls-position",
+  "precision controls step-strictly increase-icon decrease-icon controls-position disabled-scientific align value-on-clear tabindex aria-label inputmode",
 );
-class Tags extends CvElement {
+class Tags extends InputGroup {
+  private dragging = -1;
   protected styles = this.css(css);
   protected view() {
     const values: string[] = Array.isArray(this.value) ? this.value : [];
+    const limit = this.has("collapse-tags") ? Math.max(1, this.num("max-collapse-tags", 1)) : Infinity;
+    const add = (field: HTMLInputElement) => {
+      if (this.disabled || this.has("readonly")) return;
+      const delimiter = this.str("delimiter");
+      const parts = delimiter ? field.value.split(delimiter) : [field.value];
+      const accepted = parts.map(text => text.trim()).filter(text => text &&
+        text.length >= this.num("minlength", 0) && text.length <= this.num("maxlength", Infinity))
+        .slice(0, Math.max(0, this.num("max", Infinity) - values.length));
+      if (!accepted.length) return;
+      field.value = "";
+      this.commit([...values, ...accepted]);
+      for (const text of accepted) this.emit("add-tag", text);
+    };
     const remove = (i: number) => {
+      if (this.has("readonly") || this.disabled) return;
       this.commit(values.filter((_, j) => i !== j));
       this.emit("remove-tag", values[i]);
     };
     return html`<div class="field tags"><slot name="prefix"></slot>
-      ${values.map(
+      ${values.slice(0, limit).map(
         (text, i) =>
-          html`<span class="pill"
-            >${text}<button
+          html`<span class="pill ${this.str("tag-effect", this.str("effect"))} ${this.str("tag-type")}"
+            draggable=${this.has("draggable") && !this.disabled && !this.has("readonly") ? "true" : "false"}
+            @dragstart=${() => this.dragging = i}
+            @dragover=${(event: DragEvent) => event.preventDefault()}
+            @dragend=${() => this.dragging = -1}
+            @drop=${(event: DragEvent) => {
+              event.preventDefault();
+              if (this.dragging < 0 || this.dragging === i || this.disabled || this.has("readonly")) return;
+              const next = [...values];
+              next.splice(i, 0, ...next.splice(this.dragging, 1));
+              this.commit(next);
+              this.emit("drag-tag", { from: this.dragging, to: i, value: next });
+              this.dragging = -1;
+            }}
+            ><slot name=${i ? "tag-" + i : "tag"}>${text}</slot><button
               aria-label="移除 ${text}"
-              ?disabled=${this.disabled}
+              ?disabled=${this.disabled || this.has("readonly")}
               @click=${() => remove(i)}
             >
               ${renderIcon("close")}
             </button></span
           >`,
       )}
+      ${values.length > limit ? html`<span class="pill" title=${this.has("collapse-tags-tooltip") ? values.slice(limit).join("、") : nothing}>+${values.length - limit}</span>` : nothing}
       <input
-        aria-label="输入标签"
+        aria-label=${this.str("aria-label", "输入标签")}
+        tabindex=${this.num("tabindex", 0)}
+        ?autofocus=${this.has("autofocus")}
+        autocomplete=${this.str("autocomplete", "off")}
+        ?readonly=${this.has("readonly")}
+        maxlength=${this.str("maxlength") || nothing}
+        minlength=${this.str("minlength") || nothing}
+        @blur=${(e: Event) => { if (this.has("save-on-blur")) add(e.target as HTMLInputElement); }}
         placeholder=${this.str("placeholder", "回车添加")}
         ?disabled=${this.disabled}
         @input=${(e: Event) => e.stopPropagation()}
         @keydown=${(e: KeyboardEvent) => {
           const field = e.target as HTMLInputElement;
-          const value = field.value.trim();
+          if (this.has("readonly") || e.isComposing) return;
           if (
             !e.isComposing &&
             (e.key === this.str("trigger", "Enter") || e.key === this.str("separator"))
           ) {
             e.preventDefault();
-            if (value && values.length < this.num("max", Infinity)) {
-              this.commit([...values, value]);
-              field.value = "";
-              this.emit("add-tag", value);
-            }
+            add(field);
           }
           if (e.key === "Backspace" && !field.value && values.length) remove(values.length - 1);
         }}
-      /><slot name="suffix"></slot>${this.has("clearable") && values.length ? html`<button aria-label="清空" ?disabled=${this.disabled} @click=${() => this.commit([])}>${renderIcon(this.str("clear-icon", "close"))}</button>` : nothing}
+      /><slot name="suffix"></slot>${this.has("clearable") && !this.has("readonly") && values.length ? html`<button aria-label="清空" ?disabled=${this.disabled} @click=${() => { this.commit([]); this.emit("clear"); }}>${renderIcon(this.str("clear-icon", "close"))}</button>` : nothing}
     </div>`;
   }
 }
-define("input-tag", Tags, "trigger separator clear-icon");
-class OTP extends CvElement {
+define("input-tag", Tags, "trigger separator clear-icon draggable delimiter collapse-tags max-collapse-tags collapse-tags-tooltip tag-type tag-effect effect save-on-blur minlength maxlength autocomplete autofocus tabindex aria-label");
+class OTP extends InputGroup {
+  validator?: (char: string, index: number) => boolean;
   protected styles = this.css(css);
   protected view() {
     const n = clamp(this.num("length", 6), 1, 20),
@@ -306,7 +376,9 @@ class OTP extends CvElement {
     const select = (i: number) => this.shadowRoot?.querySelectorAll("input")[i]?.select();
     const enter = (i: number, text: string) => {
       if (this.has("readonly")) return;
-      const digits = text.replace(/\D/g, "");
+      const digits = [...text].filter((char, offset) => this.validator
+        ? this.validator(char, i + offset) : this.str("inputmode", "numeric") !== "numeric" || /\d/.test(char)).join("");
+      if (text && !digits) { this.inputRefs[i].value = v[i] ?? ""; return; }
       const next = (v.slice(0, i) + digits + v.slice(i + Math.max(1, digits.length))).slice(0, n);
       this.commit(next);
       select(Math.min(next.length, i + digits.length, n - 1));
@@ -316,10 +388,10 @@ class OTP extends CvElement {
       ${Array.from(
         { length: n },
         (_, i) =>
-          html`${i && i === Math.floor(n / 2) ? this.str("separator") : nothing}<input
+          html`${i && i === Math.floor(n / 2) ? html`<slot name="separator">${this.str("separator")}</slot>` : nothing}<input
             ?readonly=${this.has("readonly")}
-            aria-label="第 ${i + 1} 位"
-            inputmode="numeric"
+            aria-label="${this.str("aria-label")}第 ${i + 1} 位"
+            inputmode=${this.str("inputmode", "numeric")}
             type=${this.has("mask") ? "password" : "text"}
             ?disabled=${this.disabled}
             .value=${live(v[i] ?? "")}
@@ -345,7 +417,7 @@ class OTP extends CvElement {
     </div>`;
   }
 }
-define("input-otp", OTP, "length mask separator");
+define("input-otp", OTP, "length mask separator inputmode aria-label");
 
 declare global {
   interface HTMLElementTagNameMap {

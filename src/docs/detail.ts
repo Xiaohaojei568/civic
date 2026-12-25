@@ -79,6 +79,7 @@ function sourcePath(slug: string) {
     watermark: "Basic/Other",
     divider: "Basic/Other",
     icon: "../icons/element",
+    "date-picker-panel": "Form/DateField",
     "date-picker": "Form/DateField",
     "datetime-picker": "Form/DateField",
     "time-picker": "Form/DateField",
@@ -141,14 +142,18 @@ export function supplement(main: HTMLElement, slug: string) {
     .join("");
   const mode = framework();
   const entry = mode === "html" ? "civicui" : "civicui/" + mode;
-  const declaration = `import type {} from "${entry}";\n\ntype ${type}Instance = HTMLElementTagNameMap["${tag}"];\nconst element: ${type}Instance | null = document.querySelector("${tag}");`;
+  const declaration = mode === "vue"
+    ? `import { ref } from "vue";\nimport type { ${type}Instance } from "${entry}";\n\nconst componentRef = ref<${type}Instance>();`
+    : mode === "react"
+      ? `import { useRef } from "react";\nimport type { ${type}Instance } from "${entry}";\n\n// 在函数组件中声明\nconst componentRef = useRef<HTMLElementTagNameMap["${tag}"]>(null);\nconst instance: ${type}Instance | null = componentRef.current;`
+      : `import type { ${type}Instance } from "${entry}";\n\nconst element: ${type}Instance | null = document.querySelector("${tag}");`;
   const rule =
     slug === "form"
       ? `\n\nimport type { FormRule } from "${entry}";\n\nconst rules: Record<string, FormRule[]> = {\n  count: [{ type: "integer", min: 1, max: 50, message: "请输入 1 至 50 的整数" }]\n};`
       : "";
   render(
     html`<div id="types"><h2>类型声明</h2>
- <p>在 TypeScript 中引入组件入口后，可以从 <code>HTMLElementTagNameMap</code> 推导实例类型。</p>
+ <p>从当前环境的入口导入实例类型，挂载后通过引用调用公开方法。</p>
  <pre class="snippet">${declaration + rule}</pre></div>
  <div id="source"><h2>组件源码</h2>
  <details @toggle=${async (e: Event) => {

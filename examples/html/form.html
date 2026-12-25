@@ -24,7 +24,7 @@
       <cv-form-item label="部门" prop="team" required>
         <cv-select options='["设计","研发"]'></cv-select>
       </cv-form-item>
-      <cv-button native-type="submit" type="primary">校验</cv-button>
+      <cv-button id="submit-profile" type="primary">校验</cv-button>
       <cv-button native-type="reset">重置</cv-button>
       <output v-text="feedback"></output>
     </cv-form>
@@ -36,9 +36,13 @@
         feedback: "",
       });
       const form = document.querySelector("#profile");
-      form.addEventListener("submit", (event) => {
-        state.feedback = event.detail.name + "，校验通过";
-      });
+      async function submitForm(formEl) {
+        await formEl.validate((valid, fields) => {
+          state.feedback = valid ? formEl.model.name + "，校验通过" :
+            Object.values(fields).flat().map(error => error.message).join("、");
+        });
+      }
+      document.querySelector("#submit-profile").onclick = () => submitForm(form);
       form.addEventListener("reset", () => {
         state.feedback = "";
       });

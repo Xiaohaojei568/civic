@@ -131,6 +131,12 @@ export async function checkUsage(doc, slug, mode, assert, tick) {
     );
     await submit(3);
     assert(form(3).fields.filter((f) => f.error).length === 2, "提交空表单");
+    await fill(3, "name", "李明");
+    await fill(3, "email", "ming@example.com");
+    await submit(3);
+    assert(!form(3).fields.some(f => f.error) && value(3).includes("ming@example.com"), "回调校验通过");
+    await click(form(3), 'cv-button[native-type="reset"]');
+    assert(form(3).model.email === "" && form(3).model.name === "", "回调校验后重置");
     await fill(4, "password", "abc123");
     await fill(4, "confirm", "abc124");
     await submit(4);
