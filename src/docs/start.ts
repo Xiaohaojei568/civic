@@ -10,15 +10,18 @@ const environments = {
   vue: { label: "Vue", file: "src/App.vue", template: "vue", hint: "适用于 Vue 3.5 及以上的 3.x 项目，无需配置自定义标签。" },
   react: { label: "React", file: "src/App.jsx", template: "react", hint: "请使用 React 19 和对应版本的 react-dom。" },
 };
-const commands = {
-  npm: "npm install civicui",
-  pnpm: "pnpm add civicui",
-  Yarn: "yarn add civicui",
-  本地包: `npm install ./civicui-${version}.tgz`,
-};
 export async function quickStart(root: HTMLElement, highlight: (source: string) => unknown) {
   const mode = framework();
   const env = environments[mode];
+  const packageName = mode === "html" ? "civicui" : "civicui-" + mode;
+  const target = mode === "html" ? packageName : "civicui@npm:" + packageName;
+  const archive = `${packageName}-${version}.tgz`;
+  const commands = {
+    npm: "npm install " + target,
+    pnpm: "pnpm add " + target,
+    Yarn: "yarn add " + target,
+    本地包: "npm install civicui@file:./" + archive,
+  };
   let manager: keyof typeof commands = "npm";
   let partial = false;
   let staticSite = false;
@@ -69,9 +72,12 @@ export async function quickStart(root: HTMLElement, highlight: (source: string) 
           </div>
         </div>
         <p>${manager === "本地包"
-            ? html`将 <code>civicui-${version}.tgz</code> 放在项目的 package.json 同级目录，再运行以下命令。`
+            ? html`将 <code>${archive}</code> 放在项目的 package.json 同级目录，再运行以下命令。`
             : html`${env.hint} 在项目根目录执行安装命令。`}</p>
         ${command(commands[manager])}
+        <p>${mode === "html"
+          ? html`<code>civicui</code> 是原生 HTML 包，包含自定义元素和公共样式。`
+          : html`只需安装 <code>${packageName}</code>。上面的命令将它命名为 <code>civicui</code>，可直接使用 <code>${entry}</code>。无需再安装原生包。`}</p>
         <details class="create-project">
           <summary>还没有项目？使用 Vite 创建 ${env.label} 项目</summary>
           ${command(`npm create vite@latest civic-demo -- --template ${env.template}\ncd civic-demo\nnpm install`)}

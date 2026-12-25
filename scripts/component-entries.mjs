@@ -1,9 +1,9 @@
 import { runnerImport } from "vite";
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 // 与组件目录共用分组信息。每个入口只执行本组的标签注册，不经过全量入口。
-export async function componentEntries() {
+export async function componentEntries(mode) {
   const { module: { reference, componentTags, componentName, services } } =
     await runnerImport("./src/docs/api/registry.ts", { configFile: false });
   const modules = new Map([["cv-icon", "package/Basic/Icon.ts"]]);
@@ -18,7 +18,7 @@ export async function componentEntries() {
   }
   const files = new Map();
   const types = new Map();
-  const exportsByMode = { vue: new Map(), react: new Map() };
+  const exportsByName = new Map();
   const prefix = "virtual-civicui/";
   for (const slug of Object.keys(reference)) {
     const tags = componentTags(slug);
@@ -30,40 +30,34 @@ export async function componentEntries() {
     const imports = new Set([tag, ...register].map(t => modules.get(t)));
     const path = "components/" + slug;
     const definitions = [...imports].map(file => 'import "/src/' + file + '";');
+    const service = services[slug];
     const code = [...definitions];
-    if (register.length) {
+    const names = [];
+    if (mode === "html") {
       code.push('import { registerElements } from "/src/utils/registry.ts";',
         "registerElements(" + JSON.stringify(register) + ");");
-    }
-    const service = services[slug];
-    if (service) code.push('export { ' + service + ' } from "/src/' + modules.get(tag) + '";');
-    files.set(path, code.join("\n"));
-    if (service) types.set(path, 'export { ' + service + ' } from "../types/main.js";');
-    for (const mode of ["vue", "react"]) {
-      const names = [];
-      const wrapper = [
-        ...definitions,
-        'import { ' + mode + 'Component } from "/src/adapters/' + mode + '.ts";',
-      ];
+    } else {
+      code.push('import { ' + mode + 'Component } from "/src/adapters/' + mode + '.ts";');
       for (const t of tags) {
         const name = componentName(t);
         names.push(name);
-        wrapper.push('export const ' + name + ' = ' + mode + 'Component("' + t + '");');
+        code.push('export const ' + name + ' = ' + mode + 'Component("' + t + '");');
       }
-      if (service) {
-        names.push(service);
-        wrapper.push('export { ' + service + ' } from "/src/' + modules.get(tag) + '";');
-      }
-      if (mode === "vue" && slug === "loading") {
-        names.push("vLoading");
-        wrapper.push('export { vLoading } from "/src/package/Feedback/Feedback.ts";');
-      }
-      files.set(mode + "/" + slug, wrapper.join("\n"));
-      types.set(mode + "/" + slug, 'export { ' + names.join(", ") + ' } from "../types/' + mode + '.js";');
-      // 多个组件可以共用 CvOption 等声明式子节点，根入口只导出一次。
-      for (const name of names) {
-        if (!exportsByMode[mode].has(name)) exportsByMode[mode].set(name, slug);
-      }
+    }
+    if (service) {
+      names.push(service);
+      code.push('export { ' + service + ' } from "/src/' + modules.get(tag) + '";');
+    }
+    if (mode === "vue" && slug === "loading") {
+      names.push("vLoading");
+      code.push('export { vLoading } from "/src/utils/loadingDirective.ts";');
+    }
+    files.set(path, code.join("\n"));
+    const entry = mode === "html" ? "main" : mode;
+    if (names.length) types.set(path, 'export { ' + names.join(", ") + ' } from "../types/' + entry + '.js";');
+    // 多个组件可以共用 CvOption 等声明式子节点，根入口只导出一次。
+    for (const name of names) {
+      if (!exportsByName.has(name)) exportsByName.set(name, slug);
     }
   }
   return {
@@ -81,12 +75,11 @@ export async function componentEntries() {
       },
     },
     writeEntries(outDir) {
-      for (const mode of ["vue", "react", "components"]) mkdirSync(join(outDir, mode), { recursive: true });
-      for (const [mode, names] of Object.entries(exportsByMode)) {
-        const lines = ['export { default } from "./' + mode + '/full.js";'];
-        for (const [name, slug] of names)
-          lines.push('export { ' + name + ' } from "./' + mode + '/' + slug + '.js";');
-        writeFileSync(join(outDir, mode + ".js"), lines.join("\n") + "\n");
+      if (mode !== "html") {
+        const lines = ['export { default } from "./full.js";'];
+        for (const [name, slug] of exportsByName)
+          lines.push('export { ' + name + ' } from "./components/' + slug + '.js";');
+        writeFileSync(join(outDir, "index.js"), lines.join("\n") + "\n");
       }
       for (const [path, code] of types) writeFileSync(join(outDir, path + ".d.ts"), code + "\n");
     },

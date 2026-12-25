@@ -3,6 +3,7 @@ import * as components from "./adapters/react-components";
 import { registerElements } from "./utils/registry";
 
 export * from "./adapters/react-components";
+export type { FormRule } from "./package/Form/Form";
 export type { CivicProps, CivicReact } from "./adapters/react";
 export { loading } from "./package/Feedback/Feedback";
 export { message, notify } from "./package/Feedback/Toast";

@@ -12,9 +12,9 @@
     "test:snippets": "node tests/prepare-snippets.mjs",
     "build": "tsc && pnpm run build:lib",
     "build:site": "pnpm run build && pnpm run docs:check && vite build",
-    "pack:check": "npm pack ./dist --dry-run",
-    "pack:prod": "pnpm run build && npm pack ./dist",
-    "build:lib": "node scripts/build-library.mjs && tsc --ignoreConfig --declaration --emitDeclarationOnly --skipLibCheck --moduleResolution bundler --module esnext --target es2023 --outDir dist/types --types vite/client src/main.ts src/vue.ts src/react.ts && node scripts/public-types.mjs",
+    "pack:check": "npm pack ./dist/html ./dist/vue ./dist/react --dry-run",
+    "pack:prod": "pnpm run build && npm pack ./dist/html ./dist/vue ./dist/react",
+    "build:lib": "node scripts/build-library.mjs && tsc --ignoreConfig --declaration --emitDeclarationOnly --skipLibCheck --moduleResolution bundler --module esnext --target es2023 --outDir dist/.types --types vite/client src/main.ts src/vue.ts src/react.ts && node scripts/public-types.mjs",
     "build:icons": "node scripts/build-icons.mjs && tsc --ignoreConfig --declaration --emitDeclarationOnly --target es2023 --module esnext --moduleResolution bundler --outDir icons-dist src/icons/index.ts && node scripts/icon-types.mjs",
     "preview": "vite preview"
   },

@@ -1,6 +1,6 @@
 import { apply, modelEvents, targetName, valueFrom } from "./model";
-import { reactive, watch, type Reactive } from "@vue/reactivity";
-import { vLoading } from "../package/Feedback/Feedback";
+import { reactive, watch } from "@vue/reactivity";
+import { vLoading } from "./loadingDirective";
 
 type Dict = Record<string, any>;
 type Target = HTMLElement & Dict;
@@ -119,14 +119,15 @@ function nearestScope(node: Node | null): Node | undefined {
 }
 /** 绑定受信任的模板。通过 state 更新数据，卸载作用域时调用 destroy。 */
 export function bindModel<T extends object>(root: Root | string, initial: T): {
-  state: Reactive<T>;
+  state: T;
   destroy(): void;
   refresh(): void;
 } {
   const target = typeof root === "string" ? document.querySelector<HTMLElement>(root) : root;
   if (!target) throw new Error(`找不到绑定根节点：${root}`);
   scopes.get(target)?.destroy();
-  const state = reactive(initial);
+  // 原生模板接收普通数据，公开类型沿用调用方传入的字段。
+  const state = reactive(initial) as T;
   const bound = new Map<HTMLElement, Array<() => void>>();
   const unbind = (el: HTMLElement) => {
     bound.get(el)?.forEach((dispose) => dispose());

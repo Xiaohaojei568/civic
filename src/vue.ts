@@ -2,9 +2,10 @@ import type { App } from "vue";
 import "./elements";
 import * as components from "./adapters/vue-components";
 import { registerElements } from "./utils/registry";
-import { vLoading } from "./package/Feedback/Feedback";
+import { vLoading } from "./utils/loadingDirective";
 
 export * from "./adapters/vue-components";
+export type { FormRule } from "./package/Form/Form";
 export { vLoading };
 export { loading } from "./package/Feedback/Feedback";
 export { message, notify } from "./package/Feedback/Toast";

@@ -62,12 +62,12 @@ export default defineConfig({
       },
       writeBundle() {
         cpSync("examples/html", "site-dist/examples/html", { recursive: true });
-        cpSync("dist/components", "site-dist/civic-ui/components", {
+        cpSync("dist/html/components", "site-dist/civic-ui/components", {
           recursive: true,
           filter: (file) => !file.endsWith(".d.ts"),
         });
-        for (const file of readdirSync("dist")) {
-          if (/\.(js|css)$/.test(file)) cpSync("dist/" + file, "site-dist/civic-ui/" + file);
+        for (const file of readdirSync("dist/html")) {
+          if (/\.(js|css)$/.test(file)) cpSync("dist/html/" + file, "site-dist/civic-ui/" + file);
         }
       },
     },

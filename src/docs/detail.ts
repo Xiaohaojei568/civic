@@ -1,6 +1,6 @@
 import { html, render } from "lit-html";
 import { groups } from "./catalog";
-import { icon, url } from "./chrome";
+import { framework, icon, url } from "./chrome";
 
 export function navigation(main: HTMLElement, slug: string) {
   const side = document.createElement("aside");
@@ -139,10 +139,12 @@ export function supplement(main: HTMLElement, slug: string) {
     .split("-")
     .map((t) => t[0].toUpperCase() + t.slice(1))
     .join("");
-  const declaration = `import "civicui";\n\ntype ${type}Instance = HTMLElementTagNameMap["${tag}"];\nconst element: ${type}Instance = document.createElement("${tag}");`;
+  const mode = framework();
+  const entry = mode === "html" ? "civicui" : "civicui/" + mode;
+  const declaration = `import type {} from "${entry}";\n\ntype ${type}Instance = HTMLElementTagNameMap["${tag}"];\nconst element: ${type}Instance | null = document.querySelector("${tag}");`;
   const rule =
     slug === "form"
-      ? `\n\nimport type { FormRule } from "civicui";\n\nconst rules: Record<string, FormRule[]> = {\n  count: [{ type: "integer", min: 1, max: 50, message: "请输入 1 至 50 的整数" }]\n};`
+      ? `\n\nimport type { FormRule } from "${entry}";\n\nconst rules: Record<string, FormRule[]> = {\n  count: [{ type: "integer", min: 1, max: 50, message: "请输入 1 至 50 的整数" }]\n};`
       : "";
   render(
     html`<div id="types"><h2>类型声明</h2>

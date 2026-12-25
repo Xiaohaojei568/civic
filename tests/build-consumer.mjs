@@ -1,7 +1,29 @@
 import { build, runnerImport } from "vite";
+import assert from "node:assert/strict";
 import { resolve, dirname, join } from "node:path";
-import { copyFileSync, cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import vue from "@vitejs/plugin-vue";
+
+// 导出表正确也可能多发其他框架的代码，同时核对包描述和文件清单。
+const modes = ["html", "vue", "react"];
+for (const mode of modes) {
+  const dir = "dist/" + mode;
+  const pkg = JSON.parse(readFileSync(dir + "/package.json", "utf8"));
+  const native = mode === "html";
+  assert.equal(pkg.name, native ? "civicui" : "civicui-" + mode);
+  assert.deepEqual(Object.keys(pkg.peerDependencies ?? {}), native ? [] : [mode]);
+  assert.deepEqual(Object.keys(pkg.dependencies), ["lit-html"]);
+  assert.equal(readFileSync(dir + "/style.css", "utf8"), readFileSync("dist/html/style.css", "utf8"));
+  const files = readdirSync(dir, { recursive: true }).map(file => file.replaceAll("\\", "/"));
+  for (const other of modes.filter(id => id !== mode)) {
+    const tag = other === "html" ? "main" : other;
+    const path = other === "html" ? "./components/*" : "./" + other;
+    assert(!Object.hasOwn(pkg.exports, path), mode + " 额外导出 " + path);
+    assert(!files.some(file => file === "types/" + tag + ".d.ts" ||
+      file.startsWith("types/adapters/" + tag) || file.startsWith(tag + "-") || file.startsWith(tag + "/")),
+      mode + " 混入 " + other + " 文件");
+  }
+}
 
 // 只从成品包加载，避免测试误用文档站的源码别名。
 await build({
@@ -9,7 +31,11 @@ await build({
   plugins: [vue()],
   publicDir: false,
   oxc: { jsx: { runtime: "automatic" } },
-  resolve: { alias: { civicui: resolve("dist") } },
+  resolve: { alias: {
+    "civicui/vue": resolve("dist/vue/index.js"),
+    "civicui/react": resolve("dist/react/index.js"),
+    "civicui/style.css": resolve("dist/html/style.css"),
+  } },
   build: {
     outDir: "site-dist",
     emptyOutDir: false,
@@ -25,10 +51,11 @@ const root = mkdtempSync(resolve("tests/start-app-"));
 const outDir = resolve("site-dist/tests/start");
 try {
   mkdirSync(outDir, { recursive: true });
-  cpSync("dist", join(root, "node_modules/civicui"), { recursive: true });
+  for (const mode of modes)
+    cpSync("dist/" + mode, join(root, mode, "node_modules/civicui"), { recursive: true });
   // 单独打包，避免多页面共用分块掩盖未使用的组件实现。
   for (const mode of ["vue", "react"]) {
-    const entry = join(root, mode + "-button.js");
+    const entry = join(root, mode, "button.js");
     writeFileSync(entry, `import { CvButton } from "civicui/${mode}"; export default CvButton;`);
     const result = await build({
       root, configFile: false, logLevel: "error", publicDir: false,
@@ -41,16 +68,20 @@ try {
     const modules = [result].flat().flatMap(bundle => bundle.output.flatMap(chunk =>
       chunk.type === "chunk" ? Object.keys(chunk.modules).map(file => file.replaceAll("\\", "/")) : []));
     if (!modules.some(file => /\/civicui\/Button-/.test(file)) ||
-        modules.some(file => /\/civicui\/(?:(?:vue|react)\/full\.js|(?:Table|Tree|Inputs|Modal|elements)-)/.test(file)))
+        modules.some(file => /\/civicui\/(?:full\.js|(?:Table|Tree|Inputs|Modal|elements)-)/.test(file)))
       throw Error(mode + " 按需构建的模块与预期不符\n" + modules.join("\n"));
   }
-  const input = [];
   for (const partial of [false, true]) {
     const kind = partial ? "partial" : "full";
     writeFileSync(join(outDir, "static-" + kind + ".html"), sample("html", partial, true));
-    for (const mode of ["html", "vue", "react"]) {
+  }
+  for (const mode of modes) {
+    const appRoot = join(root, mode);
+    const input = [];
+    for (const partial of [false, true]) {
+      const kind = partial ? "partial" : "full";
       const name = mode + "-" + kind;
-      const file = join(root, name + ".html");
+      const file = join(appRoot, name + ".html");
       const code = sample(mode, partial, false);
       input.push(file);
       if (mode === "html") {
@@ -58,25 +89,25 @@ try {
         continue;
       }
       if (mode === "vue" && !partial) {
-        writeFileSync(join(root, "App.vue"), code);
-        writeFileSync(join(root, "main.js"), vueInstall + '\ndocument.documentElement.dataset.ready="true";');
+        writeFileSync(join(appRoot, "App.vue"), code);
+        writeFileSync(join(appRoot, "main.js"), vueInstall + '\ndocument.documentElement.dataset.ready="true";');
         writeFileSync(file, '<!doctype html><div id="app" class="stage"></div><script type="module" src="./main.js"></script>');
         continue;
       }
       const app = name + (mode === "vue" ? ".vue" : ".jsx");
-      writeFileSync(join(root, app), code);
+      writeFileSync(join(appRoot, app), code);
       const mount = mode === "vue"
         ? 'import {createApp} from "vue";createApp(App).mount(".stage");'
         : 'import {createElement} from "react";import {createRoot} from "react-dom/client";import {flushSync} from "react-dom";flushSync(()=>createRoot(document.querySelector(".stage")).render(createElement(App)));';
       writeFileSync(file, '<!doctype html><div class="stage"></div><script type="module">import App from "./' + app + '";' + mount + 'document.documentElement.dataset.ready="true";</script>');
     }
+    await build({
+      root: appRoot, configFile: false, plugins: mode === "vue" ? [vue()] : [], publicDir: false,
+      oxc: { jsx: { runtime: "automatic" } },
+      build: { outDir, emptyOutDir: false, rolldownOptions: { input }, assetsDir: mode + "-assets" },
+      base: "./",
+    });
   }
-  await build({
-    root, configFile: false, plugins: [vue()], publicDir: false,
-    oxc: { jsx: { runtime: "automatic" } },
-    build: { outDir, emptyOutDir: false, rolldownOptions: { input }, assetsDir: "start-assets" },
-    base: "./",
-  });
 } finally {
   if (dirname(root) === resolve("tests") && root.startsWith(resolve("tests/start-app-")))
     rmSync(root, { recursive: true, force: true });

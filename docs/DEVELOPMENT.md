@@ -25,11 +25,11 @@ pnpm dev
 | 生成组件文档 | `pnpm run docs` | 更新 `docs/api` 中的 API 表和 `docs/EXAMPLES.md` 示例索引 |
 | 比较文档与实现清单 | `pnpm run docs:check` | 不写文件，发现缺项、重复或内容过期时退出 |
 | 复制示例做回归 | `pnpm test:snippets` | 生成 `tests/.snippets`。还需打开测试页运行 |
-| 只构建组件包 | `pnpm run build:lib` | `dist` 下的组件入口、两个适配器、共享模块、样式和声明 |
+| 只构建组件包 | `pnpm run build:lib` | 分别生成 `dist/html`、`dist/vue`、`dist/react` |
 | 只构建独立图标 | `pnpm run build:icons` | `icons-dist` 的模块、类型、SVG 和使用说明 |
 | 默认构建 | `pnpm run build` | 检查类型，只生成 `dist` 中的组件包 |
 | 预检 npm 包 | `pnpm run pack:check` | 查看文件清单与体积，不上传 |
-| 生成 npm 发布包 | `pnpm run pack:prod` | 重新检查类型、构建组件库，在仓库根目录生成 `civicui-版本号.tgz` |
+| 生成 npm 发布包 | `pnpm run pack:prod` | 检查类型、构建组件库，在仓库根目录生成三个独立的 `.tgz` 文件 |
 | 构建站点 | `pnpm run build:site` | 构建组件包、检查文档、生成独立的 `site-dist` |
 | 预览产物 | `pnpm preview` | 在浏览器检查 `site-dist`，不重新构建 |
 
@@ -59,13 +59,17 @@ pnpm dev
 
 ### 复制或安装本地包
 
-先在仓库运行 `pnpm run build:lib`。静态站点复制整个 `dist` 到网站根目录下的 `civic-ui`。打包应用可以在其项目目录安装本地产物。假设应用与 CivicUI 位于同一个父目录，执行下面的命令。
+在仓库运行 `pnpm run pack:prod`，把目标环境的压缩包复制到应用根目录。以下命令以 0.1.0 为例，选择对应环境的一行即可。静态站点也可以直接复制 `dist/html/` 根目录的 JS 文件、`style.css` 和 `components/` 到网站的 `/civic-ui/` 目录。
 
-```sh
-pnpm add file:../CivicUI/dist
-```
+| 环境 | 安装本地包 | 发布后从 npm 安装 |
+| --- | --- | --- |
+| 原生 HTML | `npm install civicui@file:./civicui-0.1.0.tgz` | `npm install civicui` |
+| Vue | `npm install civicui@file:./civicui-vue-0.1.0.tgz` | `npm install civicui@npm:civicui-vue` |
+| React | `npm install civicui@file:./civicui-react-0.1.0.tgz` | `npm install civicui@npm:civicui-react` |
 
-包名 `civicui` 来自生成的 `package.json`。核心入口为 `civicui`，框架入口为 `civicui/vue` 与 `civicui/react`，每个应用入口引入一次公共样式即可。Vue 和 React 是可选的同级依赖，只需在应用中提供使用的框架。库依赖浏览器 DOM，在服务端渲染项目中，把导入和渲染放到客户端执行。一个页面只加载一份组件注册模块，同时加载开发源码和构建副本可能重复注册同名标签。
+这些命令统一把选中的包安装到 `node_modules/civicui`。Vue 项目在 `package.json` 中看到的依赖名是 `civicui`，实际下载的包是 `civicui-vue`。React 项目使用同样的别名规则。切换环境时替换这个依赖即可。在同一应用中只使用一种安装方式，样式从 `civicui/style.css` 引入一次。库依赖浏览器 DOM，在服务端渲染项目中，把导入和渲染放到客户端执行。
+
+如果应用直接用包名安装，如 `npm install civicui-vue`，相应改用 `import { CvButton } from "civicui-vue"` 和 `import "civicui-vue/style.css"`。以下示例统一采用表格中的别名安装方式。
 
 ### 选择全量或按需引入
 
@@ -80,7 +84,7 @@ pnpm add file:../CivicUI/dist
 
 Vue 的默认导出是插件。在 `src/main.js` 创建应用后调用 `app.use(civicui)`，再调用 `app.mount("#app")`。插件注册全部包装组件和 `v-loading`，各组件的模板可以直接使用 `<CvButton>`。React 的默认导出是完整组件集合，首次访问集合中的组件时注册全部自定义元素。
 
-按需使用时从同一框架入口具名导入组件或服务，例如 `import { CvForm, CvFormItem, notify } from "civicui/vue"`。组件在首次渲染时注册对应的自定义元素，服务在调用时注册。生产构建通过 ES 模块导出和 `sideEffects` 配置移除无关组件。部分控件共用实现模块。应用只需引入一次 `civicui/style.css`，同时导入原生全量入口 `civicui` 会注册全部标签。静态网页按需使用时保留 `components/` 子目录。
+按需使用时从同一框架入口具名导入组件或服务，例如 `import { CvForm, CvFormItem, notify } from "civicui/vue"`。组件在首次渲染时注册对应的自定义元素，服务在调用时注册。安装时下载当前环境的全部组件，生产构建工具可根据 ES 模块导出和 `sideEffects` 配置移除无关组件。部分控件共用实现模块。静态网页按需使用时保留 `components/` 子目录。
 
 ### 原生 HTML 最小闭环
 
@@ -575,7 +579,7 @@ export const CvCounter = reactComponent("cv-counter");
 
 两个包装组件分别位于不同模块，因此可以使用同一个导出名。默认 `value` 加 `update:modelValue` 已覆盖这里的模型。如果要新增 `v-model:range` 这样的具名模型，还需要决定目标属性、空值、具体回写事件及 React 回调名，逐一检查第 6 章列出的映射和测试。
 
-`scripts/component-entries.mjs` 读取 API 分组、`HTMLElementTagNameMap` 声明和包装组件名，生成原生组件路径、框架入口的具名导出和类型声明。实现文件要为标签声明元素类型。若内部模板还需实例化其他自定义元素，把对应依赖加入注册列表，例如分页的每页条数选择器。构建后检查 `dist/components/counter.js`、`dist/vue/counter.js` 和 `dist/react/counter.js`。
+`scripts/component-entries.mjs` 读取 API 分组、`HTMLElementTagNameMap` 声明和包装组件名，生成原生组件路径、框架入口的具名导出和类型声明。实现文件要为标签声明元素类型。若内部模板还需实例化其他自定义元素，把对应依赖加入注册列表，例如分页的每页条数选择器。构建后检查 `dist/html/components/counter.js`、`dist/vue/components/counter.js` 和 `dist/react/components/counter.js`。
 
 ### 第三步，补充目录和 API
 
@@ -759,7 +763,7 @@ pnpm preview --host 127.0.0.1 --port 4197 --strictPort
 
 先打开 `http://127.0.0.1:4197/tests/catalog.html?native=1`，逐节切换到原生 HTML，在独立页面验证挂载和初始值。打开 `http://127.0.0.1:4197/tests/frameworks.html`，验证构建后的框架文档。再打开 `http://127.0.0.1:4197/tests/frameworks.html?package=1`，确认独立应用可以使用生成包，原生 HTML 页可加载真实构建文件。测试应用绕开开发时指向源码的别名，能发现缺失的分块、错误导出和相对路径问题。
 
-成品包测试还会从 `src/docs/start-source.ts` 读取快速上手的代码，将生成包放进临时项目的 `node_modules`，构建 HTML、Vue 和 React 示例。静态 HTML 直接引用站点文件。四种运行方式各检查全量与按需引入、按钮交互和无关组件的注册状态。
+成品包测试还会从 `src/docs/start-source.ts` 读取快速上手的代码，分别建立三个临时项目，每个项目只复制对应环境的包到 `node_modules/civicui`。静态 HTML 直接引用站点文件。四种运行方式各检查全量与按需引入、按钮交互和无关组件的注册状态。
 
 结束预览服务后重新运行 `pnpm run build:site`，输出干净的文档站。`tests/build-consumer.mjs` 会在 `site-dist` 内放入测试页面，避免把这次测试用的输出直接部署到公开站点。
 
@@ -775,31 +779,37 @@ pnpm preview --host 127.0.0.1 --port 4197 --strictPort
 
 ### 检查 npm 的文件清单
 
-`pnpm run build` 只负责类型检查和生成组件包。`pnpm run pack:check` 使用 npm 的模拟打包结果查看成品。运行 `npm pack ./dist --dry-run --json` 还能得到 `entryCount`、`size`、`unpackedSize` 和 `files`，分别对应文件数量、压缩字节数、解压字节数及文件列表。安装时解析的其他依赖不计入压缩包体积。
+`pnpm run build` 负责类型检查和生成三个组件包。`pnpm run pack:check` 使用 npm 的模拟打包结果查看成品。运行 `npm pack ./dist/html ./dist/vue ./dist/react --dry-run --json` 还能得到 `entryCount`、`size`、`unpackedSize` 和 `files`，分别对应文件数量、压缩字节数、解压字节数及文件列表。安装时解析的其他依赖不计入压缩包体积。
 
-根目录的 `package.json` 标记为私有。真正的包描述由 `scripts/build-library.mjs` 写入 `dist/package.json`，通过 `files` 限定入口、共享 JS、样式和声明。`scripts/public-types.mjs` 从三个公共类型入口追踪相对依赖，剔除未引用的内部声明，并检查是否遗漏自定义元素的全局声明。共享模块文件名带构建哈希，不要手动删掉。只用 HTML 时无需安装完整的 Vue 或 React，框架适配器通过可选的同伴依赖使用宿主应用的框架。
+根目录的 `package.json` 标记为私有。构建脚本对每个环境分别运行一次 Vite，在各自的输出目录写入 `package.json`。每个包独立提供样式和组件，不相互依赖。TypeScript 先输出到 `dist/.types`，`scripts/public-types.mjs` 从每个环境的公开入口追踪引用，只复制可达的声明，再清理临时目录。共享模块文件名带构建哈希，不要手动删除。
 
-仓库的 `README.md` 是 npm 使用指南的唯一来源。打包时只提取 `<!-- repository -->` 标记之前的内容。标记前的示例必须能在仓库外运行，标记后的本地链接、开发脚本和维护说明只留在仓库。第三方依赖的许可文本随包写入 `THIRD_PARTY_NOTICES.txt`。
+原生包能直接部署到静态站点，JS 内嵌模板渲染和响应式逻辑，类型声明通过 `lit-html` 解析模板类型。框架包直接引用 `lit-html`，且只声明本框架的 `peerDependencies`。Vue 包从宿主 Vue 复用响应式函数。React 包内嵌基类需要的独立响应式逻辑，安装时不会拉取 Vue。内嵌依赖的许可文本保留在 `THIRD_PARTY_NOTICES.txt`。
+
+每份 npm 使用指南从仓库 `README.md` 的“快速上手”中提取对应环境的示例，再加上本包的安装说明。修改“原生 HTML”“Vue 3”“React 19”三级标题时，同步更新 `scripts/build-library.mjs` 中的标题映射。
 
 ### 生成与验证发布包
 
 1. 在根目录的 `package.json` 确认包名和目标版本。执行 `pnpm run pack:prod`，用新生成的压缩包进行验证。
 2. 执行 `pnpm run pack:check`，确认清单中只有组件入口、共享模块、公共样式、类型声明、包描述、使用指南和第三方声明。文档站、测试、示例与独立 SVG 集不应出现在清单中。
-3. 在仓库以外的空项目执行 `npm install 压缩包的绝对路径`。先检查原生入口和 CSS，再在对应框架中运行 README 的示例。核心入口的类型检查不需要单独安装 Vue 或 React。
+3. 按第 2 章的本地安装命令，在仓库外为每个环境建立独立空项目。检查 `npm ls --all`、样式与类型解析，并运行各自的 README 示例。原生项目不应安装 Vue、React，框架项目只应出现选中的框架。
 4. 使用目标注册表预演发布。以下命令以 `0.1.0` 为例，后续版本请替换文件名。预演不会上传文件，也无法确认包名归属或账号的发布权限。
 
 ```sh
 npm publish ./civicui-0.1.0.tgz --dry-run --registry=https://registry.npmjs.org/
+npm publish ./civicui-vue-0.1.0.tgz --dry-run --registry=https://registry.npmjs.org/
+npm publish ./civicui-react-0.1.0.tgz --dry-run --registry=https://registry.npmjs.org/
 ```
 
 ### 发布到公共 npm
 
-确认使用的账号、包名、版本和对外分发许可后，在压缩包所在目录执行以下命令。已登录的用户可以跳过第一行。最后一行会将已验证的压缩包公开发布。
+确认使用的账号、包名、版本和对外分发许可后，在压缩包所在目录执行以下命令。已登录的用户可以跳过第一行。每条 `npm publish` 命令分别公开发布一个包，按实际要发布的环境选择。
 
 ```sh
 npm login --registry=https://registry.npmjs.org/
 npm whoami --registry=https://registry.npmjs.org/
 npm publish ./civicui-0.1.0.tgz --registry=https://registry.npmjs.org/
+npm publish ./civicui-vue-0.1.0.tgz --registry=https://registry.npmjs.org/
+npm publish ./civicui-react-0.1.0.tgz --registry=https://registry.npmjs.org/
 ```
 
 仓库根目录保持私有。请始终使用已验证的 `.tgz` 文件发布，避免把工作目录中的其他文件一起交付。
@@ -810,7 +820,9 @@ npm publish ./civicui-0.1.0.tgz --registry=https://registry.npmjs.org/
 | 目录 | 用途 | 部署注意 |
 | --- | --- | --- |
 | `site-dist/` | 完整的组件文档站 | 保留入口 HTML、静态资源、分块和 examples，默认按站点根路径部署 |
-| `dist/` | 其他应用安装或复制的组件包 | 保留 `package.json`、`index.js`、两个适配器、共享模块、`style.css` 和 `types` |
+| `dist/html/` | 原生组件包 `civicui` | 支持 npm 或静态站点，保留共享模块及样式 |
+| `dist/vue/` | Vue 组件包 `civicui-vue` | 只包含 Vue 适配器及所需的组件实现 |
+| `dist/react/` | React 组件包 `civicui-react` | 只包含 React 适配器及所需的组件实现 |
 | `site-dist/examples/html/` | 无需框架编译器的完整页面 | 同站点根目录需要有 `/civic-ui/` |
 | `icons-dist/` | 独立图标库 | 可以只部署图标模块，或按需取单个 SVG |
 | `docs/` | 仓库内离线开发手册与组件参考 | 从 `DEVELOPMENT.md` 和 `api/README.md` 开始阅读 |
@@ -821,7 +833,7 @@ npm publish ./civicui-0.1.0.tgz --registry=https://registry.npmjs.org/
 
 1. 更新源文件和 API 数据，运行 `pnpm run docs`。确认生成的差异只包含预期组件。
 2. 运行类型检查、站点构建、独立片段和框架回归。变更图标时检查图标数、路径及类型文件。为兼容性变化记录旧写法、新写法和迁移步骤。
-3. 需要交付版本时，核对根目录的 `name` 和 `version`，它们会被写入库产物。本项目的构建只准备本地文件，不自动发布到外部注册表。
+3. 需要交付版本时，核对根目录的 `name` 和 `version`。原生包沿用根包名，框架包分别追加 `-vue` 和 `-react`，三个包共用版本号。构建只准备本地文件，不自动发布到外部注册表。
 4. 发布前停止临时预览并重新运行 `pnpm run build:site`。核对没有测试应用，直接刷新一个深层示例 URL，检查控制台和网络面板中的资源请求。
 5. 当前入口和多处链接使用绝对根路径。部署到子目录时统一调整 Vite base、文档跳转、独立示例的资源路径和服务器映射，随后重新做深链刷新测试。
 

@@ -1,4 +1,4 @@
-import { computed, unref, type ComputedRef, type MaybeRef } from "@vue/reactivity";
+import { computed } from "@vue/reactivity";
 
 const defaultNamespace = "cv";
 
@@ -17,8 +17,10 @@ function is(name: string, ...args: [] | [state: boolean | undefined]) {
   return name && (args.length === 0 || args[0]) ? `is-${name}` : "";
 }
 
-export function useNamespace(block: string, prefix?: MaybeRef<string | undefined>) {
-  const namespace: ComputedRef<string> = computed(() => unref(prefix) || defaultNamespace);
+export function useNamespace(block: string, prefix?: string | { readonly value: string | undefined }) {
+  const namespace: { readonly value: string } = computed(
+    () => (typeof prefix === "object" ? prefix?.value : prefix) || defaultNamespace,
+  );
 
   // BEM 结构示例：cv-button-group__icon--small
   const b = (suffix?: string) =>
