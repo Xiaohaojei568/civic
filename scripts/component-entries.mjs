@@ -6,7 +6,7 @@ import { join } from "node:path";
 export async function componentEntries() {
   const { module: { reference, componentTags, componentName, services } } =
     await runnerImport("./src/docs/api/registry.ts", { configFile: false });
-  const modules = new Map([["cv-icon", "icons/index.ts"]]);
+  const modules = new Map([["cv-icon", "package/Basic/Icon.ts"]]);
   for (const file of readdirSync("src/package", { recursive: true })) {
     if (!file.endsWith(".ts")) continue;
     const source = readFileSync(join("src/package", file), "utf8");
@@ -18,17 +18,19 @@ export async function componentEntries() {
   }
   const files = new Map();
   const types = new Map();
+  const exportsByMode = { vue: new Map(), react: new Map() };
   const prefix = "virtual-civicui/";
   for (const slug of Object.keys(reference)) {
     const tags = componentTags(slug);
     const tag = tags[0];
     if (!modules.has(tag)) throw Error("找不到组件实现 " + tag);
     // option 等声明式子节点由父组件读取，无需注册构造函数。
-    const register = tags.filter(t => modules.has(t) && t !== "cv-icon");
+    const register = tags.filter(t => modules.has(t));
     if (slug === "pagination") register.push("cv-select");
     const imports = new Set([tag, ...register].map(t => modules.get(t)));
     const path = "components/" + slug;
-    const code = [...imports].map(file => 'import "/src/' + file + '";');
+    const definitions = [...imports].map(file => 'import "/src/' + file + '";');
+    const code = [...definitions];
     if (register.length) {
       code.push('import { registerElements } from "/src/utils/registry.ts";',
         "registerElements(" + JSON.stringify(register) + ");");
@@ -40,7 +42,7 @@ export async function componentEntries() {
     for (const mode of ["vue", "react"]) {
       const names = [];
       const wrapper = [
-        'import "' + prefix + path + '";',
+        ...definitions,
         'import { ' + mode + 'Component } from "/src/adapters/' + mode + '.ts";',
       ];
       for (const t of tags) {
@@ -50,7 +52,7 @@ export async function componentEntries() {
       }
       if (service) {
         names.push(service);
-        wrapper.push('export { ' + service + ' } from "' + prefix + path + '";');
+        wrapper.push('export { ' + service + ' } from "/src/' + modules.get(tag) + '";');
       }
       if (mode === "vue" && slug === "loading") {
         names.push("vLoading");
@@ -58,6 +60,10 @@ export async function componentEntries() {
       }
       files.set(mode + "/" + slug, wrapper.join("\n"));
       types.set(mode + "/" + slug, 'export { ' + names.join(", ") + ' } from "../types/' + mode + '.js";');
+      // 多个组件可以共用 CvOption 等声明式子节点，根入口只导出一次。
+      for (const name of names) {
+        if (!exportsByMode[mode].has(name)) exportsByMode[mode].set(name, slug);
+      }
     }
   }
   return {
@@ -74,8 +80,14 @@ export async function componentEntries() {
         if (id.startsWith("\0" + prefix)) return files.get(id.slice(prefix.length + 1));
       },
     },
-    writeTypes(outDir) {
+    writeEntries(outDir) {
       for (const mode of ["vue", "react", "components"]) mkdirSync(join(outDir, mode), { recursive: true });
+      for (const [mode, names] of Object.entries(exportsByMode)) {
+        const lines = ['export { default } from "./' + mode + '/full.js";'];
+        for (const [name, slug] of names)
+          lines.push('export { ' + name + ' } from "./' + mode + '/' + slug + '.js";');
+        writeFileSync(join(outDir, mode + ".js"), lines.join("\n") + "\n");
+      }
       for (const [path, code] of types) writeFileSync(join(outDir, path + ".d.ts"), code + "\n");
     },
   };

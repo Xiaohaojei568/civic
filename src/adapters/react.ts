@@ -1,6 +1,7 @@
 import { createElement, forwardRef, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import type { CSSProperties, ReactNode, ForwardRefExoticComponent, RefAttributes } from "react";
 import { release, syncElement } from "./bridge";
+import { registerComponent } from "../utils/registry";
 
 export interface CivicProps {
   children?: ReactNode;
@@ -27,6 +28,7 @@ export type CivicReact<T extends string> = ForwardRefExoticComponent<
 >;
 export function reactComponent<T extends string>(tag: T): CivicReact<T> {
   const component = forwardRef<ElementFor<T>, CivicProps>((props, forwarded) => {
+    registerComponent(tag);
     const ref = useRef<ElementFor<T>>(null);
     useLayoutEffect(() => {
       syncElement(ref.current!, props, "react");

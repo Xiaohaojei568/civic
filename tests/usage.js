@@ -242,20 +242,30 @@ export async function checkUsage(doc, slug, mode, assert, tick) {
 }
 
 export function checkGuide(doc, mode, assert) {
-  const code = () => doc.querySelector(".starter-example .snippet").textContent;
+  const code = () => [...doc.querySelectorAll(".starter-example .snippet")].map(pre => pre.textContent).join("\n");
   const toggle = cls => doc.querySelector(cls + ' [aria-pressed="false"]').click();
-  const path = "civicui/" + (mode === "html" ? "components" : mode) + "/";
-  assert(code().includes("civicui/style.css") && !code().includes(path), "全量入口");
+  const path = "civicui/" + mode;
+  const full = mode === "html" ? 'import "civicui";' : `import civicui from "${path}";`;
+  assert(code().includes("civicui/style.css") && code().includes(full), "全量入口");
+  if (mode === "vue") assert(code().includes("app.use(civicui)") && !code().includes("import { Cv"), "全局插件");
+  if (mode === "react") assert(code().includes("<civicui.CvButton"), "完整组件集合");
   doc.querySelector("#install .guide-options button:nth-child(2)").click();
   assert(doc.querySelector(".install-line pre").textContent === "pnpm add civicui", "安装命令切换");
   toggle(".import-options");
-  assert(code().includes(path + "input-number") && code().includes(path + "button"), "按需导入");
+  const partial = mode === "html" ? "civicui/components/input-number" : `import { CvInputNumber, CvButton } from "${path}";`;
+  assert(code().includes(partial) && !code().includes(full), "按需导入");
+  const result = () => doc.querySelector(".entry-line pre").textContent;
+  if (mode !== "html")
+    assert(result() === `import { CvButton } from "${path}";`, "按钮具名导入");
   const picker = doc.querySelector("#component-import select");
   assert(picker.options.length === 82, "按需组件目录");
   picker.value = "layout";
   picker.dispatchEvent(new Event("change"));
-  const line = doc.querySelector(".entry-line pre").textContent;
-  assert(line.includes(path + "layout") && (mode === "html" || line.includes("CvRow")), "布局入口");
+  if (mode === "html") assert(result().includes("civicui/components/layout"), "布局入口");
+  else {
+    doc.querySelector(".guide-exports button:nth-child(2)").click();
+    assert(result() === `import { CvRow, CvCol } from "${path}";`, "布局组件组合导入");
+  }
   if (mode === "html") {
     toggle(".html-options");
     assert(code().includes("/civic-ui/components/button.js") &&
@@ -263,5 +273,5 @@ export function checkGuide(doc, mode, assert) {
     toggle(".html-options");
   }
   toggle(".import-options");
-  assert(!code().includes(path), "恢复全量入口");
+  assert(code().includes(full), "恢复全量入口");
 }

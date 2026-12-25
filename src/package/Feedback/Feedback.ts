@@ -1,3 +1,4 @@
+import { registerElements } from "../../utils/registry";
 import { lockPage } from "./scroll";
 import { renderIcon } from "../../icons/lit";
 import { CvElement, define, html, nothing } from "../../utils/CvElement";
@@ -148,6 +149,7 @@ function createLoading(options: LoadingOptions, singleton: boolean) {
       : options.target) ?? document.body;
   const full = target === document.body && options.fullscreen !== false;
   if (full && singleton && fullscreenLoading?.isConnected) return fullscreenLoading;
+  registerElements(["cv-loading"]);
   const el = document.createElement("cv-loading");
   if (full && singleton) fullscreenLoading = el;
   el.toggleAttribute("fullscreen", full);

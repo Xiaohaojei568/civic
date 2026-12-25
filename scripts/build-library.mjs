@@ -16,7 +16,7 @@ await build({
     outDir,
     emptyOutDir: true,
     lib: {
-      entry: { index: "src/main.ts", vue: "src/vue.ts", react: "src/react.ts", ...partial.entries },
+      entry: { index: "src/main.ts", "vue/full": "src/vue.ts", "react/full": "src/react.ts", ...partial.entries },
       formats: ["es"],
       fileName: (_, key) => key + ".js",
       cssFileName: "style",
@@ -37,6 +37,8 @@ const pkg = {
   description,
   keywords,
   type: "module",
+  // 框架子模块延迟到渲染时注册，允许构建器跳过未使用的导出。
+  sideEffects: ["./index.js", "./*-*.js", "./components/*.js", "./style.css"],
   files: ["*.js", "components", "vue", "react", "style.css", "style.css.d.ts", "types/**/*.d.ts", "THIRD_PARTY_NOTICES.txt"],
   main: "./index.js",
   types: "./types/main.d.ts",
@@ -58,7 +60,7 @@ const pkg = {
 };
 writeFileSync(outDir + "/package.json", JSON.stringify(pkg, null, 2) + "\n");
 writeFileSync(outDir + "/style.css.d.ts", "export {};\n");
-partial.writeTypes(outDir);
+partial.writeEntries(outDir);
 // 仓库导航和开发命令仅供维护者使用，npm 首页保留安装与使用指南。
 const [guide] = readFileSync("README.md", "utf8").split("<!-- repository -->");
 writeFileSync(outDir + "/README.md", guide.trimEnd() + "\n");

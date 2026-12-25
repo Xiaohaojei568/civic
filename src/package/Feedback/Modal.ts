@@ -1,3 +1,4 @@
+import { registerElements } from "../../utils/registry";
 import { unsafeHTML } from "lit-html/directives/unsafe-html.js";
 import { renderIcon } from "../../icons/lit";
 import { CvElement, define, html, nothing, clamp } from "../../utils/CvElement";
@@ -393,6 +394,7 @@ type Mode = "confirm" | "alert" | "prompt";
 const boxes = new Set<Modal>();
 function createBox(mode: Mode, options: BoxOptions, legacy = false) {
   return new Promise<string | boolean | { value: string; action: "confirm" }>((resolve, reject) => {
+    registerElements(["cv-message-box"]);
     const el = document.createElement("cv-message-box");
     const {
       appendTo,

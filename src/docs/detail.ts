@@ -78,7 +78,7 @@ function sourcePath(slug: string) {
     splitter: "Basic/Splitter",
     watermark: "Basic/Other",
     divider: "Basic/Other",
-    icon: "../icons/index",
+    icon: "../icons/element",
     "date-picker": "Form/DateField",
     "datetime-picker": "Form/DateField",
     "time-picker": "Form/DateField",

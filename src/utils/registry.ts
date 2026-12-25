@@ -5,6 +5,12 @@ export function declareElement(tag: string, ctor: CustomElementConstructor) {
   definitions.set(tag, ctor);
 }
 
+// 框架在创建 DOM 前注册用到的标签。声明式子节点由父组件读取，没有构造函数。
+export function registerComponent(tag: string) {
+  if (!definitions.has(tag)) return;
+  registerElements(tag === "cv-pagination" ? ["cv-select", tag] : [tag]);
+}
+
 export function registerElements(tags: Iterable<string> = definitions.keys()) {
   for (const tag of tags) {
     if (customElements.get(tag)) continue;

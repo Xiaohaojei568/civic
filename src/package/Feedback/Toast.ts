@@ -1,3 +1,4 @@
+import { registerElements } from "../../utils/registry";
 import { progressColor, type ProgressColor } from "../../utils/progress";
 import { unsafeHTML } from "lit-html/directives/unsafe-html.js";
 import { renderIcon } from "../../icons/lit";
@@ -286,6 +287,7 @@ function service(tag: "cv-message" | "cv-notification") {
         return prev;
       }
     }
+    registerElements([tag]);
     const el = document.createElement(tag);
     const { message, icon, closeIcon, progress, onClick, onClose } = opts;
     if (message != null) el.message = message;

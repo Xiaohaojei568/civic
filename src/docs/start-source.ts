@@ -5,35 +5,48 @@ import { componentName, componentTags, services } from "./api/registry";
 
 type Mode = "html" | "vue" | "react";
 
-// 包名、静态资源路径和文件后缀都由运行环境决定。
+export const vueInstall = `import { createApp } from "vue";
+import civicui from "civicui/vue";
+import "civicui/style.css";
+import App from "./App.vue";
+
+const app = createApp(App);
+app.use(civicui);
+app.mount("#app");`;
+
 export function entryPath(mode: Mode, staticSite: boolean, slug?: string) {
+  if (mode !== "html") return "civicui/" + mode;
   if (staticSite) return slug ? "/civic-ui/components/" + slug + ".js" : "/civic-ui/index.js";
-  const base = mode === "html" ? "civicui" : "civicui/" + mode;
-  if (!slug) return base;
-  return base + (mode === "html" ? "/components/" : "/") + slug;
+  return slug ? "civicui/components/" + slug : "civicui";
 }
 
-function statement(path: string, names: string[]) {
-  return names.length ? 'import { ' + names.join(", ") + ' } from "' + path + '";' : 'import "' + path + '";';
-}
-
-export function componentImport(mode: Mode, staticSite: boolean, slug: string) {
-  const names = mode === "html" ? [] : componentTags(slug).map(componentName);
+export function exportNames(mode: Mode, slug: string) {
+  const names = componentTags(slug).map(componentName);
   if (services[slug]) names.push(services[slug]);
   if (mode === "vue" && slug === "loading") names.push("vLoading");
-  return statement(entryPath(mode, staticSite, slug), names);
+  return names;
+}
+
+export function componentImport(mode: Mode, staticSite: boolean, slug: string, names?: string[]) {
+  const path = entryPath(mode, staticSite, slug);
+  const selected = mode === "html" ? services[slug] : (names ?? exportNames(mode, slug)).join(", ");
+  return selected ? `import { ${selected} } from "${path}";` : `import "${path}";`;
 }
 
 export function sample(mode: Mode, partial: boolean, staticSite: boolean) {
-  const slugs = ["input-number", "button"];
-  const names = (slug: string) => mode === "html" ? [] : [componentName(componentTags(slug)[0])];
-  const lines = partial
-    ? slugs.map(slug => statement(entryPath(mode, staticSite, slug), names(slug))).join("\n")
-    : statement(entryPath(mode, staticSite), slugs.flatMap(names));
-  if (mode !== "html") {
-    return (mode === "vue" ? vueSource : reactSource)
-      .trim().replace(/^import .* from "civicui\/(vue|react)";$/m, lines);
+  if (mode === "vue") {
+    if (partial) return vueSource.trim();
+    return vueSource.trim().replace(/^import .*"civicui\/[^"]+";\r?\n/gm, "");
   }
+  if (mode === "react") {
+    if (partial) return reactSource.trim();
+    return reactSource.trim()
+      .replace(/^import .* from "civicui\/react";$/m, 'import civicui from "civicui/react";')
+      .replace(/<(\/?)(CvButton|CvInputNumber)\b/g, "<$1civicui.$2");
+  }
+  const lines = partial
+    ? ["input-number", "button"].map(slug => componentImport(mode, staticSite, slug)).join("\n")
+    : `import "${entryPath(mode, staticSite)}";`;
   const source = staticSite ? browserSource : browserSource.replace(/^ +<link rel="stylesheet".*\r?\n/m, "");
   return source.trim().replace('import "/civic-ui/index.js";',
     (lines + (staticSite ? "" : '\nimport "civicui/style.css";')).replaceAll("\n", "\n      "));

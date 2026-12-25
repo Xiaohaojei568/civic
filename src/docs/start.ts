@@ -1,8 +1,8 @@
 import { html, render, nothing } from "lit-html";
 import { version } from "../../package.json";
-import { componentImport, entryPath, sample } from "./start-source";
+import { componentImport, entryPath, exportNames, sample, vueInstall } from "./start-source";
 import { groups } from "./catalog";
-import { componentName, componentTags } from "./api/registry";
+import { componentTags } from "./api/registry";
 import { framework, icon, url } from "./chrome";
 
 const environments = {
@@ -22,7 +22,8 @@ export async function quickStart(root: HTMLElement, highlight: (source: string) 
   let manager: keyof typeof commands = "npm";
   let partial = false;
   let staticSite = false;
-  let selected = "input";
+  let selected = "button";
+  let chosen = ["CvButton"];
   const choice = (label: string, active: boolean, action: () => void) =>
     html`<button type="button" aria-pressed=${active} @click=${() => { action(); draw(); }}>${label}</button>`;
   function copy(source: string) {
@@ -33,7 +34,7 @@ export async function quickStart(root: HTMLElement, highlight: (source: string) 
         await navigator.clipboard.writeText(source);
         status.textContent = "已复制";
       } catch {
-        const pre = button.closest(".guide-code")!.querySelector("pre")!;
+        const pre = button.closest(".guide-file, .guide-code")!.querySelector("pre")!;
         const range = document.createRange();
         range.selectNodeContents(pre);
         window.getSelection()?.removeAllRanges();
@@ -45,12 +46,18 @@ export async function quickStart(root: HTMLElement, highlight: (source: string) 
   }
   const command = (source: string) =>
     html`<div class="guide-code install-line">${icon("terminal")}<pre>${source}</pre>${copy(source)}</div>`;
+  const file = (name: string, source: string) => html`
+    <div class="guide-file">
+      <div class="code-bar"><strong>${icon("code")}${name}</strong>${copy(source)}</div>
+      <pre class="snippet">${highlight(source)}</pre>
+    </div>`;
   function draw() {
     const source = sample(mode, partial, staticSite);
     const entry = entryPath(mode, staticSite);
     const examplePath = entryPath(mode, staticSite, "button");
     const runner = manager === "pnpm" ? "pnpm dev" : manager === "Yarn" ? "yarn dev" : "npm run dev";
-    const single = componentImport(mode, staticSite, selected);
+    const single = componentImport(mode, staticSite, selected, chosen);
+    const setup = mode === "vue" && !partial;
     const tags = componentTags(selected);
     render(html`
       <section id="install">
@@ -79,9 +86,15 @@ export async function quickStart(root: HTMLElement, highlight: (source: string) 
             ${choice("按需引入", partial, () => { partial = true; })}
           </div>
         </div>
-        <p>${partial
-          ? html`按组件路径引入，例如 <code>${examplePath}</code>。本例只注册数字输入框、按钮及配套子组件。`
-          : html`从 <code>${entry}</code> 一次注册全部组件。${mode === "html" ? "在页面中直接使用 cv- 标签。" : "在各个文件中按名称导入要使用的组件。"}`}
+        <p>${mode === "html"
+          ? partial
+            ? html`按组件路径引入，例如 <code>${examplePath}</code>。本例使用数字输入框和按钮。`
+            : html`从 <code>${entry}</code> 一次注册全部组件。在页面中直接使用 cv- 标签。`
+          : partial
+            ? html`从 <code>${entry}</code> 具名导入需要的组件。构建工具会移除未使用的组件模块。`
+            : setup
+              ? html`在 <code>src/main.js</code> 中调用 <code>app.use(civicui)</code>。所有 Vue 组件都能在模板中直接使用。`
+              : html`默认导入完整组件集合，在 JSX 中使用 <code>&lt;civicui.CvButton /&gt;</code>。`}
           ${staticSite ? "在页面头部加载公共样式。" : html`公共样式 <code>civicui/style.css</code> 只需引入一次。`}</p>
         ${mode === "html" ? html`
           <div class="guide-options html-options" role="group" aria-label="HTML 运行方式">
@@ -95,16 +108,17 @@ export async function quickStart(root: HTMLElement, highlight: (source: string) 
             <span class="preview-name">运行效果</span>
             <div class=${mode === "html" ? "counter-demo" : "stage"}></div>
           </div>
-          <div class="code-bar"><strong>${icon("code")}${env.file}</strong>${copy(source)}</div>
-          <pre class="snippet">${highlight(source)}</pre>
+          ${setup ? file("src/main.js", vueInstall) : nothing}
+          ${file(env.file, source)}
         </div>
-        <p class="run-note">将代码放入 <code>${env.file}</code>${staticSite ? "，打开已部署的页面" : html`，在项目目录运行 <code>${runner}</code>`}。点击“增加”，数量应从 3 变为 4。</p>
+        <p class="run-note">${setup ? "将两段代码分别放入对应文件" : html`将代码放入 <code>${env.file}</code>`}${staticSite ? "，打开已部署的页面" : html`，在项目目录运行 <code>${runner}</code>`}。点击“增加”，数量应从 3 变为 4。</p>
       </section>
       <section id="component-import">
         <div class="guide-heading">
           <h2><span>3</span>查找组件的按需入口</h2>
           <select aria-label="选择要引入的组件" @change=${(e: Event) => {
             selected = (e.target as HTMLSelectElement).value;
+            chosen = exportNames(mode, selected).slice(0, 1);
             draw();
           }}>
             ${groups.map(group => html`<optgroup label=${group.name}>
@@ -112,10 +126,14 @@ export async function quickStart(root: HTMLElement, highlight: (source: string) 
             </optgroup>`)}
           </select>
         </div>
-        <p>${mode === "html" ? "引入后即可使用下方标签。" : "代码包含同组的子组件和可用服务，保留实际用到的名称即可。"}按需使用时，请移除项目中的全量入口。</p>
+        <p>${mode === "html" ? "引入后即可使用下方标签。" : "点击下方名称，可组合导入组件、子组件和服务。"}按需使用时，请移除项目中的全量引入代码。</p>
         <div class="guide-code entry-line"><pre>${highlight(single)}</pre>${copy(single)}</div>
         <div class="guide-exports">
-          ${tags.map(tag => html`<code>${mode === "html" ? tag : componentName(tag)}</code>`)}
+          ${mode === "html" ? tags.map(tag => html`<code>${tag}</code>`) :
+            exportNames(mode, selected).map(name => choice(name, chosen.includes(name), () => {
+              if (!chosen.includes(name)) chosen = [...chosen, name];
+              else if (chosen.length > 1) chosen = chosen.filter(n => n !== name);
+            }))}
           <a href=${url("/examples/" + selected + ".html")}>查看示例与 API ${icon("next")}</a>
         </div>
       </section>

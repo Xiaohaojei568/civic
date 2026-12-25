@@ -1,0 +1,23 @@
+// 只收集构造函数。HTML 入口、框架插件或具体组件决定注册时机。
+import "./package/Button/Button";
+import "./package/Button/ButtonGroup";
+import "./package/Basic/Basic";
+import "./package/Basic/Splitter";
+import "./package/Basic/Other";
+import "./package/Form/Inputs";
+import "./package/Form/Choices";
+import "./package/Form/Select";
+import "./package/Form/DateField";
+import "./package/Form/Pickers";
+import "./package/Form/Form";
+import "./package/Form/Upload";
+import "./package/Data/Display";
+import "./package/Data/Table";
+import "./package/Data/Tree";
+import "./package/Data/Panels";
+import "./package/Navigation/Navigation";
+import "./package/Feedback/Floating";
+import "./package/Basic/Icon";
+import "./package/Feedback/Toast";
+import "./package/Feedback/Modal";
+import "./package/Feedback/Feedback";

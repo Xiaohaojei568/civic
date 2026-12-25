@@ -18,15 +18,15 @@ npm install civicui
 
 ## 全量引入与按需引入
 
-全量入口会注册全部自定义元素。Vue 和 React 项目即使只从全量入口导入一个组件，也会执行全部注册。要减少首屏加载，使用下表中的按需路径，并移除同一应用里的全量入口。两种方式共用 `civicui/style.css`。
+在 Vue 和 React 中，全量和按需使用同一个框架入口。全量使用默认导入，按需使用具名导入。两种方式都需要引入一次 `civicui/style.css`。
 
 | 环境 | 全量引入 | 按需引入按钮 |
 | --- | --- | --- |
 | HTML / JavaScript | `import "civicui"` | `import "civicui/components/button"` |
-| Vue | `import { CvButton } from "civicui/vue"` | `import { CvButton } from "civicui/vue/button"` |
-| React | `import { CvButton } from "civicui/react"` | `import { CvButton } from "civicui/react/button"` |
+| Vue | `import civicui from "civicui/vue"` | `import { CvButton } from "civicui/vue"` |
+| React | `import civicui from "civicui/react"` | `import { CvButton } from "civicui/react"` |
 
-按需路径按组件分组。数字输入框的路径末尾是 `input-number`，表单和表单项共用 `form`。例如 Vue 可以写 `import { CvForm, CvFormItem } from "civicui/vue/form"`。组件会加载所需的共享模块。安装包本身包含全部可用的入口。
+Vue 全量使用时，在应用入口调用 `app.use(civicui)`。React 全量使用时，在 JSX 中写 `<civicui.CvButton>`。按需使用时可以一次导入多个组件，例如 `import { CvForm, CvFormItem } from "civicui/vue"`。生产构建工具可移除未使用的组件模块。
 
 ## 快速上手
 
@@ -80,7 +80,7 @@ import "civicui/components/table";
 
 ### Vue 3
 
-将以下内容放入 `App.vue`。使用 `v-model` 接收输入值，通过 `:filter-text` 把关键词传给表格。
+**按需引入**　将以下内容放入 `src/App.vue`。使用 `v-model` 接收输入值，通过 `:filter-text` 把关键词传给表格。
 
 ```vue
 <script setup>
@@ -105,16 +105,22 @@ const rows = [
 </template>
 ```
 
-**按需使用**　将来自 `civicui/vue` 的导入换成以下两行。保留 `ref`、样式和模板。
+**全量引入**　在 `src/main.js` 中安装插件。上面的 `App.vue` 只保留 `ref` 的导入，移除组件和样式的导入，模板保持不变。
 
 ```js
-import { CvInput } from "civicui/vue/input";
-import { CvTable } from "civicui/vue/table";
+import { createApp } from "vue";
+import civicui from "civicui/vue";
+import "civicui/style.css";
+import App from "./App.vue";
+
+const app = createApp(App);
+app.use(civicui);
+app.mount("#app");
 ```
 
 ### React 19
 
-将以下内容放入 `App.jsx`。使用 `value` 和 `onValueChange` 管理输入值，组件属性使用驼峰命名。
+**按需引入**　将以下内容放入 `src/App.jsx`。使用 `value` 和 `onValueChange` 管理输入值，组件属性使用驼峰命名。
 
 ```jsx
 import { useState } from "react";
@@ -142,11 +148,15 @@ export default function App() {
 }
 ```
 
-**按需使用**　将来自 `civicui/react` 的导入换成以下两行。保留 `useState`、样式和 JSX。
+**全量引入**　默认导入后可以通过 `civicui.组件名` 使用组件。React 无需注册插件。
 
-```js
-import { CvInput } from "civicui/react/input";
-import { CvTable } from "civicui/react/table";
+```jsx
+import civicui from "civicui/react";
+import "civicui/style.css";
+
+export default function App() {
+  return <civicui.CvButton type="primary">保存</civicui.CvButton>;
+}
 ```
 
 ## 常用接口速查
@@ -201,7 +211,7 @@ const notice = notify({
 
 ### 主题与图标
 
-在父容器上设置 CSS 变量即可调整局部主题。全量入口包含图标。按需使用时，原生项目引入 `civicui/components/icon` 后即可使用 `<cv-icon name="search"></cv-icon>`，框架项目从 `civicui/vue/icon` 或 `civicui/react/icon` 导入 `CvIcon`。
+在父容器上设置 CSS 变量即可调整局部主题。全量入口包含图标。按需使用时，原生项目引入 `civicui/components/icon` 后即可使用 `<cv-icon name="search"></cv-icon>`，框架项目从 `civicui/vue` 或 `civicui/react` 具名导入 `CvIcon`。
 
 ```css
 .department-page {

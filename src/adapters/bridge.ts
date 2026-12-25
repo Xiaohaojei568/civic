@@ -1,4 +1,4 @@
-import { apply, modelEvents, targetName, valueFrom } from "../utils/bindModel";
+import { apply, modelEvents, targetName, valueFrom } from "../utils/model";
 
 type Props = Record<string, any>;
 const kebab = (key: string) => key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());

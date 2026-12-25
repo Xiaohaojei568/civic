@@ -39,8 +39,8 @@ pnpm dev
 | --- | --- | --- |
 | 修改目录、搜索、收藏 | `src/docs/catalog.ts`、`catalog-page.ts` | `preview.ts` 的缩略图、`catalog.css` |
 | 修改导航、框架切换 | `src/docs/chrome.ts`、`framework.ts` | `example.ts`、`mount-vue.ts`、`mount-react.ts` |
-| 修改控件 | `src/package` 对应分类 | `src/main.ts` 注册入口、`src/utils` 基类 |
-| 接入新的双向模型 | `src/utils/bindModel.ts` | `src/adapters/bridge.ts` 与两个框架入口 |
+| 修改控件 | `src/package` 对应分类 | `src/elements.ts` 构造函数清单、`src/utils` 基类 |
+| 接入新的双向模型 | `src/utils/model.ts`、`src/utils/bindModel.ts` | `src/adapters/bridge.ts` 与两个框架入口 |
 | 修改 HTML 编译 | `scripts/civic-setup.mjs` | `tests/setup.html` 与 `tests/prepare-snippets.mjs` |
 | 查看某个组件接口 | 示例页的 API 参考 | `src/docs/api` 源数据和 `docs/api/README.md` 索引 |
 | 改主题或图标 | `src/styles/theme.css`、`controls.css` | `src/icons/glyphs.ts` 与各组件局部 CSS |
@@ -75,12 +75,12 @@ pnpm add file:../CivicUI/dist
 | --- | --- | --- |
 | HTML，使用构建工具 | `import "civicui"` | `import "civicui/components/input-number"` |
 | HTML，静态部署 | `import "/civic-ui/index.js"` | `import "/civic-ui/components/input-number.js"` |
-| Vue | `import { CvInputNumber } from "civicui/vue"` | `import { CvInputNumber } from "civicui/vue/input-number"` |
-| React | `import { CvInputNumber } from "civicui/react"` | `import { CvInputNumber } from "civicui/react/input-number"` |
+| Vue | `import civicui from "civicui/vue"`，在挂载前执行 `app.use(civicui)` | `import { CvButton } from "civicui/vue"` |
+| React | `import civicui from "civicui/react"`，在 JSX 中使用 `<civicui.CvButton />` | `import { CvButton } from "civicui/react"` |
 
-全量入口负责注册所有自定义元素。框架项目仍需在使用组件的文件中按名称导入包装组件。按需模式只注册所选组件组和必需的依赖。表单项和表单从同一 `form` 入口导出，布局的行与列从 `layout` 导出。一个实现文件可能提供多种控件，因此多个入口可以共享同一段 JavaScript。主题样式在应用中统一引入一次。
+Vue 的默认导出是插件。在 `src/main.js` 创建应用后调用 `app.use(civicui)`，再调用 `app.mount("#app")`。插件注册全部包装组件和 `v-loading`，各组件的模板可以直接使用 `<CvButton>`。React 的默认导出是完整组件集合，首次访问集合中的组件时注册全部自定义元素。
 
-选择按需模式时，检查公共入口文件中是否还导入了 `civicui`、`civicui/vue` 或 `civicui/react`。这些导入都会触发全量注册。消息、通知、加载及弹框服务可分别从 `message`、`notification`、`loading`、`message-box` 子路径获取，例如 `import { notify } from "civicui/vue/notification"`。静态部署保留根目录的 JS 分块、`style.css` 及 `components/` 子目录，避免相对导入失败。
+按需使用时从同一框架入口具名导入组件或服务，例如 `import { CvForm, CvFormItem, notify } from "civicui/vue"`。组件在首次渲染时注册对应的自定义元素，服务在调用时注册。生产构建通过 ES 模块导出和 `sideEffects` 配置移除无关组件。部分控件共用实现模块。应用只需引入一次 `civicui/style.css`，同时导入原生全量入口 `civicui` 会注册全部标签。静态网页按需使用时保留 `components/` 子目录。
 
 ### 原生 HTML 最小闭环
 
@@ -279,7 +279,7 @@ export default function ProductList() {
 
 ### 先确定要保存的数据
 
-`src/utils/bindModel.ts` 的 `targetName` 选择默认写入目标，`apply` 将值送到元素，`modelEvents` 选择回写事件，`valueFrom` 从事件或元素读回新值。这四处是排查 HTML、Vue、React 三端共同问题的起点。
+`src/utils/model.ts` 的 `targetName` 选择默认写入目标，`apply` 将值送到元素，`modelEvents` 选择回写事件，`valueFrom` 从事件或元素读回新值。这四处是排查 HTML、Vue、React 三端共同问题的起点。
 
 | 组件或模式 | 写入目标 | 数据与回写 |
 | --- | --- | --- |
@@ -555,19 +555,19 @@ Lit 模板里的 `?disabled` 写布尔特性，`.value` 写 JS 属性，`@click`
 
 ### 第二步，注册所有入口
 
-在 `src/main.ts` 引入模块。实现文件的 `define()` 通过 `src/utils/registry.ts` 记录构造函数，主入口调用 `registerElements()` 注册全部声明。按需入口传入明确的标签列表，避免同一文件中其他控件一起注册。
+在 `src/elements.ts` 引入模块。实现文件的 `define()` 通过 `src/utils/registry.ts` 记录构造函数，主入口调用 `registerElements()` 注册全部声明。按需入口传入明确的标签列表，避免同一文件中其他控件一起注册。
 
 ```ts
 import "./package/Form/Counter";
 ```
 
-在 `src/vue.ts` 添加 Vue 包装组件。
+在 `src/adapters/vue-components.ts` 添加 Vue 包装组件。`src/vue.ts` 会导出它，并在安装插件时全局注册。
 
 ```ts
 export const CvCounter = vueComponent("cv-counter");
 ```
 
-在 `src/react.ts` 添加 React 包装组件。
+在 `src/adapters/react-components.ts` 添加 React 包装组件。`src/react.ts` 会同时提供具名导出和默认组件集合。
 
 ```ts
 export const CvCounter = reactComponent("cv-counter");
@@ -575,7 +575,7 @@ export const CvCounter = reactComponent("cv-counter");
 
 两个包装组件分别位于不同模块，因此可以使用同一个导出名。默认 `value` 加 `update:modelValue` 已覆盖这里的模型。如果要新增 `v-model:range` 这样的具名模型，还需要决定目标属性、空值、具体回写事件及 React 回调名，逐一检查第 6 章列出的映射和测试。
 
-`scripts/component-entries.mjs` 读取 API 分组、`HTMLElementTagNameMap` 声明和包装组件名，生成原生、Vue、React 的按需入口和类型声明。实现文件要为标签声明元素类型。若内部模板还需实例化其他自定义元素，把对应依赖加入注册列表，例如分页的每页条数选择器。构建后检查 `dist/components/counter.js`、`dist/vue/counter.js` 和 `dist/react/counter.js`。
+`scripts/component-entries.mjs` 读取 API 分组、`HTMLElementTagNameMap` 声明和包装组件名，生成原生组件路径、框架入口的具名导出和类型声明。实现文件要为标签声明元素类型。若内部模板还需实例化其他自定义元素，把对应依赖加入注册列表，例如分页的每页条数选择器。构建后检查 `dist/components/counter.js`、`dist/vue/counter.js` 和 `dist/react/counter.js`。
 
 ### 第三步，补充目录和 API
 
@@ -815,7 +815,7 @@ npm publish ./civicui-0.1.0.tgz --registry=https://registry.npmjs.org/
 | `icons-dist/` | 独立图标库 | 可以只部署图标模块，或按需取单个 SVG |
 | `docs/` | 仓库内离线开发手册与组件参考 | 从 `DEVELOPMENT.md` 和 `api/README.md` 开始阅读 |
 
-站点构建使用 `vite.config.ts` 的多入口列表，包括首页、图标库、开发手册和 `examples` 下的一级 HTML。`scripts/build-library.mjs` 单独以库模式构建三个全量入口和 `components/`、`vue/`、`react/` 三组按需入口，将 Vue 和 React 标为外部依赖并生成本地包描述。随后 TypeScript 输出声明文件。开发别名不会自动出现在其他应用里，外部应用必须能解析生成包或实际静态路径。
+站点构建使用 `vite.config.ts` 的多入口列表，包括首页、图标库、开发手册和 `examples` 下的一级 HTML。`scripts/build-library.mjs` 单独以库模式构建原生入口、框架默认导出和按组件拆分的模块，将 Vue 和 React 标为外部依赖并生成本地包描述。随后 TypeScript 输出声明文件。开发别名不会自动出现在其他应用里，外部应用必须能解析生成包或实际静态路径。
 
 ### 发布前检查
 

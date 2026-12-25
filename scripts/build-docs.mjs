@@ -83,7 +83,7 @@ compare(
 
 const exportsByTag = new Map();
 for (const framework of ["vue", "react"]) {
-  const source = read("src/" + framework + ".ts");
+  const source = read("src/adapters/" + framework + "-components.ts");
   const pairs = [...source.matchAll(/export const (\w+)\s*=\s*\w+Component\(["']([^"']+)["']\)/g)];
   if (framework === "vue") {
     for (const [, name, tag] of pairs) exportsByTag.set(tag, name);

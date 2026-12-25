@@ -20,12 +20,30 @@ for (const file of ["catalog.html", "frameworks.html", "usage.js"])
   copyFileSync("tests/" + file, "site-dist/tests/" + file);
 
 // 将快速上手中可复制的代码交给真实的包解析器，避免别名掩盖 exports 错误。
-const { module: { sample } } = await runnerImport("./src/docs/start-source.ts", { configFile: false });
+const { module: { sample, vueInstall } } = await runnerImport("./src/docs/start-source.ts", { configFile: false });
 const root = mkdtempSync(resolve("tests/start-app-"));
 const outDir = resolve("site-dist/tests/start");
 try {
   mkdirSync(outDir, { recursive: true });
   cpSync("dist", join(root, "node_modules/civicui"), { recursive: true });
+  // 单独打包，避免多页面共用分块掩盖未使用的组件实现。
+  for (const mode of ["vue", "react"]) {
+    const entry = join(root, mode + "-button.js");
+    writeFileSync(entry, `import { CvButton } from "civicui/${mode}"; export default CvButton;`);
+    const result = await build({
+      root, configFile: false, logLevel: "error", publicDir: false,
+      build: {
+        write: false,
+        lib: { entry, formats: ["es"] },
+        rolldownOptions: { external: ["vue", "react"] },
+      },
+    });
+    const modules = [result].flat().flatMap(bundle => bundle.output.flatMap(chunk =>
+      chunk.type === "chunk" ? Object.keys(chunk.modules).map(file => file.replaceAll("\\", "/")) : []));
+    if (!modules.some(file => /\/civicui\/Button-/.test(file)) ||
+        modules.some(file => /\/civicui\/(?:(?:vue|react)\/full\.js|(?:Table|Tree|Inputs|Modal|elements)-)/.test(file)))
+      throw Error(mode + " 按需构建的模块与预期不符\n" + modules.join("\n"));
+  }
   const input = [];
   for (const partial of [false, true]) {
     const kind = partial ? "partial" : "full";
@@ -37,6 +55,12 @@ try {
       input.push(file);
       if (mode === "html") {
         writeFileSync(file, code);
+        continue;
+      }
+      if (mode === "vue" && !partial) {
+        writeFileSync(join(root, "App.vue"), code);
+        writeFileSync(join(root, "main.js"), vueInstall + '\ndocument.documentElement.dataset.ready="true";');
+        writeFileSync(file, '<!doctype html><div id="app" class="stage"></div><script type="module" src="./main.js"></script>');
         continue;
       }
       const app = name + (mode === "vue" ? ".vue" : ".jsx");

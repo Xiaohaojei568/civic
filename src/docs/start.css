@@ -145,10 +145,17 @@
 .guide-exports {
   font-size: 13px;
 }
-.guide-exports code {
+.guide-exports code, .guide-exports button {
   background: var(--wash);
   padding: 2px 7px;
   border-radius: 5px;
+}
+.guide-exports button[aria-pressed="true"] {
+  background: #5754d9;
+  color: white;
+}
+.guide-file:not(:last-child) .snippet {
+  border-radius: 0;
 }
 .advanced-setup {
   padding-top: 10px;
