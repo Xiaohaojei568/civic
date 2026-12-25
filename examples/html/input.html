@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>输入框 Input · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-input
+      v-model="title"
+      placeholder="请输入标题"
+      clearable
+      maxlength="24"
+      show-word-limit
+    ></cv-input>
+    <cv-input
+      v-model="password"
+      type="password"
+      placeholder="密码显示切换"
+      show-password
+    ></cv-input>
+    <cv-input v-model="notes" type="textarea" rows="3" placeholder="填写备注"></cv-input>
+    <output>
+      标题预览
+      <b v-text="title"></b>
+    </output>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        title: "",
+        password: "",
+        notes: "",
+      });
+    </script>
+  </body>
+</html>

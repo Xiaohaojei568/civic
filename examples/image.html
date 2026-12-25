@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>图片 Image · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">fit 决定图片填充方式，preview 开启点击放大，按 Escape 或再次点击可退出预览。</p>
+    <section data-script="image">
+      <h2>点击放大</h2>
+      <template>
+        <cv-image src="/landscape.svg" alt="蓝色山谷" :preview="preview" :fit="fit" style="width:340px;height:190px"></cv-image>
+        <cv-segmented v-model="fit" options='["cover","contain","fill"]'></cv-segmented>
+        <cv-switch v-model="preview" active-text="允许放大"></cv-switch>
+      </template>
+      <script setup src="./scripts/image.js"></script>
+    </section>
+  </main>
+</body>
+</html>

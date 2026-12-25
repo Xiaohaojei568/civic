@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>头像 Avatar · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">src 可以是本地图片。图片加载失败后显示默认插槽中的文字。</p>
+    <section data-script="avatar">
+      <h2>形状和尺寸</h2>
+      <template>
+        <cv-avatar :shape="shape" size="large" src="/landscape.svg" alt="山景"></cv-avatar>
+        <cv-avatar shape="square">林</cv-avatar>
+        <cv-avatar :shape="shape" size="small">许</cv-avatar>
+        <cv-segmented v-model="shape" options='["circle","square"]'></cv-segmented>
+      </template>
+      <script setup src="./scripts/avatar.js"></script>
+    </section>
+  </main>
+</body>
+</html>

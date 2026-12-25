@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>排版 Typography · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">尺寸用像素表示，weight 控制字重，line-height 控制行高。</p>
+    <section data-script="typography">
+      <h2>标题与正文</h2>
+      <template>
+        <div>
+          <cv-typography :size="size" weight="700">页面标题</cv-typography><br>
+          <cv-typography size="18" weight="600">小节标题</cv-typography><br>
+          <cv-typography size="14" line-height="2">清晰的字号与行距让长段落更易阅读。</cv-typography>
+        </div>
+        <label>标题字号 <cv-input-number v-model="size" min="16" max="48"></cv-input-number></label>
+      </template>
+      <script setup src="./scripts/typography.js"></script>
+    </section>
+  </main>
+</body>
+</html>

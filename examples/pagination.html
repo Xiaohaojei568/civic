@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>分页 Pagination · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">total 和 page-size 决定总页数。layout 控制哪些操作出现，current-change 返回当前页。</p>
+    <section data-script="pagination">
+      <h2>分页、条数与跳转</h2>
+      <template>
+        <cv-pagination :total="total" v-model:page-size="size" v-model:current-page="page" layout="total,sizes,prev,pager,next,jumper"></cv-pagination>
+        <output>当前页 <b v-text="page"></b></output>
+        <output>每页条数 <b v-text="size"></b></output>
+      </template>
+      <script setup src="./scripts/pagination.js"></script>
+    </section>
+    <section id="native" data-script="pagination-native">
+      <h2>具名绑定与原生控件</h2>
+      <p>点击页码或输入 1 到 9 之间的数字。<code>v-model:current-page</code> 和原生输入框共享页码，<code>.number</code> 将输入值转成数字。</p>
+      <template>
+        <div id="pages">
+          <cv-pagination total="90" v-model:current-page="page"></cv-pagination>
+          <label>跳转到第 <input type="number" min="1" max="9" v-module.number="page" /> 页</label>
+        </div>
+      </template>
+      <script setup src="./scripts/pagination-native.js"></script>
+    </section>
+  </main>
+</body>
+</html>

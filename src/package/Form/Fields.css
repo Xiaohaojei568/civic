@@ -1,0 +1,489 @@
+:host {
+  display: inline-block;
+  width: 240px;
+  max-width: 100%;
+  vertical-align: middle;
+  position: relative;
+}
+:host(cv-input-number) {
+  width: 160px;
+}
+.num {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+.num button {
+  align-self: stretch;
+  background: var(--cv-fill-color-light);
+  width: var(--height);
+  font-size: 18px;
+}
+.num input {
+  text-align: center;
+  appearance: textfield;
+}
+.num input::-webkit-inner-spin-button {
+  appearance: none;
+}
+textarea {
+  display: block;
+  resize: vertical;
+}
+:host(cv-input-tag),
+:host(cv-input-otp) {
+  width: 330px;
+}
+.tags {
+  flex-wrap: wrap;
+}
+.tags input {
+  min-width: 75px;
+}
+.otp {
+  display: flex;
+  gap: 7px;
+}
+.otp input {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: 18px;
+  height: 42px;
+  padding: 0 !important;
+}
+:host(cv-rate),
+:host(cv-switch),
+:host(cv-radio),
+:host(cv-checkbox),
+:host(cv-checkbox-group),
+:host(cv-radio-group) {
+  width: auto;
+}
+label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+label:has(:checked, :indeterminate) {
+  color: var(--accent);
+}
+.check-all {
+  padding-right: 12px;
+  border-right: 1px solid var(--line);
+  font-weight: 600;
+}
+input[type="radio"] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+}
+.switch {
+  position: relative;
+  border-radius: 20px;
+  width: var(--switch-width, 40px);
+  flex: none;
+  box-shadow: inset 0 1px 3px #1117371a;
+  height: 21px;
+  display: inline-flex;
+  align-items: center;
+  background: var(--line);
+  transition: background var(--cv-ease);
+}
+.switch .knob {
+  position: absolute;
+  left: 2px;
+  width: 17px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  color: var(--cv-color-info);
+  background: white;
+  border-radius: 50%;
+  transition: left var(--cv-ease);
+  box-shadow: 0 1px 3px #11173740;
+}
+.switch .prompt {
+  color: var(--cv-text-color-regular);
+  font-size: 12px;
+  line-height: 1;
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  margin: 0 4px 0 20px;
+}
+.switch[aria-checked="true"] {
+  background: var(--accent);
+}
+.switch[aria-checked="true"] .prompt {
+  color: white;
+  margin: 0 20px 0 4px;
+}
+.switch[aria-checked="true"] .knob {
+  left: calc(100% - 19px);
+  color: var(--accent);
+}
+.knob i {
+  width: 12px;
+  height: 12px;
+  border: 2px solid;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: cv-knob 0.7s linear infinite;
+}
+@keyframes cv-knob {
+  to {
+    transform: rotate(1turn);
+  }
+}
+:host(cv-input) > .count {
+  display: block;
+  text-align: right;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.stars button {
+  color: var(--line);
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.slider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.slider input[type="range"] {
+  flex: 1;
+}
+.slider input[type="number"] {
+  width: 76px;
+}
+.segment {
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--cv-fill-color);
+  display: flex;
+}
+.segment button {
+  min-height: calc(var(--height) - 6px);
+  padding: 4px 15px;
+  border-radius: 9px;
+  flex: 1;
+  white-space: nowrap;
+}
+.segment button.active {
+  color: var(--accent);
+  background: var(--surface);
+  font-weight: 600;
+  box-shadow:
+    var(--cv-shadow-control),
+    0 2px 7px #1117370c;
+}
+:host(cv-segmented) {
+  width: auto;
+}
+:host(cv-transfer) {
+  width: auto;
+}
+.transfer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.transfer section {
+  width: 180px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  flex: 1;
+}
+.transfer header {
+  background: var(--cv-fill-color-light);
+  padding: 8px 12px;
+}
+.transfer main {
+  height: 180px;
+  overflow: auto;
+}
+.transfer label {
+  display: flex;
+  padding: 6px 10px;
+}
+.transfer .btn {
+  padding: 4px 10px;
+}
+.select {
+  position: relative;
+}
+.select .field {
+  text-align: left;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+.fill {
+  flex: 1;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.popup {
+  max-width: 90vw;
+  min-width: max(100%, 165px);
+}
+.popup > input {
+  margin-bottom: 4px;
+  position: sticky;
+  top: 0;
+}
+.empty {
+  padding: 12px;
+  text-align: center;
+}
+:host(cv-cascader) {
+  width: 290px;
+}
+.virtual {
+  position: relative;
+  overflow: auto;
+  height: 224px;
+}
+.virtual .item {
+  height: 32px;
+}
+.cascade,
+.tree-item {
+  display: flex;
+  align-items: center;
+}
+.cascade {
+  align-items: stretch;
+  overflow: auto;
+  max-width: min(70vw, 420px);
+}
+.cascade > div {
+  min-width: 110px;
+  max-height: 216px;
+  overflow: auto;
+}
+.cascade > div + div {
+  border-left: 1px solid var(--line);
+}
+.tree-item > :first-child {
+  width: 20px;
+  flex: none;
+}
+.tree-item span {
+  text-align: center;
+}
+.field button,
+.select .field > svg {
+  color: var(--muted);
+}
+.field[aria-expanded="true"] {
+  box-shadow: var(--halo);
+  border-color: var(--accent);
+}
+.field[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+.field > svg {
+  transition: transform var(--cv-ease);
+}
+.num button:hover:enabled,
+.transfer label:hover {
+  background: var(--soft);
+}
+.transfer section {
+  border-radius: var(--cv-radius-panel);
+  box-shadow: var(--cv-shadow-control);
+}
+.stars button {
+  display: grid;
+  place-items: center;
+}
+.stars button svg {
+  grid-area: 1/1;
+  fill: var(--line);
+  stroke: var(--line);
+}
+.stars button svg:last-child {
+  fill: var(--star);
+  stroke: var(--star);
+  clip-path: inset(0 calc(100% - var(--fill)) 0 0);
+}
+.segment {
+  max-width: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.otp input {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.slider input[type="range"] {
+  appearance: none;
+  height: 6px;
+  border-radius: 10px;
+  background: linear-gradient(
+    to right,
+    var(--accent) var(--position),
+    var(--cv-fill-color-dark) var(--position)
+  );
+  margin: 8px 5px;
+}
+.slider input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 17px;
+  height: 17px;
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 5px #20204c25;
+  transition: box-shadow var(--cv-ease);
+}
+.slider input[type="range"]:hover::-webkit-slider-thumb {
+  box-shadow: var(--halo);
+}
+.slider input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.tree-item {
+  gap: 6px;
+}
+.tree-item .item {
+  min-width: 0;
+  flex: 1;
+}
+.tree-item > button:first-child {
+  height: 28px;
+  color: var(--muted);
+}
+.popup > input[placeholder] {
+  z-index: 1;
+  margin: 3px 3px 7px;
+  width: calc(100% - 6px);
+}
+.popup > input[placeholder]:focus {
+  box-shadow: none;
+}
+:host(cv-time-select) {
+  width: 180px;
+}
+:host(cv-time-select) .item {
+  font-variant-numeric: tabular-nums;
+}
+.transfer header label {
+  padding: 0;
+}
+.transfer section {
+  min-width: 0;
+}
+.transfer label {
+  overflow-wrap: anywhere;
+}
+:host([border]) label,
+:host([button]) label {
+  padding: 7px 13px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+:host([border]) label:has(:checked),
+:host([button]) label:has(:checked) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+:host([button]) label:has(:checked) {
+  background: var(--accent);
+  color: white;
+}
+:host([button]) label:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+:host([button]) label input {
+  position: absolute;
+  clip-path: inset(50%);
+}
+:host([button]) .row {
+  gap: 3px;
+}
+:host([direction="vertical"]) .segment {
+  flex-direction: column;
+}
+:host(cv-segmented[block]),
+:host([block]) .segment {
+  display: flex;
+  width: 100%;
+}
+:host([block]) .segment button {
+  flex: 1;
+}
+:host([size="small"]) :is(.stars, .switch) {
+  zoom: 0.8;
+}
+:host([size="large"]) :is(.stars, .switch) {
+  zoom: 1.2;
+}
+:host([size="small"]) .otp input {
+  width: 26px;
+  height: 30px;
+}
+:host([size="large"]) .otp input {
+  width: 42px;
+  height: 48px;
+}
+:host([size="small"]) .tags {
+  min-height: 28px;
+  font-size: 12px;
+}
+:host([size="large"]) .tags {
+  min-height: 44px;
+  font-size: 16px;
+}
+:host([size="small"]) .slider input[type="range"] {
+  height: 4px;
+}
+:host([size="large"]) .slider input[type="range"] {
+  height: 10px;
+}
+:host([controls-position="right"]) .num {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: 1fr 1fr;
+}
+:host([controls-position="right"]) .num input {
+  grid-area: 1/1/3/2;
+  min-width: 0;
+}
+:host([controls-position="right"]) .num button {
+  grid-column: 2;
+  height: 100%;
+  padding: 0;
+}
+:host([controls-position="right"]) .num button:first-child {
+  grid-row: 2;
+}
+.transfer input[type="search"] {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  color: inherit;
+  background: transparent;
+}
+.popup slot::slotted(*) {
+  display: block;
+  padding: 8px;
+}

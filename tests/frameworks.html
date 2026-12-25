@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <title>跨框架示例回归</title>
+  <style>
+    iframe {
+      position: absolute;
+      left: -2000px;
+      width: 1080px;
+      height: 810px;
+      border: 0;
+    }
+    pre {
+      white-space: pre-wrap;
+    }
+  </style>
+  <h1>Vue / React 示例回归</h1>
+  <progress></progress>
+  <pre>准备中</pre>
+  <script type="module">
+    import {checkUsage, checkGuide} from "./usage.js";
+    const tick = () => new Promise((r) => setTimeout(r, 20));
+    const status = document.querySelector("pre");
+    const progress = document.querySelector("progress");
+    const failed = [];
+    let checks = 0,
+      done = 0;
+    function assert(ok, name) {
+      checks++;
+      if (!ok) throw Error(name);
+    }
+    function load(url) {
+      return new Promise((resolve) => {
+        const frame = document.createElement("iframe");
+        frame.onload = () => resolve(frame);
+        frame.src = url;
+        document.body.append(frame);
+      });
+    }
+    const packaged = new URLSearchParams(location.search).has("package");
+    const queue = [];
+    for (const mode of ["vue", "react"]) {
+      const home = await load("/?framework=" + mode);
+      const doc = home.contentDocument;
+      const links = [...doc.querySelectorAll("article > a:first-child")];
+      if (links.length !== 82 || links.some((link) => link.search !== "?framework=" + mode))
+        failed.push(mode + " 目录链接");
+      for (const link of links) queue.push([mode, link.pathname.split("/").pop().slice(0, -5)]);
+      queue.push([mode, "start"]);
+      for (const width of [390, 760, 1024, 1440]) {
+        home.style.width = width + "px";
+        if (doc.documentElement.scrollWidth > width + 2) failed.push(mode + " 首页宽度 " + width);
+        for (const entry of doc.querySelectorAll("article")) {
+          const api = entry.querySelector(".api-link").getBoundingClientRect();
+          const label = entry.querySelector("b").getBoundingClientRect();
+          if (label.right > api.left + 1 && label.top < api.bottom && label.bottom > api.top) {
+            failed.push(mode + " 卡片布局 " + width + " " + entry.textContent.trim());
+            break;
+          }
+        }
+      }
+      if (packaged && mode === "vue") {
+        for (const link of links) queue.push(["html", link.pathname.split("/").pop().slice(0, -5)]);
+        queue.push(["html", "start"]);
+      }
+      home.remove();
+    }
+    if (packaged) {
+      for (const target of ["html", "static", "vue", "react"]) {
+        for (const kind of ["full", "partial"])
+          queue.unshift([target === "static" ? "html" : target, "start", target + "-" + kind]);
+      }
+    }
+    progress.max = queue.length;
+    async function run(mode, slug, doc) {
+      const prefix = mode === "html" ? "body " : ".stage ";
+      const q = (s) => doc.querySelector(prefix + s);
+      const inner = (s, t) => q(s).shadowRoot.querySelector(t);
+      const click = async (s, t) => {
+        inner(s, t).click();
+        await tick();
+      };
+      const output = () => q("output")?.textContent.trim();
+      if (mode !== "html") {
+        for (let i = 0; i < 400 && !doc.documentElement.dataset.ready; i++) await tick();
+        assert(doc.documentElement.dataset.ready, "挂载超时");
+      }
+      if (!packaged) {
+        assert(doc.querySelector(".snippet")?.textContent.includes("civicui/" + mode), "源码入口");
+        assert(doc.querySelectorAll(".stage").length === 1, "挂载数量");
+        if (slug === "start") checkGuide(doc, mode, assert);
+        else {
+          assert(doc.querySelector("#api tbody tr"), "缺少 API");
+          await checkUsage(doc,slug,mode,assert,tick);
+        }
+      }
+      const tag = slug === "layout" ? "row" : slug === "start" ? "input-number" : slug;
+      const main = q("cv-" + tag);
+      assert(main?.shadowRoot, "主组件未挂载 " + tag);
+      for (const el of doc.querySelectorAll(prefix + "*")) {
+        if (el.localName.startsWith("cv-") && doc.defaultView.customElements.get(el.localName))
+          assert(el.shadowRoot, "未挂载 " + el.localName);
+      }
+      switch (slug) {
+        case "start":
+          await click("cv-button", "button");
+          assert(output().includes(4), "点击增加");
+          break;
+        case "date-picker": {
+          await click("cv-date-picker", ".trigger");
+          await click("cv-date-picker", '[aria-label="2026-05-06"]');
+          assert(main.value==="2026-05-06", "日期回写");
+          break;
+        }
+        case "input-number":
+          await click("cv-input-number", "button:last-of-type");
+          assert(output().includes(4), "数字回写");
+          break;
+        case "input": {
+          const el = inner("cv-input", "input");
+          el.value = "Civic";
+          el.dispatchEvent(new Event("input"));
+          await tick();
+          assert(output().includes("Civic"), "输入同步");
+          break;
+        }
+        case "button":
+          await click("cv-segmented", "button:nth-child(2)");
+          assert(main.type === "success" && main.ref.type === "button", "类型");
+          await click("cv-switch", "button");
+          assert(main.loading, "loading");
+          break;
+        case "pagination":
+          await click("cv-pagination", '[aria-label="下一页"]');
+          assert(output().includes(4), "具名回写");
+          break;
+        case "tree":
+          await click("cv-tree", "input");
+          assert(main.getCheckedKeys().length === 3 && output().includes(11), "树勾选");
+          main.shadowRoot.querySelectorAll("input")[1].click();
+          await tick();
+          assert(inner("cv-tree", "input").indeterminate && main.getHalfCheckedKeys().includes(1), "父节点半选回写");
+          break;
+        case "table":
+        case "table-v2":
+          await click("cv-" + tag, "tbody input");
+          assert(output().includes(1) && inner("cv-" + tag, "tbody input").checked, "表格行选择");
+          break;
+        case "switch":
+          await click("cv-switch", "button");
+          assert(output().includes("false"), "开关");
+          break;
+        case "message":
+        case "notification":
+          await click("cv-button", "button");
+          assert(main.popupVisible, "打开");
+          main.close();
+          await tick();
+          assert(output().includes("false"), "关闭");
+          break;
+        case "dialog":
+        case "drawer":
+        case "message-box":
+          await click("cv-button", "button");
+          assert(inner("cv-" + tag, "dialog").open, "弹层打开");
+          main.close();
+          await tick();
+          assert(!main.open, "弹层关闭");
+          break;
+        case "form":
+          await click("cv-button", "button");
+          assert(q("cv-input").hasAttribute("invalid"), "必填");
+          break;
+        case "tabs":
+          await click("cv-tabs", "[role=tab]:nth-child(2)");
+          assert(main.value === "security", "标签页");
+          break;
+        case "radio":
+          await click("cv-radio-group", "input");
+          assert(output().includes("week"), "单选");
+          break;
+        case "select":
+          await click("cv-select", "button");
+          await click("cv-select", ".item");
+          assert(main.value === "design", "选择器");
+          break;
+        case "slider": {
+          const item = inner("cv-slider", "input");
+          item.value = "45";
+          item.dispatchEvent(new Event("input"));
+          await tick();
+          assert(main.value === 45, "滑块");
+          break;
+        }
+        case "card":
+          assert(main.querySelector('[slot="footer"]'), "具名插槽");
+          break;
+        case "tour":
+          q("cv-button:nth-of-type(3)").click();
+          await tick();
+          assert(inner("cv-tour", ".tour"), "引导");
+          break;
+        case "steps":
+          await click("cv-button", "button");
+          assert(main.getAttribute("active") === "2", "步骤");
+          break;
+        case "rate":
+          await click("cv-rate", "button:nth-of-type(4)");
+          assert(q("cv-rate[disabled]").value === 4, "评分");
+          break;
+        case "checkbox":
+          await click("cv-checkbox-group", "input");
+          assert(!output().includes("设计"), "多选");
+          break;
+        case "progress":
+          assert(main.getAttribute("percentage") === "65", "进度");
+          break;
+        case "tag":
+          assert(main.hasAttribute("closable"), "关闭按钮");
+          break;
+      }
+      if (packaged) return;
+      doc.defaultView.frameElement.style.width = "390px";
+      assert(doc.documentElement.scrollWidth <= 395, "窄屏溢出 " + doc.documentElement.scrollWidth);
+    }
+    async function worker() {
+      while (queue.length) {
+        const [mode, slug, guide] = queue.shift();
+        const path = guide ? "/tests/start/" + guide + ".html" : packaged
+          ? mode === "html"
+            ? "/examples/html/" + slug + ".html"
+            : "/tests/consumer.html?framework=" + mode + "&slug=" + slug
+          : "/examples/" + slug + ".html?framework=" + mode;
+        const frame = await load(path);
+        try {
+          await run(mode, slug, frame.contentDocument);
+          if (guide) {
+            const registry = frame.contentWindow.customElements;
+            for (const tag of ["cv-input", "cv-table", "cv-dialog", "cv-tree", "cv-select"])
+              assert(!!registry.get(tag) === guide.endsWith("-full"), tag + " 注册范围");
+          }
+        } catch (error) {
+          failed.push((guide || mode + " " + slug) + " " + error.message);
+        } finally {
+          frame.remove();
+          progress.value = ++done;
+          status.textContent =
+            "已验证 " +
+            done +
+            " / " +
+            progress.max +
+            "，执行 " +
+            checks +
+            " 项，失败 " +
+            failed.length +
+            "\n" +
+            failed.join("\n");
+        }
+      }
+    }
+    await Promise.all(Array.from({ length: 4 }, worker));
+    status.textContent += "\n结束";
+  </script>
+</html>

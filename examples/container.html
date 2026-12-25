@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>布局容器 Container · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">用 cv-header、cv-aside、cv-main、cv-footer 划分页面。存在页头或页脚时，容器默认纵向布局。</p>
+    <section data-script="container">
+      <h2>侧栏与内容</h2>
+      <template>
+        <cv-container :direction="direction">
+          <cv-header style="background:#dbe9ff;line-height:60px;color:#214375">工作台</cv-header>
+          <cv-container>
+           <cv-aside :width="width" style="background:#edf4ff;padding:20px;color:#214375">菜单</cv-aside>
+           <cv-main style="height:140px;background:var(--cv-fill-color-light)">内容面板</cv-main>
+          </cv-container>
+        </cv-container>
+        <cv-segmented v-model="direction" options='["vertical","horizontal"]'></cv-segmented>
+        <cv-segmented v-model="width" options='["28%","45%"]'></cv-segmented>
+      </template>
+      <script setup src="./scripts/container.js"></script>
+    </section>
+  </main>
+</body>
+</html>

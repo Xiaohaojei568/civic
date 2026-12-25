@@ -1,0 +1,397 @@
+:host {
+  display: inline-block;
+  max-width: 100%;
+}
+:host(cv-calendar) {
+  width: 100%;
+  display: block;
+}
+.calendar,
+.colors {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--cv-radius-panel);
+  box-shadow: var(--cv-shadow-control);
+  background: var(--surface);
+  min-width: min(280px, 80vw);
+}
+header,
+.colors label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+header {
+  margin-bottom: 14px;
+}
+header button {
+  font-size: 20px;
+  padding: 0 5px;
+}
+header button:nth-child(2) {
+  font-size: 13px;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  gap: 3px;
+}
+.days button {
+  height: 32px;
+  min-width: 28px;
+  border-radius: 5px;
+  font-size: 13px;
+}
+.days .today {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.days .active,
+.days button:enabled:hover {
+  background: var(--soft);
+  color: var(--accent);
+}
+.days .active {
+  font-weight: 700;
+  background: var(--accent);
+  color: white;
+}
+:host(cv-calendar) .days button {
+  height: 64px;
+  align-content: start;
+  text-align: left;
+  padding: 6px;
+  border: 1px solid var(--line);
+}
+.swatch {
+  width: 30px;
+  height: 24px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px #0001;
+}
+.swatch-trigger {
+  padding: 4px 7px;
+  color: var(--muted);
+}
+.palette .colors {
+  border: none;
+  box-shadow: none;
+  padding: 12px;
+  min-width: 0;
+}
+.popup.palette {
+  width: 264px;
+  min-width: 0;
+  max-height: var(--available, 80vh);
+}
+.palette > button {
+  display: flex;
+  margin: 0 12px 12px auto;
+  font-size: 13px;
+  min-height: 30px;
+}
+.colors input[type="range"] {
+  accent-color: var(--channel);
+}
+.colors button[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.colors button {
+  width: 23px;
+  height: 23px;
+  border-radius: 5px;
+}
+.colors label input {
+  flex: 1;
+}
+header button {
+  border-radius: var(--radius);
+}
+header button:hover {
+  background: var(--soft);
+}
+.days {
+  font-variant-numeric: tabular-nums;
+}
+.days button {
+  border-radius: var(--radius);
+}
+.days button.active:enabled:hover {
+  background: var(--accent);
+  color: white;
+}
+.colors button {
+  box-shadow: inset 0 0 0 1px #20234a1a;
+}
+.colors button:hover {
+  outline: 2px solid var(--edge);
+  outline-offset: 2px;
+}
+:host {
+  vertical-align: middle;
+}
+.dates {
+  width: 218px;
+  max-width: 100%;
+  gap: 9px;
+  cursor: text;
+  font-variant-numeric: tabular-nums;
+}
+.dates.range {
+  width: 318px;
+}
+:host(cv-time-picker) .dates {
+  width: 156px;
+}
+:host(cv-time-picker) .range {
+  width: 232px;
+}
+:host(cv-datetime-picker) .range,
+:host([type="datetimerange"]) .range {
+  width: 398px;
+}
+.dates[aria-expanded="true"] {
+  border-color: var(--accent);
+  box-shadow: var(--halo);
+}
+.dates input {
+  width: 0;
+  text-align: left;
+  font-size: 14px;
+}
+.range input {
+  text-align: center;
+}
+.dates button {
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+}
+.dates .editing,
+.dates[aria-expanded="true"] .trigger {
+  color: var(--accent-ink);
+}
+.popup.picker {
+  min-width: 0;
+  max-height: var(--available, 80vh);
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--cv-shadow-panel);
+}
+.picker-body {
+  display: flex;
+  align-items: stretch;
+}
+.pick-calendar {
+  width: min(316px, calc(100vw - 34px));
+  padding: 14px 16px 10px;
+}
+.pick-heading,
+.picker footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pick-heading {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.pick-heading button {
+  height: 30px;
+  min-width: 30px;
+  border-radius: 8px;
+  padding: 0 6px;
+}
+.pick-heading button:enabled:hover {
+  background: var(--soft);
+}
+.pick-heading strong {
+  font-size: 15px;
+}
+.days small {
+  line-height: 26px;
+  font-size: 12px;
+}
+.picker .days {
+  gap: 3px 2px;
+}
+.picker .days button {
+  min-width: 0;
+  height: 34px;
+  font-size: 14px;
+}
+.days .muted {
+  color: var(--cv-text-color-disabled);
+}
+.days .inside {
+  background: var(--soft);
+  color: var(--accent-ink);
+}
+.days .active,
+.periods .active,
+.time-list .active {
+  color: white;
+  background: var(--accent);
+}
+.days .active {
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.days button:disabled {
+  opacity: 0.4;
+  box-shadow: none;
+}
+.periods {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.periods button {
+  height: 53px;
+  border-radius: 9px;
+}
+.periods button:enabled:hover,
+.time-list button:enabled:hover {
+  background: var(--soft);
+  color: var(--accent-ink);
+}
+.picker footer {
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  min-height: 47px;
+  font-size: 13px;
+  gap: 14px;
+}
+.picker footer .btn {
+  min-height: 29px;
+  padding: 3px 13px;
+  border-radius: 7px;
+}
+.quick {
+  margin-right: auto;
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+.clock {
+  display: flex;
+  width: 202px;
+  padding: 14px 10px;
+  gap: 10px;
+}
+.pick-calendar + .clock {
+  width: 152px;
+  border-left: 1px solid var(--line);
+}
+.clock > div {
+  flex: 1;
+  text-align: center;
+}
+.clock small {
+  display: block;
+  line-height: 28px;
+  margin-bottom: 5px;
+}
+.time-list {
+  height: 204px;
+  overscroll-behavior: contain;
+  overflow: auto;
+  position: relative;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.pick-calendar + .clock .time-list {
+  height: 246px;
+}
+.time-list button {
+  display: block;
+  width: 100%;
+  height: 32px;
+  border-radius: 7px;
+  margin-bottom: 2px;
+}
+.time-list button.active:enabled:hover,
+.periods button.active:enabled:hover {
+  background: var(--accent);
+  color: white;
+}
+@media (max-width: 510px) {
+  .picker-body {
+    flex-direction: column;
+  }
+  .pick-calendar + .clock {
+    width: 100%;
+    border: 0;
+    border-top: 1px solid var(--line);
+    padding: 4px 14px;
+  }
+  .pick-calendar + .clock .time-list {
+    height: 100px;
+  }
+  .picker .days button {
+    height: 30px;
+  }
+  .picker .pick-heading {
+    margin-bottom: 5px;
+  }
+}
+.picker footer {
+  position: sticky;
+  bottom: 0;
+  background: var(--surface);
+}
+.picker[data-compact] .pick-calendar {
+  padding: 8px 12px;
+}
+.picker[data-compact] .pick-heading {
+  margin-bottom: 3px;
+}
+.picker[data-compact] .days {
+  gap: 2px;
+}
+.picker[data-compact] .days small {
+  line-height: 22px;
+}
+.picker[data-compact] .days button {
+  height: 28px;
+}
+.picker[data-compact] footer {
+  min-height: 38px;
+  padding: 6px 14px;
+}
+.picker[data-compact] .pick-calendar + .clock .time-list {
+  height: 185px;
+}
+@media (max-width: 510px) {
+  .popup.picker:has(.pick-calendar + .clock) {
+    inset: auto 0 max(10px, env(safe-area-inset-bottom)) !important;
+    margin-inline: auto;
+    max-height: calc(100dvh - 24px);
+    border-radius: 18px;
+    width: calc(100vw - 24px);
+    max-width: none;
+  }
+  .picker:has(.clock) .pick-calendar {
+    width: 100%;
+  }
+  .picker[data-compact] .pick-calendar + .clock .time-list {
+    height: 100px;
+  }
+  .picker:has(.pick-calendar + .clock)::backdrop {
+    background: #141d342e;
+  }
+}
+:host([size="large"]) .swatch-trigger {
+  height: 44px;
+  padding-inline: 14px;
+}
+:host([size="small"]) .swatch-trigger {
+  height: 27px;
+  padding-inline: 6px;
+}
+:host(cv-color-picker-panel[border]) .colors,
+:host(cv-date-picker-panel[border]) .calendar {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+}

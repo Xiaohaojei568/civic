@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>时间线 Timeline · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-timeline>
+      <cv-timeline-item timestamp="09:00" type="success">需求已确认</cv-timeline-item>
+      <cv-timeline-item timestamp="11:20">设计已评审</cv-timeline-item>
+      <cv-timeline-item :timestamp="time" type="warning" v-text="status"></cv-timeline-item>
+    </cv-timeline>
+    <cv-time-picker v-model="time"></cv-time-picker>
+    <cv-input v-model="status" label="最后一项内容" placeholder="最后一项内容" clearable></cv-input>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        time: "14:00",
+        status: "等待验收",
+      });
+    </script>
+  </body>
+</html>

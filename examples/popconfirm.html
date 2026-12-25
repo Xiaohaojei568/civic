@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>气泡确认框 Popconfirm · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">点击触发元素后显示确认层。confirm 和 cancel 事件分别处理确认与取消。</p>
+    <section data-script="popconfirm">
+      <h2>二次确认</h2>
+      <template>
+        <cv-popconfirm id="ask" v-model:visible="open" title="确认移除此标签？">
+          <cv-button type="danger" plain>移除标签</cv-button>
+        </cv-popconfirm>
+        <cv-tag id="label">草稿</cv-tag>
+        <output>确认框可见 <b v-text="open"></b></output>
+      </template>
+      <script setup src="./scripts/popconfirm.js"></script>
+    </section>
+  </main>
+</body>
+</html>

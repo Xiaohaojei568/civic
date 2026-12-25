@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>对话框 Dialog · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">调用 show() 打开模态窗口，使用 close() 关闭。confirm 和 cancel 分别对应确认和取消操作。</p>
+    <section data-script="dialog">
+      <h2>模态窗口</h2>
+      <template>
+        <cv-button id="show" type="primary">打开对话框</cv-button>
+        <cv-dialog v-model="open" id="editor" title="编辑项目" width="430px">
+          <cv-input v-model="project" label="项目名称"></cv-input>
+        </cv-dialog>
+        <output>项目名称 <b v-text="project"></b></output>
+      </template>
+      <script setup src="./scripts/dialog.js"></script>
+    </section>
+  </main>
+</body>
+</html>

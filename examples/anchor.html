@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>锚点 Anchor · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">href 指定目标元素的 ID。点击目录项可以直接跳转到同页内容。</p>
+    <section data-script="anchor">
+      <h2>页内定位</h2>
+      <template>
+        <cv-anchor v-model="href" direction="horizontal">
+          <cv-anchor-link href="#part-a" title="概览"></cv-anchor-link>
+          <cv-anchor-link href="#part-b" title="使用方式"></cv-anchor-link>
+        </cv-anchor>
+        <div style="width:100%;height:160px;overflow:auto">
+          <div style="height:170px;padding:20px;background:var(--cv-fill-color-light)" id="part-a">第一节 · 概览</div>
+          <div style="height:170px;padding:20px" id="part-b">第二节 · 使用方式</div>
+        </div>
+        <output>当前锚点 <b v-text="href"></b></output>
+      </template>
+      <script setup src="./scripts/anchor.js"></script>
+    </section>
+  </main>
+</body>
+</html>

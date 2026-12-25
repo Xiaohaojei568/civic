@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>固钉 Affix · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div style="height: 184px; width: 100%; overflow: auto">
+      <p style="padding: 20px">向下滚动以查看固定效果</p>
+      <cv-affix :offset="offset"><cv-button type="primary">固定操作</cv-button></cv-affix>
+      <div style="height: 480px; background: linear-gradient(transparent, #9bbefe)"></div>
+    </div>
+    <label>
+      顶部偏移
+      <cv-input-number v-model="offset" min="0" max="100"></cv-input-number>
+    </label>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        offset: 6,
+      });
+    </script>
+  </body>
+</html>

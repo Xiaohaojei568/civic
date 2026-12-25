@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <title>选择器与半选状态回归</title>
+  <pre id="report">检查中</pre>
+  <main></main>
+  <script type="module">
+    import "/src/main.ts";
+    const failures = [];
+    let count = 0;
+    const check = (condition,name) => { count++; if(!condition) failures.push(name); };
+    const area = document.querySelector("main");
+    const make = (tag,attrs={})=>{
+      const el=document.createElement("cv-"+tag);
+      for(const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
+      area.append(el);
+      return el;
+    };
+    const get=(el,s)=>el.shadowRoot.querySelector(s);
+    const click=(el,s)=>get(el,s).click();
+    const tests = {
+      trees(){
+        const data=[{id:1,label:"根",children:[
+          {id:2,label:"组",children:[{id:3,label:"甲"},{id:4,label:"乙"}]},
+          {id:5,label:"另一组"},{id:6,label:"锁定",disabled:true}]}];
+        for(const tag of ["tree","tree-v2"]){
+          const el=make(tag,{"show-checkbox":"","default-expand-all":""});
+          el.data=data;
+          const box=name=>get(el,'input[aria-label="'+name+'"]');
+          box("甲").click();
+          check(box("根").indeterminate && box("组").indeterminate,tag+" 两层半选");
+          check(el.getHalfCheckedKeys().length===2 && !el.getCheckedKeys().includes(1),tag+" 半选键");
+          box("乙").click();
+          check(box("组").checked && !box("组").indeterminate && box("根").indeterminate,tag+" 向上归并");
+          box("另一组").click();
+          check(box("根").checked && !box("锁定").checked,tag+" 忽略禁用项");
+          box("甲").click();
+          check(box("根").indeterminate && !box("根").checked,tag+" 取消一个");
+          box("根").click();
+          check(box("甲").checked && box("根").checked,tag+" 半选转全选");
+          box("根").click();
+          check(el.getCheckedKeys().length===0,tag+" 清空");
+          el.setCheckedKeys([4]);
+          el.filter("乙");
+          check(box("组").indeterminate,tag+" 过滤不影响结果");
+          el.filter("");
+          el.setAttribute("check-strictly","");
+          el.setCheckedKeys([1]);
+          check(!box("甲").checked && !box("组").checked && !box("组").indeterminate,tag+" 独立模式");
+          el.remove();
+        }
+        const el=make("tree-select",{multiple:"",filterable:""});
+        el.data=data;
+        el.value=[3];
+        click(el,".field");
+        const box=name=>get(el,'input[aria-label="'+name+'"]');
+        check(box("根").indeterminate,"树选择回显");
+        click(el,'.tree-item button[aria-label="展开"]');
+        check(box("组").indeterminate,"展开半选分支");
+        box("组").click();
+        check(el.value.includes(4)&&box("根").indeterminate,"树选择全选分支");
+        box("另一组").click();
+        check(box("根").checked && !box("根").indeterminate,"树选择反向勾选");
+        const search=get(el,"input[placeholder]");
+        search.value="甲"; search.dispatchEvent(new Event("input"));
+        box("甲").click();
+        check(box("根").indeterminate && box("组").indeterminate,"搜索结果取消子项");
+        el.popupVisible=false;
+      },
+      checkbox(){
+        const el=make("checkbox-group",{"show-check-all":""});
+        el.options=["A","B",{label:"C",value:"C",disabled:true}];
+        el.value=["A"];
+        const all=get(el,".check-all input");
+        check(all.indeterminate,"组内半选");
+        all.click();
+        check(all.checked && !all.indeterminate && el.value.length===2,"组内全选");
+        all.click();
+        check(!all.checked && !all.indeterminate && !el.value.length,"组内清空");
+        const box=make("checkbox"); box.indeterminate=true;
+        check(get(box,"input").indeterminate,"独立框半选属性");
+        click(box,"input");
+        check(box.checked && !box.indeterminate,"独立框取消半选");
+        for(const name of ["table","table-v2"]){
+          const table=make(name);
+          table.columns=[{type:"selection"},{prop:"name"}]; table.data=[{name:"A"},{name:"B"}];
+          click(table,"tbody input");
+          check(get(table,"thead input").indeterminate,name+" 表头半选");
+          click(table,"thead input");
+          check(table.selection.length===2&&!get(table,"thead input").indeterminate,name+" 表头全选");
+        }
+      },
+      dates(){
+        const el=make("date-picker",{type:"daterange",min:"2026-05-01",max:"2026-05-30",clearable:""});
+        el.value=["2026-05-06","2026-05-20"];
+        const day=n=>'[aria-label="2026-05-'+n+'"]';
+        click(el,".trigger");
+        check(get(el,day(25)).disabled && get(el,day(31)).disabled,"开始日期上限");
+        click(el,day(15));
+        check(el.popupVisible && get(el,day(12)).disabled,"自动切换到结束且限定下限");
+        click(el,day(27));
+        check(!el.popupVisible && el.value.join(",")==="2026-05-15,2026-05-27","区间提交");
+        click(el,'[aria-label="清空"]');
+        check(el.value.join("")==="","清空范围");
+        for(const [type,value,target,result] of [
+          ["year","2026",".periods button:nth-child(7)","2026"],
+          ["month","2026-04",".periods button:nth-child(8)","2026-08"],
+          ["week","2026-W20",'[aria-label="2026-W21"]',"2026-W21"],
+          ["date","2024-02-20",'[aria-label="2024-02-29"]',"2024-02-29"],
+        ]){
+          const picker=make("date-picker",{type,value});
+          click(picker,".trigger"); click(picker,target);
+          check(picker.value===result && !picker.popupVisible,type+" 模式");
+        }
+        const dt=make("datetime-picker",{value:"2026-05-11T09:35"});
+        click(dt,".trigger"); click(dt,day(18));
+        click(dt,".clock > div:first-child button:nth-child(13)");
+        click(dt,".clock > div:last-child button:nth-child(16)");
+        click(dt,"footer .primary");
+        check(dt.value==="2026-05-18T12:15","日期与时间确认");
+        const clock=make("time-picker",{value:"09:30",min:"09:15",max:"11:00"});
+        click(clock,".trigger");
+        check(get(clock,".clock > div:first-child button").disabled && get(clock,".clock > div:last-child button").disabled,"时间限制");
+        click(clock,".clock > div:first-child button:nth-child(11)");
+        click(clock,"footer button:nth-child(2)");
+        check(clock.value==="09:30"&&!clock.popupVisible,"取消时间");
+        click(clock,".trigger");clock.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"}));
+        check(!clock.popupVisible,"Escape 关闭");
+        clock.disabled=true;click(clock,".trigger");
+        check(!clock.popupVisible,"禁用选择器");
+      }
+    };
+    const wait=()=>new Promise(resolve=>setTimeout(resolve,25));
+    const type=(input,value)=>{
+      input.value=value;
+      input.dispatchEvent(new InputEvent("input",{bubbles:true,composed:true}));
+    };
+    tests.search=async()=>{
+      for(const tag of ["select","select-v2"]){
+        const el=make(tag,{filterable:"",multiple:"","allow-create":"","reserve-keyword":"false","multiple-limit":2});
+        el.options=["甲","乙","丙"];
+        el.value=["甲"];
+        click(el,".field");
+        type(el.input,"新增");
+        el.input.dispatchEvent(new KeyboardEvent("keydown",{bubbles:true,key:"Enter"}));
+        check(el.value.join(",")==="甲,新增"&&el.input.value==="",tag+" 回车创建并清空");
+        check(get(el,".item:not(.selected)").disabled,tag+" 多选上限");
+        let removed;
+        el.addEventListener("remove-tag",e=>removed=e.detail);
+        click(el,".item.selected");
+        check(removed==="甲"&&el.value.length===1,tag+" 取消选择");
+        el.close();
+        const obj=make(tag,{"value-key":"id",props:'{"value":"user","label":"text"}',clearable:"","value-on-clear":"all"});
+        obj.options=[{text:"用户一",user:{id:1}},{text:"用户二",user:{id:2}}];
+        obj.value={id:2};
+        check(get(obj,".fill").textContent==="用户二",tag+" 对象值键");
+        click(obj,'[aria-label="清空"]');
+        check(obj.value==="all",tag+" 指定清空值");
+        const remote=make(tag,{filterable:"",remote:"",debounce:0});
+        const pending={};
+        remote.remoteMethod=key=>new Promise(resolve=>pending[key]=resolve);
+        click(remote,".field");
+        type(remote.input,"a");
+        await wait();
+        type(remote.input,"b");
+        await wait();
+        pending.b(["最新"]);
+        await wait();
+        pending.a(["过期"]);
+        await wait();
+        check(get(remote,".item")?.textContent.trim()==="最新",tag+" 丢弃延迟的旧结果");
+        click(remote,".item");
+        check(remote.value==="最新"&&remote.selectedLabel==="最新",tag+" 远程选项关闭后保留标签");
+      }
+      const auto=make("autocomplete",{debounce:0});
+      auto.fetchSuggestions=(q,done)=>done([q+"市"]);
+      type(auto.input,"上海");await wait();click(auto,".item");
+      check(auto.value==="上海市","自动补全回调");
+    };
+    tests.basic=async()=>{
+      const area=make("scrollbar",{height:"50",mask:"",distance:5});
+      area.innerHTML='<div style="height:250px">内容</div>';
+      await wait();
+      let end;
+      area.addEventListener("end-reached",e=>end=e.detail);
+      area.setScrollTop(200);area.handleScroll();
+      check(end==="bottom"&&area.wrapRef.hasAttribute("data-top"),"滚动边缘及遮罩");
+      const label=make("text",{tag:"strong",truncated:""});
+      label.style.cssText="width:40px;display:block";
+      label.textContent="这是超出宽度的测试文本";
+      check(get(label,"strong")&&label.isTruncated,"文本标签和省略检测");
+      const water=make("watermark",{offset:"[15,18]",font:'{"fontSize":20}',"z-index":7});
+      check(get(water,".mark").style.zIndex==="7"&&get(water,".mark span").style.fontSize==="20px","水印参数");
+    };
+    for(const [name,test] of Object.entries(tests)){
+      try{await test()}catch(e){failures.push(name+" "+e.stack)}
+    }
+    document.querySelector("#report").textContent="执行 "+count+" 项，失败 "+failures.length+"\n"+failures.join("\n");
+  </script>
+</html>

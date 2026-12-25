@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>自动补全 Autocomplete · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">输入关键字后，从 options 的候选项中匹配。选择候选会更新 value 并触发 select。</p>
+    <section data-script="autocomplete">
+      <h2>搜索城市</h2>
+      <template>
+        <cv-autocomplete placeholder="输入「南」试试" v-model="text" :options="items"></cv-autocomplete>
+        <output>输入内容 <b v-text="text"></b></output>
+      </template>
+      <script setup src="./scripts/autocomplete.js"></script>
+    </section>
+  </main>
+</body>
+</html>

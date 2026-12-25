@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>描述列表 Descriptions · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-descriptions title="项目资料" :column="count">
+      <cv-descriptions-item label="项目">Civic UI</cv-descriptions-item>
+      <cv-descriptions-item label="类型">组件库</cv-descriptions-item>
+      <cv-descriptions-item label="状态">
+        <cv-tag type="success">开发中</cv-tag>
+      </cv-descriptions-item>
+      <cv-descriptions-item label="语言">TypeScript</cv-descriptions-item>
+    </cv-descriptions>
+    <label>
+      每行列数
+      <cv-input-number v-model="count" min="1" max="3"></cv-input-number>
+    </label>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        count: 2,
+      });
+    </script>
+  </body>
+</html>

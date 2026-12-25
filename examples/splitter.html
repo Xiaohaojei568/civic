@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>分隔面板 Splitter · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">用 size 设置面板初始宽度，min 设置最小宽度。拖动分隔条或聚焦后按方向键调整。</p>
+    <section data-script="splitter">
+      <h2>可调节宽度</h2>
+      <template>
+        <cv-splitter v-model="widths" height="145px">
+          <cv-splitter-panel min="80" style="background:var(--cv-fill-color-light);padding:18px">文件</cv-splitter-panel>
+          <cv-splitter-panel min="100" style="padding:18px">拖动中间的分隔条</cv-splitter-panel>
+        </cv-splitter>
+        <output>面板宽度 <b v-text="widths"></b></output>
+      </template>
+      <script setup src="./scripts/splitter.js"></script>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>面包屑 Breadcrumb · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">用 separator 设置分隔符。带 href 的节点可点击跳转。</p>
+    <section data-script="breadcrumb">
+      <h2>导航路径</h2>
+      <template>
+        <cv-breadcrumb :separator="separator">
+          <cv-breadcrumb-item href="/">组件库</cv-breadcrumb-item>
+          <cv-breadcrumb-item href="/#navigation">导航</cv-breadcrumb-item>
+          <cv-breadcrumb-item>面包屑</cv-breadcrumb-item>
+        </cv-breadcrumb>
+        <cv-segmented v-model="separator" options='["›","/","·"]'></cv-segmented>
+      </template>
+      <script setup src="./scripts/breadcrumb.js"></script>
+    </section>
+  </main>
+</body>
+</html>

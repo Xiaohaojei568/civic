@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>进度条 Progress · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">percentage 设置进度。type 可切换圆形或仪表盘，status 控制状态颜色。</p>
+    <section data-script="progress">
+      <h2>进度展示</h2>
+      <template>
+        <cv-progress :percentage="amount" striped stroke-width="14"></cv-progress>
+        <cv-progress :percentage="amount" type="circle" status="success"></cv-progress>
+        <cv-progress :percentage="amount" type="dashboard" status="warning"></cv-progress>
+        <cv-slider v-model="amount" label="完成比例"></cv-slider>
+      </template>
+      <script setup src="./scripts/progress.js"></script>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>标签 Tag · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-tag :type="tone" :closable="closable">设计</cv-tag>
+    <cv-tag type="success" effect="dark" :closable="closable">完成</cv-tag>
+    <cv-tag type="warning" effect="plain" round>待确认</cv-tag>
+    <cv-switch v-model="closable" active-text="允许关闭"></cv-switch>
+    <cv-segmented v-model="tone" options='["primary","success","danger"]'></cv-segmented>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        closable: true,
+        tone: "primary",
+      });
+    </script>
+  </body>
+</html>

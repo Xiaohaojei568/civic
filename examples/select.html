@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>选择器 Select · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">options 可以传入字符串或含 label 和 value 的对象。filterable 开启筛选，multiple 允许多选。</p>
+    <section data-script="select">
+      <h2>单选和可筛选多选</h2>
+      <template>
+        <cv-select v-model="project" placeholder="选择项目" clearable>
+          <cv-option label="设计系统" value="design"></cv-option>
+          <cv-option label="管理后台" value="admin"></cv-option>
+        </cv-select>
+        <cv-select multiple filterable clearable :options="items" v-model="roles"></cv-select>
+        <output>项目 <b v-text="project"></b></output>
+        <output>角色 <b v-text="roles"></b></output>
+      </template>
+      <script setup src="./scripts/select.js"></script>
+    </section>
+  </main>
+</body>
+</html>

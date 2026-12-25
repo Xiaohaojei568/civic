@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>结果 Result · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">用 icon 和 title 概括操作结果，sub-title 补充说明，extra 插槽放入后续操作。</p>
+    <section data-script="result">
+      <h2>成功结果</h2>
+      <template>
+        <cv-result :icon="status" :title="title">
+          <cv-link slot="extra" href="/">回到组件总览</cv-link>
+        </cv-result>
+        <cv-input v-model="title" label="操作结果" placeholder="操作结果" clearable></cv-input>
+        <cv-segmented v-model="status" options='["success","warning","error"]'></cv-segmented>
+      </template>
+      <script setup src="./scripts/result.js"></script>
+    </section>
+  </main>
+</body>
+</html>

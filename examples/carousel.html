@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>走马灯 Carousel · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">interval 单位为毫秒，autoplay 控制自动播放。使用左右箭头和底部指示条手动切换。</p>
+    <section data-script="carousel">
+      <h2>轮播与指示器</h2>
+      <template>
+        <cv-carousel v-model="slide" :autoplay="autoplay" height="180px" interval="4000">
+          <cv-carousel-item>春季</cv-carousel-item>
+          <cv-carousel-item style="--accent:#38956b;background:#e1f7ed">夏季</cv-carousel-item>
+          <cv-carousel-item style="--accent:#c57d19;background:#fff4df">秋季</cv-carousel-item>
+        </cv-carousel>
+        <cv-switch v-model="autoplay" active-text="自动轮播"></cv-switch>
+        <output>当前索引 <b v-text="slide"></b></output>
+      </template>
+      <script setup src="./scripts/carousel.js"></script>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,173 @@
+:host {
+  display: inline-block;
+  max-width: 100%;
+}
+:host(cv-container),
+:host(cv-layout),
+:host(cv-config-provider),
+:host(cv-scrollbar),
+:host(cv-row) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+:host(cv-container) {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+:host(cv-container[vertical]:not([direction="horizontal"])),
+:host(cv-container[direction="vertical"]) {
+  flex-direction: column;
+}
+:host(cv-main) {
+  flex: 1;
+  padding: 20px;
+  overflow: auto;
+}
+:host(cv-header),
+:host(cv-footer),
+:host(cv-aside) {
+  flex-shrink: 0;
+  padding: 0 20px;
+}
+:host(cv-col) {
+  padding-inline: var(--cv-gutter, 0);
+  min-width: 0;
+}
+.flex {
+  display: flex;
+  min-width: 0;
+}
+a {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: 4px;
+  color: var(--accent);
+  font-style: normal;
+}
+a {
+  text-decoration: none;
+  font-weight: 500;
+  transition: color var(--cv-ease);
+}
+a.hover:hover,
+a.always,
+a.true {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+a[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.text.small {
+  font-size: 12px;
+}
+.text.large {
+  font-size: 16px;
+}
+:host([truncated]) .text {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:host([line-clamp]) .text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.scroll {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cv-text-color-disabled) transparent;
+}
+.swatch {
+  min-width: 108px;
+  padding: 20px;
+  color: white !important;
+  border-radius: 7px;
+}
+.scroll {
+  scrollbar-color: var(--line) transparent;
+  scrollbar-width: thin;
+}
+.swatch {
+  box-shadow: inset 0 0 0 1px #1117370a;
+}
+a:hover {
+  color: color-mix(in srgb, var(--accent) 85%, var(--cv-text-color-regular));
+}
+:host(cv-col) {
+  flex: 0 0 var(--cv-col-span, 100%);
+}
+@media (min-width: 768px) {
+  :host(cv-col) {
+    flex-basis: var(--cv-col-sm, var(--cv-col-span));
+  }
+}
+@media (min-width: 992px) {
+  :host(cv-col) {
+    flex-basis: var(--cv-col-md, var(--cv-col-sm, var(--cv-col-span)));
+  }
+}
+@media (min-width: 1200px) {
+  :host(cv-col) {
+    flex-basis: var(--cv-col-lg, var(--cv-col-md, var(--cv-col-sm, var(--cv-col-span))));
+  }
+}
+@media (min-width: 1920px) {
+  :host(cv-col) {
+    flex-basis: var(
+      --cv-col-xl,
+      var(--cv-col-lg, var(--cv-col-md, var(--cv-col-sm, var(--cv-col-span))))
+    );
+  }
+}
+@media (max-width: 767.98px) {
+  :host(cv-col) {
+    flex-basis: var(--cv-col-xs, var(--cv-col-span));
+  }
+}
+:host(cv-space[fill]:not([fill="false"])) .flex {
+  flex-wrap: wrap;
+}
+:host(cv-space[fill]:not([fill="false"])) ::slotted(*) {
+  flex: 1 0 var(--fill-ratio);
+}
+:host([native]) .scroll {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+.scroll {
+  --t: 0px;
+  --b: 0px;
+  --l: 0px;
+  --r: 0px;
+}
+.scroll[data-top] {
+  --t: var(--cv-scrollbar-top-mask-height, 18px);
+}
+.scroll[data-bottom] {
+  --b: var(--cv-scrollbar-bottom-mask-height, 18px);
+}
+.scroll[data-left] {
+  --l: var(--cv-scrollbar-left-mask-width, 18px);
+}
+.scroll[data-right] {
+  --r: var(--cv-scrollbar-right-mask-width, 18px);
+}
+.scroll:is([data-top], [data-bottom], [data-left], [data-right]) {
+  mask-image:
+    linear-gradient(
+      to bottom,
+      transparent,
+      black var(--t),
+      black calc(100% - var(--b)),
+      transparent
+    ),
+    linear-gradient(to right, transparent, black var(--l), black calc(100% - var(--r)), transparent);
+  mask-composite: intersect;
+}

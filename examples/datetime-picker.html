@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>日期时间选择器 DateTime Picker · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">日期时间使用本地时间。设置 type 为 datetimerange 可选择起止时间。</p>
+    <section data-script="datetime-picker">
+      <h2>日期和时间</h2>
+      <template>
+        <cv-datetime-picker v-model="selected" clearable></cv-datetime-picker>
+        <output>当前值 <b v-text="selected"></b></output>
+      </template>
+      <script setup src="./scripts/datetime-picker.js"></script>
+    </section>
+  </main>
+</body>
+</html>

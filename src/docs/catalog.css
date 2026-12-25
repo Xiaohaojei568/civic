@@ -1,0 +1,523 @@
+.layout {
+  gap: clamp(24px, 3.1vw, 50px);
+}
+aside {
+  position: sticky;
+  top: 71px;
+  height: calc(100dvh - 71px);
+  overflow: auto;
+  flex: 0 0 clamp(190px, 16.5vw, 238px);
+  padding: 32px 20px 24px 0;
+  border-right: 1px solid var(--line);
+}
+aside h3 {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 0 13px 13px;
+}
+aside a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 9px;
+  margin: 4px 0;
+  height: 43px;
+  padding: 0 13px;
+  white-space: nowrap;
+}
+aside a svg,
+aside small {
+  color: var(--muted);
+}
+aside small {
+  margin-left: auto;
+  font:
+    13px "Segoe UI",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+aside a:last-child {
+  margin-top: 28px;
+  position: relative;
+}
+aside a:last-child::before {
+  content: "";
+  position: absolute;
+  top: -15px;
+  height: 1px;
+  left: 7px;
+  right: 7px;
+  background: var(--line);
+}
+aside a:hover {
+  background: var(--tint);
+}
+aside a.active,
+aside a.active > * {
+  color: var(--blue);
+  font-weight: 600;
+}
+aside a.active {
+  background: var(--wash);
+}
+.catalog {
+  flex: 1;
+  min-width: 0;
+  padding: 28px 0 88px;
+}
+.catalog-banner {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid color-mix(in srgb, var(--blue) 9%, var(--line));
+  background: linear-gradient(
+    108deg,
+    var(--tint),
+    var(--wash) 70%,
+    color-mix(in srgb, var(--wash) 60%, #6bdaca30)
+  );
+  border-radius: 18px;
+  padding: 25px 30px;
+  overflow: hidden;
+}
+.catalog-banner:after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 51%;
+  background: url(/catalog.svg) no-repeat right center / auto 100%;
+}
+.heading,
+.catalog-modes,
+.catalog h2,
+.api-link {
+  display: flex;
+  align-items: center;
+}
+.heading {
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.heading h1 {
+  font-size: 30px;
+  letter-spacing: -0.5px;
+  font-weight: 700;
+}
+.total {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  padding-left: 15px;
+  border-left: 1px solid color-mix(in srgb, var(--muted) 35%, transparent);
+  line-height: 1.2;
+}
+.catalog-modes {
+  gap: 20px;
+}
+.body-groups {
+  margin-top: 26px;
+  position: relative;
+}
+.catalog h2 {
+  gap: 9px;
+  font-size: 18px;
+  margin-bottom: 13px;
+  min-height: 36px;
+}
+.catalog h2 svg {
+  color: var(--blue);
+  width: 20px;
+  height: 20px;
+}
+.catalog h2 small {
+  margin: 0;
+  border-radius: 6px;
+  font:
+    500 12px/20px "Segoe UI",
+    sans-serif;
+  padding: 0 7px;
+  background: var(--tint);
+  color: var(--muted);
+}
+.toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  gap: 3px;
+  background: var(--tint);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 3px;
+}
+.toggle button {
+  height: 28px;
+}
+.toggle button[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--blue);
+  box-shadow: 0 1px 4px #1235751c;
+}
+.entries {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+article {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 2px 4px #17205905;
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s,
+    transform 0.18s;
+}
+article:hover,
+article:focus-within {
+  border-color: color-mix(in srgb, var(--art) 68%, var(--line));
+  box-shadow: 0 9px 20px -8px color-mix(in srgb, var(--art) 25%, transparent);
+  transform: translateY(-2px);
+}
+article:nth-child(4n + 2) {
+  --art: #139e95;
+  --dark-art: #0e827f;
+}
+article:nth-child(4n + 3) {
+  --art: #4182eb;
+  --dark-art: #295bb2;
+}
+article:nth-child(4n) {
+  --art: #9961de;
+  --dark-art: #7243b0;
+}
+article {
+  --pale: color-mix(in srgb, var(--art) 22%, var(--paper));
+}
+article > a:first-child {
+  display: block;
+  padding: 7px;
+  border-radius: inherit;
+  height: 100%;
+}
+.mini {
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  height: 110px;
+  overflow: hidden;
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--art) 10%, var(--paper)),
+    color-mix(in srgb, var(--art) 4%, var(--paper))
+  );
+}
+.mini svg {
+  width: 145px;
+  max-width: 87%;
+  height: 91px;
+  transition: transform 0.24s;
+  filter: drop-shadow(0 3px 3px color-mix(in srgb, var(--art) 11%, transparent));
+}
+article:hover .mini svg {
+  transform: scale(1.07);
+}
+.caption {
+  display: grid;
+  line-height: 1.45;
+  padding: 12px 54px 6px 9px;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+.caption b {
+  font-weight: 600;
+  font-size: 15px;
+}
+.caption span {
+  font:
+    13px/1.4 "Segoe UI",
+    sans-serif;
+  color: var(--muted);
+}
+.api-link {
+  position: absolute;
+  right: 12px;
+  bottom: 21px;
+  gap: 4px;
+  letter-spacing: 0.2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--blue);
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+.api-link svg {
+  width: 13px;
+  height: 13px;
+  transform: rotate(-45deg);
+}
+.api-link:hover {
+  background: var(--wash);
+}
+.star {
+  position: absolute;
+  right: 10px;
+  top: 9px;
+  color: color-mix(in srgb, var(--muted) 70%, var(--line));
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+.star svg {
+  width: 16px;
+}
+.star:hover,
+.star[aria-pressed="true"] {
+  color: #da9000;
+  background: var(--paper);
+}
+.star[aria-pressed="true"] svg {
+  fill: #ffce65;
+}
+.entries.list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+}
+.list article > a:first-child {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px;
+}
+.list .mini {
+  flex: none;
+  height: 52px;
+  width: 82px;
+}
+.list .mini svg {
+  height: 50px;
+  width: 80px;
+}
+.list .caption {
+  padding: 0 88px 0 0;
+}
+.list .star,
+.list .api-link {
+  top: 50%;
+  transform: translateY(-50%);
+  bottom: auto;
+}
+.list .api-link {
+  right: 46px;
+}
+@media (max-width: 1220px) {
+  .entries {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .catalog-banner:after {
+    background-size: 100% auto;
+  }
+}
+@media (max-width: 1020px) {
+  .layout {
+    gap: 20px;
+  }
+  aside {
+    padding-right: 12px;
+    flex-basis: 174px;
+  }
+  .entries {
+    gap: 12px;
+  }
+  .entries.list {
+    grid-template-columns: 1fr;
+  }
+  .catalog-banner {
+    padding: 20px;
+  }
+  .catalog-banner:after {
+    width: 44%;
+    background-size: 115% auto;
+  }
+  .catalog-modes {
+    gap: 12px;
+  }
+  .frameworks a {
+    padding-inline: 10px;
+  }
+  .list .caption {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .caption {
+    padding-left: 5px;
+  }
+  .api-link {
+    right: 7px;
+  }
+}
+@media (max-width: 900px) {
+  .entries {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .catalog-banner:after {
+    width: 37%;
+    background-position: 80% center;
+  }
+  .catalog-banner .guide-link {
+    position: absolute;
+    top: 24px;
+    left: 230px;
+  }
+}
+@media (max-width: 780px) {
+  .layout {
+    display: block;
+  }
+  aside {
+    display: flex;
+    gap: 6px;
+    padding: 10px 0;
+    top: 99px;
+    height: auto;
+    background: var(--paper);
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    z-index: 30;
+    scrollbar-width: none;
+  }
+  aside a,
+  aside a:last-child {
+    margin: 0;
+    height: 34px;
+    gap: 6px;
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+  aside h3,
+  aside a:last-child:before,
+  aside a svg {
+    display: none;
+  }
+  .catalog {
+    padding-top: 16px;
+  }
+  .heading h1 {
+    font-size: 25px;
+  }
+  .heading {
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .catalog-banner {
+    border-radius: 14px;
+  }
+  .catalog-banner .guide-link {
+    position: static;
+  }
+  .catalog-banner:after {
+    width: 44%;
+  }
+  .body-groups {
+    margin-top: 16px;
+  }
+  .mini {
+    height: 96px;
+  }
+  .caption b {
+    font-size: 14px;
+  }
+  .caption span {
+    font-size: 12px;
+  }
+  .caption {
+    padding: 9px 45px 4px 4px;
+  }
+  .api-link {
+    padding: 3px 4px;
+  }
+}
+@media (max-width: 610px) {
+  .catalog-banner {
+    padding: 17px;
+  }
+  .catalog-banner:after {
+    background-position: 70% center;
+    width: 39%;
+    top: -42px;
+    background-size: auto 94px;
+  }
+  .catalog-banner .guide-link {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .heading h1 {
+    font-size: 22px;
+  }
+  .catalog-banner:after {
+    width: 112px;
+    background-size: auto 76px;
+    top: -46px;
+  }
+  .total {
+    font-size: 12px;
+    padding-left: 10px;
+  }
+  .entries {
+    gap: 10px;
+  }
+  .mini {
+    height: 86px;
+  }
+  .mini svg {
+    height: 75px;
+  }
+  .caption {
+    padding-right: 0;
+  }
+  .caption b {
+    margin-right: 30px;
+  }
+  .star {
+    right: 6px;
+    top: 6px;
+  }
+  .api-link {
+    right: 7px;
+    top: 104px;
+    bottom: auto;
+    font-size: 11px;
+    height: 20px;
+  }
+  .api-link svg {
+    display: none;
+  }
+  .list .mini {
+    width: 66px;
+  }
+  .list .caption {
+    display: grid;
+    gap: 2px;
+    padding-right: 66px;
+  }
+  .list .caption b {
+    margin-right: 0;
+  }
+  .list .api-link {
+    right: 38px;
+  }
+}
+@media (max-width: 360px) {
+  .catalog-banner:after {
+    display: none;
+  }
+  .frameworks a {
+    padding-inline: 6px;
+  }
+}

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>空状态 Empty · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">在没有数据时显示说明，默认插槽可放入创建或重试操作。</p>
+    <section data-script="empty">
+      <h2>空状态</h2>
+      <template>
+        <cv-empty :description="hint">
+          <cv-link href="/">前往组件目录</cv-link>
+        </cv-empty>
+        <cv-input v-model="hint" label="空状态文案" placeholder="空状态文案" clearable></cv-input>
+      </template>
+      <script setup src="./scripts/empty.js"></script>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,107 @@
+.frameworks,
+.frameworks a,
+.guide-link,
+.framework-bar {
+  display: flex;
+  align-items: center;
+}
+.frameworks {
+  display: inline-flex;
+  padding: 4px;
+  gap: 3px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 64%, transparent);
+  border-radius: 11px;
+}
+.frameworks a {
+  justify-content: center;
+  color: var(--muted);
+  font:
+    600 14px/1.2 "Segoe UI",
+    sans-serif;
+  padding: 8px 15px;
+  gap: 7px;
+  border-radius: 7px;
+}
+.frameworks a:hover {
+  color: var(--ink);
+  background: var(--tint);
+}
+.frameworks a[aria-current="page"] {
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow:
+    0 2px 7px #16246017,
+    0 0 0 1px color-mix(in srgb, var(--blue) 20%, var(--line));
+}
+.framework-bar {
+  gap: 20px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.framework-bar .frameworks {
+  background: var(--tint);
+}
+.guide-link {
+  gap: 5px;
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.guide-link svg {
+  width: 15px;
+}
+.guide-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.code-bar {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.source-choices {
+  display: flex;
+  gap: 2px;
+  margin-right: auto;
+  background: var(--tint);
+  padding: 3px;
+  border-radius: 8px;
+}
+.source-choices button {
+  padding: 4px 9px;
+  border-radius: 6px;
+}
+.source-choices [aria-pressed="true"] {
+  color: var(--blue);
+  background: var(--paper);
+  box-shadow: 0 1px 5px #1227701c;
+}
+.native-help {
+  font-size: 13px;
+  color: var(--muted);
+  padding: 0 20px 12px;
+}
+@media (max-width: 500px) {
+  .source-choices {
+    width: 100%;
+    justify-content: space-around;
+  }
+  .source-choices button {
+    justify-content: center;
+    flex: 1;
+  }
+}
+@media (max-width: 560px) {
+  .frameworks a {
+    padding: 7px 9px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  .framework-bar {
+    gap: 12px;
+  }
+  .guide-link {
+    font-size: 12px;
+  }
+}

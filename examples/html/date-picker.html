@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>日期选择器 Date Picker · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-date-picker clearable v-model="date"></cv-date-picker>
+    <cv-date-picker type="daterange" v-model="period"></cv-date-picker>
+    <output>
+      日期
+      <b v-text="date"></b>
+    </output>
+    <output>
+      区间
+      <b v-text="period"></b>
+    </output>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        date: "2026-05-01",
+        period: ["2026-05-01", "2026-05-07"],
+      });
+    </script>
+  </body>
+</html>

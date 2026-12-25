@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>对话框 Dialog · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-button id="show" type="primary">打开对话框</cv-button>
+    <cv-dialog v-model="open" id="editor" title="编辑项目" width="430px">
+      <cv-input v-model="project" label="项目名称"></cv-input>
+    </cv-dialog>
+    <output>
+      项目名称
+      <b v-text="project"></b>
+    </output>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      const { state } = bindModel(document, {
+        open: false,
+        project: "Civic UI",
+      });
+      document.querySelector("#show").onclick = () => {
+        state.open = true;
+      };
+    </script>
+  </body>
+</html>

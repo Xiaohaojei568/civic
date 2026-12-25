@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>表格 Table · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">data 接收对象数组，prop 对应字段名。点击可排序列的表头切换升降序，第一列可勾选。</p>
+    <section data-script="table">
+      <h2>行选择和列排序</h2>
+      <template>
+        <cv-table v-model="selected" :data="rows" border stripe>
+          <cv-table-column type="selection" width="56"></cv-table-column>
+          <cv-table-column prop="name" label="成员"></cv-table-column>
+          <cv-table-column prop="team" label="部门"></cv-table-column>
+          <cv-table-column prop="count" label="任务数" sortable></cv-table-column>
+        </cv-table>
+        <output>已选 <span v-text="selected.length"></span> 人</output>
+      </template>
+      <script setup src="./scripts/table.js"></script>
+    </section>
+  </main>
+</body>
+</html>

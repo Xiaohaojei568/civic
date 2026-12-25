@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>间距 Space · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-space :size="gap" wrap>
+      <cv-button>上一步</cv-button>
+      <cv-button type="primary">下一步</cv-button>
+    </cv-space>
+    <cv-space direction="vertical" size="small">
+      <cv-tag>未读</cv-tag>
+      <cv-tag type="success">完成</cv-tag>
+    </cv-space>
+    <label>
+      间距
+      <cv-input-number v-model="gap" min="0" max="48"></cv-input-number>
+    </label>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        gap: 18,
+      });
+    </script>
+  </body>
+</html>

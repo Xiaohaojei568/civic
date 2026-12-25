@@ -1,0 +1,246 @@
+.library {
+  max-width: 1520px;
+  margin: auto;
+  padding: 40px clamp(20px, 4vw, 72px) 80px;
+}
+.lib-intro,
+.categories,
+.swatches,
+.modes,
+.inspector label,
+.export,
+.export button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lib-intro {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.lib-intro p {
+  margin-top: 6px;
+  color: var(--muted);
+}
+.lib-intro small {
+  font-size: 14px;
+  vertical-align: middle;
+  border-radius: 8px;
+  background: var(--wash);
+  color: var(--blue);
+  padding: 4px 9px;
+  letter-spacing: 0;
+}
+.modes {
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--tint);
+  gap: 4px;
+}
+.modes button,
+.categories button {
+  padding: 6px 16px;
+  border-radius: 8px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.modes [aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--blue);
+  box-shadow: 0 2px 6px #18235116;
+}
+.categories {
+  margin: 26px 0;
+  overflow: auto;
+  gap: 4px;
+  scrollbar-width: thin;
+}
+.categories [aria-pressed="true"],
+.categories button:hover {
+  background: var(--wash);
+  color: var(--blue);
+}
+.lib-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 32px;
+  align-items: start;
+}
+.glyphs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+  gap: 10px;
+}
+.glyphs button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 13px;
+  height: 106px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  transition: 0.16s;
+  background: var(--paper);
+}
+.glyphs button span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.glyphs button:hover,
+.glyphs button[aria-pressed="true"] {
+  color: var(--blue);
+  background: var(--wash);
+  border-color: var(--blue);
+}
+.glyphs button:hover cv-icon {
+  transform: scale(1.12);
+}
+.inspector {
+  position: sticky;
+  top: 90px;
+  max-height: calc(100dvh - 110px);
+  overflow: auto;
+  padding: 20px 20px 10px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 10px 38px #1c25560b;
+  background: var(--paper);
+  scroll-margin-top: 108px;
+}
+.canvas {
+  height: 130px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 20px;
+  background:
+    radial-gradient(var(--line) 1px, transparent 1.3px) center/14px 14px,
+    var(--tint);
+}
+.inspector label {
+  margin: 12px 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.inspector input[type="range"] {
+  min-width: 0;
+  flex: 1;
+  accent-color: var(--blue);
+}
+.inspector output {
+  width: 38px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.swatches {
+  gap: 18px;
+}
+.swatches button {
+  margin-left: auto;
+}
+.swatches input {
+  cursor: pointer;
+  padding: 0;
+  border: 0;
+  width: 28px;
+  height: 32px;
+  background: none;
+}
+.inspector textarea {
+  width: 100%;
+  height: 106px;
+  resize: none;
+  background: var(--tint);
+  border: 0;
+  border-radius: 10px;
+  padding: 12px;
+  font:
+    12px/1.6 Consolas,
+    monospace;
+  color: var(--ink);
+  margin: 6px 0 12px;
+}
+.export {
+  gap: 6px;
+}
+.export button {
+  border: 1px solid var(--line);
+  gap: 6px;
+  border-radius: 9px;
+  padding: 9px;
+  font-size: 13px;
+  justify-content: center;
+  white-space: nowrap;
+}
+.export button:not(:last-child) {
+  flex: 1;
+}
+.export button:first-child {
+  background: #5956db;
+  color: white;
+  border-color: transparent;
+}
+.export button:hover {
+  border-color: var(--blue);
+  filter: brightness(1.1);
+}
+.notice {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--blue);
+}
+@media (max-width: 780px) {
+  .library {
+    padding: 24px 14px;
+  }
+  .lib-layout {
+    display: block;
+  }
+  .inspector {
+    position: static;
+    max-height: none;
+    margin-top: 22px;
+  }
+  .glyphs {
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 7px;
+  }
+  .glyphs button {
+    height: 90px;
+  }
+  .categories {
+    margin: 16px 0;
+  }
+}
+@media (min-width: 781px) and (max-height: 800px) {
+  .inspector {
+    top: 80px;
+    padding: 14px;
+    max-height: calc(100dvh - 90px);
+  }
+  .inspector h2 {
+    margin-bottom: 10px;
+  }
+  .inspector label {
+    margin: 6px 0;
+  }
+  .inspector textarea {
+    height: 92px;
+  }
+  .canvas {
+    height: 110px;
+    margin-bottom: 10px;
+  }
+}
+@media (max-width: 780px) {
+  .glyphs {
+    max-height: 45dvh;
+    overflow: auto;
+    padding: 2px;
+  }
+  .inspector {
+    scroll-margin-top: 110px;
+  }
+}

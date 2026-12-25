@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>弹出框 Popover · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">trigger 指定点击或悬停，placement 设置浮层位置。复杂内容放入 content 插槽。</p>
+    <section data-script="popover">
+      <h2>点击弹出</h2>
+      <template>
+        <cv-popover v-model:visible="open" title="成员信息" trigger="click" placement="bottom">
+          <cv-button slot="reference">查看成员</cv-button>
+          <div slot="content"><b v-text="name"></b> · 产品设计师</div>
+        </cv-popover>
+        <cv-input v-model="name" label="成员姓名" placeholder="成员姓名" clearable></cv-input>
+        <output>浮层可见 <b v-text="open"></b></output>
+      </template>
+      <script setup src="./scripts/popover.js"></script>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>上传器 Upload · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">拖放或点击选择图片，示例只在本地维护文件列表。接入后端时指定 action，调用 submit() 发送，abort() 取消。</p>
+    <section data-script="upload">
+      <h2>本地文件列表</h2>
+      <template>
+        <cv-upload v-model="files" drag multiple accept="image/*" limit="3" style="width:100%">
+           拖入图片或点击选择，最多 3 张
+        </cv-upload>
+        <output>已选文件数 <b v-text="files.length"></b></output>
+      </template>
+      <script setup src="./scripts/upload.js"></script>
+    </section>
+  </main>
+</body>
+</html>

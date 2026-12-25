@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>进度条 Progress · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-progress :percentage="amount" striped stroke-width="14"></cv-progress>
+    <cv-progress :percentage="amount" type="circle" status="success"></cv-progress>
+    <cv-progress :percentage="amount" type="dashboard" status="warning"></cv-progress>
+    <cv-slider v-model="amount" label="完成比例"></cv-slider>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        amount: 65,
+      });
+    </script>
+  </body>
+</html>

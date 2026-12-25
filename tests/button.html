@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Button 组件测试</title>
+  </head>
+  <body>
+    <pre id="results"></pre>
+    <form>
+      <input value="原值" />
+      <cv-button>默认</cv-button>
+      <cv-button type="primary" disabled="false">主要</cv-button>
+      <cv-button-group type="success" size="small">
+        <cv-button>继承</cv-button><cv-button type="danger" size="large">覆盖</cv-button>
+      </cv-button-group>
+    </form>
+    <script type="module">
+      import "/src/main.ts";
+      const results = document.querySelector("#results");
+      let total = 0;
+      const failures = [];
+      function test(label, result) {
+        total++;
+        if (!result) failures.push(label);
+        results.textContent = [`${total - failures.length}/${total} 通过`, ...failures].join("\n");
+      }
+      const [normal, button, first, last] = document.querySelectorAll("cv-button");
+      const group = document.querySelector("cv-button-group");
+      const form = document.querySelector("form");
+      const input = document.querySelector("input");
+      const el = button.ref;
+      const classes = el.classList;
+      const style = getComputedStyle(el);
+      el.style.transition = "none";
+      test("无类型使用基础样式", normal.ref.className === "cv-button");
+      test("样式类型和原生类型分离", button.type === "primary" && !button.hasAttribute("type") && el.type === "button");
+      test("可共享样式表", !button.shadowRoot.adoptedStyleSheets?.length ||
+        button.shadowRoot.adoptedStyleSheets[0] === normal.shadowRoot.adoptedStyleSheets[0]);
+      test("基础色", style.backgroundColor === "rgb(87, 84, 217)");
+      form.style.setProperty("--cv-color-primary", "#123456");
+      test("继承局部主题色", style.backgroundColor === "rgb(18, 52, 86)");
+      form.style.removeProperty("--cv-color-primary");
+      test("字符串 false 启用", !el.disabled);
+      button.setAttribute("type", "warning");
+      test("动态类型", classes.contains("cv-button--warning") && !button.hasAttribute("type"));
+      button.setAttribute("color", "#6554c0");
+      test("自定义颜色优先", style.backgroundColor === "rgb(101, 84, 192)");
+      button.removeAttribute("color");
+      test("移除自定义色", style.backgroundColor === "rgb(184, 92, 10)");
+      button.setAttribute("plain", "");
+      test("朴素", style.color === "rgb(184, 92, 10)");
+      button.setAttribute("dashed", "");
+      test("虚线", style.borderStyle === "dashed");
+      button.setAttribute("round", "");
+      test("圆角", style.borderRadius === "20px");
+      button.setAttribute("circle", "");
+      button.size = "large";
+      test("圆形尺寸", style.width === "40px" && style.height === style.width && style.borderRadius === "50%");
+      for (const key of ["plain", "round", "circle", "dashed"]) button.removeAttribute(key);
+      button.setAttribute("text", "");
+      button.setAttribute("bg", "");
+      test("背景文字", style.backgroundColor === "rgb(246, 247, 252)" && style.borderStyle === "none");
+      button.removeAttribute("text");
+      button.setAttribute("link", "");
+      test("链接", style.backgroundColor === "rgba(0, 0, 0, 0)" && style.padding === "2px");
+      button.removeAttribute("link");
+
+      let clicks = 0;
+      button.onclick = () => clicks++;
+      button.disabled = true;
+      button.click();
+      test("禁用", el.disabled && !clicks);
+      button.disabled = false;
+      button.loading = true;
+      button.click();
+      test("加载态", !clicks && el.disabled && el.getAttribute("aria-busy") === "true" && el.querySelector(".cv-button__spinner"));
+      button.setAttribute("loading-icon", "check");
+      test("自定义加载图标", el.querySelector(".cv-button__loading-icon svg"));
+      const customIcon = document.createElement("span");
+      customIcon.slot = "loading";
+      button.append(customIcon);
+      test("加载插槽", customIcon.assignedSlot?.name === "loading");
+      button.loading = false;
+      customIcon.slot = "icon";
+      test("图标插槽", customIcon.assignedSlot?.name === "icon");
+      customIcon.remove();
+      button.setAttribute("icon", "search");
+      button.click();
+      test("加载完成恢复图标和点击", clicks === 1 && !el.disabled && el.querySelector("svg"));
+      button.setAttribute("auto-insert-space", "");
+      test("两个汉字加间隔", button.shouldAddSpace);
+      button.textContent = "保存中";
+      await Promise.resolve();
+      test("动态更新中文间隔", !button.shouldAddSpace);
+      button.remove();
+      form.append(button);
+      test("重新挂载", button.ref === el && button.type === "warning");
+
+      test("继承组属性", first.type === "success" && first.size === "small");
+      group.type = "info";
+      group.setAttribute("size", "large");
+      test("组状态联动", first.ref.classList.contains("cv-button--info") && first.ref.offsetHeight === 40);
+      test("子属性优先", last.type === "danger" && last.size === "large");
+      group.setAttribute("direction", "vertical");
+      test("纵向按钮组", last.getBoundingClientRect().top > first.getBoundingClientRect().top);
+
+      let submits = 0;
+      const afterClick = () => new Promise(resolve => setTimeout(resolve, 0));
+      form.onsubmit = event => { event.preventDefault(); submits++; };
+      button.type = "submit";
+      button.click();
+      await afterClick();
+      test("样式不触发表单提交", submits === 0 && el.type === "button");
+      button.setAttribute("native-type", "submit");
+      button.click();
+      await afterClick();
+      test("外层表单提交", submits === 1 && el.type === "submit");
+      button.addEventListener("click", event => event.preventDefault(), { once: true });
+      button.click();
+      await afterClick();
+      test("可取消提交", submits === 1);
+      input.value = "新值";
+      button.nativeType = "reset";
+      button.click();
+      await afterClick();
+      test("重置外层表单", input.value === "原值");
+      button.setAttribute("tag", "a");
+      button.setAttribute("href", "#example");
+      test("链接标签", button.ref.tagName === "A" && button.ref.getAttribute("href") === "#example");
+      button.disabled = true;
+      test("禁用链接移除跳转", !button.ref.hasAttribute("href"));
+      button.setAttribute("tag", "unknown");
+      test("无效标签回退", button.ref.tagName === "BUTTON");
+      button.disabled = false;
+      button.setAttribute("tag", "span");
+      const before = clicks;
+      button.ref.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+      button.ref.dispatchEvent(new KeyboardEvent("keyup", { key: " " }));
+      test("非原生标签支持回车和空格", clicks === before + 2);
+      normal.nativeType = "submit";
+      normal.textContent = "测试取消提交";
+      normal.onclick = event => {
+        event.preventDefault();
+        setTimeout(() => test("真实点击取消提交", submits === 1), 0);
+      };
+      results.textContent += "\n测试完成";
+    </script>
+  </body>
+</html>

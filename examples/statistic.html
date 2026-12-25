@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>统计 Statistic · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">数值自动添加分组符。precision 设置小数位数，也可通过 prefix 和 suffix 添加单位。</p>
+    <section data-script="statistic">
+      <h2>关键数据</h2>
+      <template>
+        <cv-space size="36" wrap>
+          <cv-statistic title="今日访问" :value="visits"></cv-statistic>
+          <cv-statistic title="完成率" :value="percent" precision="2" suffix="%"></cv-statistic>
+        </cv-space>
+        <label>访问量 <cv-input-number v-model="visits" min="0" max="999999"></cv-input-number></label>
+        <cv-slider v-model="percent" label="完成率" step="0.01"></cv-slider>
+      </template>
+      <script setup src="./scripts/statistic.js"></script>
+    </section>
+  </main>
+</body>
+</html>

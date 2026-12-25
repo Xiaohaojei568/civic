@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>时间选择器 Time Picker · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">在时、分两列中选择时间，点击确定后更新。is-range 开启起止时间，min 和 max 限定范围。</p>
+    <section data-script="time-picker">
+      <h2>时间范围</h2>
+      <template>
+        <cv-time-picker is-range v-model="selected"></cv-time-picker>
+        <output>当前值 <b v-text="selected"></b></output>
+      </template>
+      <script setup src="./scripts/time-picker.js"></script>
+    </section>
+  </main>
+</body>
+</html>

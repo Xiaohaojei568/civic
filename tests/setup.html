@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>Civic UI 声明式绑定测试</title>
+  </head>
+  <body>
+    <pre id="result">测试中</pre>
+    <cv-input v-model="a"></cv-input>
+    <output v-text="a"></output>
+    <cv-input-number v-module="qty"></cv-input-number>
+    <cv-switch v-model="enabled" :active-value="on" :inactive-value="off"></cv-switch>
+    <cv-radio-group v-model="selected">
+      <cv-radio :value="choice">动态选项</cv-radio>
+      <cv-radio value="other">其他</cv-radio>
+    </cv-radio-group>
+    <cv-radio id="single" v-model="selected" :value="choice">单项</cv-radio>
+    <cv-checkbox v-model="keys" :value="choice">数字键</cv-checkbox>
+    <cv-input v-model="user.name"></cv-input>
+    <b v-text="list[0].label"></b>
+    <section id="report" v-loading="waiting" element-loading-text="读取报表"></section>
+    <div>
+      <input id="local" v-model="a" />
+      <span v-text="a"></span>
+      <script setup>
+        const a = "局部";
+      </script>
+    </div>
+    <script setup>
+      const a = "";
+      let qty = 3;
+      const enabled = 0;
+      const on = 1,
+        off = 0;
+      const selected = 2;
+      let choice = 2;
+      const keys = [2];
+      const user = { name: "李" };
+      const list = [{ label: "第一项" }];
+      let waiting = false;
+
+      const failures = [];
+      let count = 0;
+      function check(condition, title) {
+        count++;
+        if (!condition) failures.push(title);
+      }
+      const get = (s) => document.querySelector(s);
+      const inner = (s, q) => get(s).shadowRoot.querySelector(q);
+      try {
+        const input = inner("cv-input", "input");
+        input.value = "林";
+        input.dispatchEvent(new Event("input"));
+        check(a === "林" && get("output").textContent === a, "const 在回写后读到最新值");
+        check({ a }.a === "林" && ((a) => a)("内层") === "内层", "同名对象键与形参");
+        check(get("#local").value === "局部", "嵌套隔离");
+        get("#local").value = "新局部";
+        get("#local").dispatchEvent(new Event("input"));
+        check(get("span").textContent === "新局部" && a === "林", "嵌套回写");
+        const increment = () => qty++;
+        increment();
+        check(get("cv-input-number").value === 4, "let 更新");
+        inner("cv-input-number", "button:last-of-type").click();
+        check(qty === 5, "回调读值");
+        qty = 0;
+        check(get("cv-input-number").value === 0, "脚本赋值");
+        user.name = "王";
+        list[0].label = "改名";
+        check(
+          get("cv-input:last-of-type").value === "王" && get("b").textContent === "改名",
+          "对象和数组",
+        );
+        inner("cv-switch", "button").click();
+        check(enabled === 1, "数字开关打开");
+        inner("cv-switch", "button").click();
+        check(enabled === 0, "数字开关关闭");
+        check(get("#single").checked && get("cv-checkbox").checked, "独立选项初始化");
+        choice = 3;
+        check(!get("#single").checked && !get("cv-checkbox").checked, "动态选项变化");
+        inner("cv-radio-group", "input").click();
+        check(selected === 3 && get("#single").checked, "组内数字值");
+        inner("cv-checkbox", "input").click();
+        check(keys.length === 2 && keys[1] === 3, "数字选项回写数组");
+        waiting = true;
+        check(inner("#report cv-loading", ".mask").textContent.includes("读取报表"), "指令加载文案");
+        waiting = false;
+        check(!get("#report cv-loading") && !get("#report").style.position, "指令回收局部遮罩");
+      } catch (error) {
+        failures.push(error.stack);
+      }
+      get("#result").textContent =
+        "执行 " + count + " 项，失败 " + failures.length + "\n" + failures.join("\n");
+    </script>
+  </body>
+</html>

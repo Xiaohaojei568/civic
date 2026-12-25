@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>时间选择 Time Select · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">start 和 end 指定时段，step 控制相邻选项的间隔。</p>
+    <section data-script="time-select">
+      <h2>固定时间间隔</h2>
+      <template>
+        <cv-time-select start="08:30" step="00:15" end="11:30" v-model="selected"></cv-time-select>
+        <output>当前值 <b v-text="selected"></b></output>
+      </template>
+      <script setup src="./scripts/time-select.js"></script>
+    </section>
+  </main>
+</body>
+</html>

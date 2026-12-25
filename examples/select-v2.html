@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>虚拟化选择器 Virtualized Select · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">传入大量 options 时，滚动列表只渲染视口附近的选项。可键入编号快速查找。</p>
+    <section data-script="select-v2">
+      <h2>一万条选项</h2>
+      <template>
+        <cv-select-v2 v-model="selected" :options="items" filterable clearable placeholder="搜索编号"></cv-select-v2>
+        <output>编号 <b v-text="selected"></b></output>
+      </template>
+      <script setup src="./scripts/select-v2.js"></script>
+    </section>
+  </main>
+</body>
+</html>

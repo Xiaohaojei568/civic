@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>穿梭框 Transfer · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">左侧勾选项目后点右箭头加入，右侧勾选后点左箭头移除。value 保存已选项目的 key。</p>
+    <section data-script="transfer">
+      <h2>成员分配</h2>
+      <template>
+        <cv-transfer :data="members" v-model="selected"></cv-transfer>
+        <output>成员编号 <b v-text="selected"></b></output>
+      </template>
+      <script setup src="./scripts/transfer.js"></script>
+    </section>
+  </main>
+</body>
+</html>

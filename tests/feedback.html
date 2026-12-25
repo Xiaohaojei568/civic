@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>反馈组件行为回归</title>
+<pre id="status">检查中</pre>
+<main style="margin:120px 80px; width:180px;height:42px;transform:translateZ(0);overflow:hidden">
+  <button id="trigger">保存</button>
+  <cv-message v-model="open" :message="text" duration="0" show-close></cv-message>
+  <cv-notification v-model="visible" duration="0" title="进度"><cv-progress percentage="68"></cv-progress></cv-notification>
+</main>
+<script type="module">
+import { message, notify, bindModel, messageBox, loading } from "/src/main.ts";
+import { createApp, h, withDirectives, ref, nextTick } from "vue";
+import { vLoading } from "/src/vue.ts";
+const result = document.querySelector("#status");
+const errors = [];
+let count=0;
+const ok=(condition,label)=>{ count++; if(!condition) errors.push(label); };
+const wait=(ms=30)=>new Promise(r=>setTimeout(r,ms));
+const surface=el=>el.shadowRoot.querySelector(".toast");
+const finish=el=>surface(el)?.getAnimations().forEach(a=>a.finish());
+const rect=el=>{finish(el);return surface(el).getBoundingClientRect()};
+const width=()=>document.documentElement.clientWidth;
+const near=(a,b)=>Math.abs(a-b)<1.1;
+try {
+  const main=document.querySelector("main");
+  const msg=main.querySelector("cv-message"), note=main.querySelector("cv-notification");
+  const {state}=bindModel(main,{open:false,visible:false,text:"保存成功"});
+  const trigger=document.querySelector("#trigger");
+  const before=trigger.getBoundingClientRect();
+  ok(!surface(msg)&&!surface(note),"初始关闭");
+  state.open=state.visible=true;
+  await wait();
+  ok(near(rect(msg).top,16)&&near(rect(msg).left+rect(msg).width/2,width()/2),"声明式消息在视口顶部居中");
+  ok(rect(msg).height<=54 && rect(msg).height>=36,"单行消息高度");
+  ok(near(rect(note).right,width()-16)&&near(rect(note).top,16),"声明式通知在视口右上角");
+  ok(near(before.left,trigger.getBoundingClientRect().left)&&main.scrollWidth===main.clientWidth,"父元素裁剪和布局");
+  ok(note.querySelector("cv-progress").assignedSlot,"通知插槽保留");
+  state.text="完成";
+  ok(surface(msg).textContent.includes("完成"),"显示期间更新内容");
+  surface(msg).querySelector("button").click();
+  note.close();
+  ok(!state.open&&!state.visible,"两类关闭回写");
+  state.open=true;
+  ok(surface(msg),"关闭后重开");
+  state.open=false;
+  const first=message.success({message:"更新成功",duration:0});
+  const second=message.warning({message:"未提交",duration:0});
+  const third=notify({title:"详情",message:"操作完成",duration:0});
+  ok(!surface(first).querySelector("button")&&surface(third).querySelector("button"),"默认关闭按钮");
+  ok(message("默认").duration===3000&&notify("默认").duration===4500,"默认时间");
+  ok(near(rect(first).bottom+16,rect(second).top),"堆叠间距");
+  first.message="这是一条换行信息".repeat(35);
+  await wait(100);
+  ok(near(rect(first).bottom+16,rect(second).top),"高度变化后补位");
+  first.close();
+  ok(near(rect(second).top,16),"移除自动补位");
+  message.closeAll();
+  ok(third.isConnected,"关闭消息不干扰通知");
+  notify.closeAll();
+  for (const placement of ["top","bottom","top-left","top-right","bottom-left","bottom-right"]) {
+    const item=message({placement,message:placement,duration:0,offset:32});
+    const box=rect(item);
+    ok(near(placement.startsWith("top")?box.top:innerHeight-box.bottom,32)&&
+       (placement.endsWith("left")?near(box.left,16):placement.endsWith("right")?near(box.right,width()-16):near(box.left+box.width/2,width()/2)),placement);
+    item.close();
+    if (!placement.includes("-"))continue;
+    const n=notify({position:placement,offset:40,duration:0,message:"test",showClose:false});
+    const b=rect(n);
+    ok(near(placement.startsWith("top")?b.top:innerHeight-b.bottom,56)&&near(placement.endsWith("left")?b.left:width()-b.right,16)&&!surface(n).querySelector("button"),"通知 "+placement);
+    n.close();
+  }
+  const grouped=message({message:"hello",grouping:true,duration:0});
+  const again=message.error({message:"hello",grouping:true,duration:0});
+  ok(grouped===again&&surface(grouped).querySelector("sup")?.textContent==="2","分组消息");
+  const regular=message.success({message:"hello",duration:0});
+  message.closeAll("error");
+  ok(!grouped.isConnected&&regular.isConnected,"按类型关闭");
+  regular.close();
+  let clicks=0,closes=0;
+  const custom=notify({message:()=> "正文",title:"标题",appendTo:"main",customClass:"test",onClick:()=>clicks++,onClose:()=>closes++,duration:0});
+  ok(custom.parentElement===main&&custom.classList.contains("test")&&surface(custom).textContent.includes("正文"),"容器、类、函数内容");
+  surface(custom).click();
+  surface(custom).querySelector("button").click();
+  custom.close();
+  ok(clicks===1&&closes===1&&!custom.isConnected,"关闭和回调各一次");
+  const plain=message("<b>text</b>");
+  const rich=message({message:"<em>text</em>",dangerouslyUseHTMLString:true});
+  ok(surface(plain).textContent.includes("<b>text</b>")&&surface(rich).querySelector("em"),"文本与显式 HTML");
+  document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"}));
+  ok(!plain.isConnected&&!rich.isConnected,"Esc 关闭");
+  const held=notify({message:"暂停",duration:360,progress:{showText:true,color:"red"}});
+  const bar=surface(held).querySelector('[role="progressbar"]');
+  await wait(85);
+  surface(held).dispatchEvent(new Event("mouseenter"));
+  const paused=Number(bar.getAttribute("aria-valuenow"));
+  await wait(410);
+  ok(held.isConnected&&paused<100&&paused===Number(bar.getAttribute("aria-valuenow")),"悬停暂停进度及关闭");
+  const short=notify({duration:75,pauseOnHover:false,progress:true});
+  surface(short).dispatchEvent(new Event("mouseenter"));
+  await wait(140);
+  ok(!short.isConnected,"禁止悬停暂停");
+  surface(held).dispatchEvent(new Event("mouseleave"));
+  await wait(410);
+  ok(!held.isConnected,"恢复倒计时");
+  const float=document.createElement("cv-popover");
+  float.innerHTML='<button slot="reference">打开</button><strong>内容</strong>';
+  float.setAttribute("trigger","contextmenu");
+  float.setAttribute("placement","bottom-end");
+  float.setAttribute("auto-close","120");
+  main.append(float);
+  float.querySelector("button").dispatchEvent(new MouseEvent("contextmenu",{bubbles:true,composed:true}));
+  ok(float.popupVisible&&float.popperRef.dataset.side==="bottom"&&float.querySelector("strong").assignedSlot,"右键、方位与内容");
+  await wait(180);
+  ok(!float.popupVisible,"自动隐藏");
+  float.setAttribute("trigger","focus");
+  float.querySelector("button").focus();
+  ok(float.popupVisible,"聚焦展开");
+  float.disabled=true;
+  ok(!float.popupVisible,"禁用收起");
+  const retained=float.popperRef;
+  ok(retained?.hidden&&!retained.matches(":popover-open"),"Popover 隐藏后离开顶层");
+  float.disabled=false;
+  float.onOpen();
+  ok(float.popperRef===retained&&retained.matches(":popover-open"),"再次打开复用面板");
+  float.hide();
+  float.setAttribute("persistent","false");
+  ok(!float.popperRef,"关闭持久化销毁面板");
+  const anchor=document.querySelector("#trigger");
+  const tip=document.createElement("cv-tooltip");
+  tip.setAttribute("content","提示");
+  tip.setAttribute("virtual-triggering","");
+  tip.setAttribute("focus-on-target","");
+  tip.virtualRef=anchor;
+  main.append(tip);
+  anchor.dispatchEvent(new MouseEvent("mouseenter"));
+  ok(tip.popupVisible&&document.activeElement===anchor&&tip.popperRef.dataset.side==="bottom","外部悬停触发、聚焦与默认方向");
+  ok(near(parseFloat(tip.popperRef.style.top),anchor.getBoundingClientRect().bottom+12),"按外部元素定位");
+  anchor.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"}));
+  ok(!tip.popupVisible&&!tip.popperRef,"虚拟触发器 Esc 关闭");
+  const nextAnchor=document.createElement("button");
+  main.append(nextAnchor);
+  tip.setAttribute("trigger","click");
+  tip.setAttribute("hide-after","0");
+  tip.virtualRef=nextAnchor;
+  anchor.click();
+  ok(!tip.popupVisible,"旧触发器解绑");
+  nextAnchor.click();
+  nextAnchor.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}));
+  ok(tip.popupVisible,"虚拟触发器点击不会触发外部关闭");
+  nextAnchor.click();
+  ok(!tip.popupVisible,"点击切换");
+  tip.remove();
+  nextAnchor.click();
+  ok(!tip.popupVisible,"移除时释放事件");
+  const progress=note.querySelector("cv-progress");
+  progress.color=[{percentage:100,color:"red"},{percentage:70,color:"green"}];
+  progress.format=n=>"完成"+n;
+  ok(progress.shadowRoot.textContent.includes("完成68")&&progress.shadowRoot.querySelector(".progress").style.getPropertyValue("--bar").trim()==="green","分段颜色、格式化");
+  const originalOverflow=document.body.style.overflow;
+  const modal=document.createElement("cv-dialog"), drawer=document.createElement("cv-drawer");
+  modal.setAttribute("open-delay","70");
+  modal.setAttribute("destroy-on-close","");
+  modal.setAttribute("draggable","");
+  drawer.setAttribute("resizable","");
+  drawer.setAttribute("with-header","false");
+  drawer.setAttribute("size","40%");
+  document.body.append(modal,drawer);
+  modal.show();
+  await wait(20);
+  ok(!modal.dialog.open,"延时打开");
+  await wait(90);
+  ok(modal.dialog.open&&document.body.style.overflow==="hidden","打开锁定滚动");
+  drawer.show();
+  await wait();
+  ok(drawer.dialog.open&&!drawer.shadowRoot.querySelector("header")&&drawer.shadowRoot.querySelector(".resize"),"无标题和调整手柄");
+  drawer.close();
+  await wait();
+  ok(document.body.style.overflow==="hidden","嵌套弹层滚动锁");
+  let release;
+  modal.beforeClose=done=>release=done;
+  modal.handleClose();
+  await wait();
+  ok(modal.dialog.open,"关闭钩子拦截");
+  release();
+  await wait();
+  ok(!modal.dialog.open&&!modal.dialog.querySelector(".sheet")&&document.body.style.overflow===originalOverflow,"关闭销毁和解锁");
+  modal.remove();drawer.remove();
+  const legacy=messageBox("保存文件？","确认");
+  await wait();
+  const findBox=()=>document.querySelector("cv-message-box");
+  findBox().dialog.querySelector("footer button").click();
+  ok(await legacy===false,"原有取消返回值");
+  let complete, submits=0;
+  const delayed=messageBox.confirm("提交吗？", {
+    confirmButtonLoadingIcon:"refresh",
+    beforeClose(action,instance,done) {
+      if(action!=="confirm") return done();
+      submits++;
+      instance.confirmButtonLoading=true;
+      instance.confirmButtonText="提交中";
+      complete=done;
+    }
+  });
+  await wait();
+  const submitButton=findBox().dialog.querySelector("footer .primary");
+  submitButton.click();
+  submitButton.click();
+  ok(submitButton.disabled&&submitButton.querySelector(".busy svg")&&submitButton.textContent.trim()==="提交中"&&submits===1,"异步确认显示加载状态并防重复提交");
+  complete();
+  ok(await delayed==="confirm","异步操作完成关闭");
+  const answer=messageBox.prompt("输入编号","校验",{inputPattern:/^\d+$/,inputErrorMessage:"请输入数字",inputValue:"初始内容"});
+  await wait();
+  const box=findBox();
+  const input=box.dialog.querySelector("input");
+  ok(input.value==="初始内容","输入初始值");
+  box.dialog.querySelector("footer .primary").click();
+  ok(box.dialog.open&&box.dialog.querySelector(".invalid")?.textContent==="请输入数字","校验拦截提交");
+  input.value="123";
+  input.dispatchEvent(new Event("input"));
+  box.dialog.querySelector("footer .primary").click();
+  const saved=await answer;
+  ok(saved.action==="confirm"&&saved.value==="123","确认返回输入结果");
+  const dismissed=messageBox.confirm("保存吗？",{distinguishCancelAndClose:true}).catch(reason=>reason);
+  await wait();
+  findBox().dialog.querySelector("header button").click();
+  ok(await dismissed==="close","区分关闭与取消");
+  let allow=false,done=0;
+  const cover=loading({lock:true,beforeClose:()=>allow,closed:()=>done++});
+  await wait();
+  ok(cover===loading()&&cover.shadowRoot.querySelector(".mask").matches(":popover-open"),"全屏加载单例");
+  cover.close();
+  ok(cover.isConnected&&!done,"遮罩关闭拦截");
+  allow=true;cover.close();
+  ok(!cover.isConnected&&done===1&&document.body.style.overflow===originalOverflow,"释放全屏遮罩");
+  const local=loading({target:main,text:"准备中"});
+  ok(local.parentElement===main&&local.shadowRoot.textContent.includes("准备中"),"区域服务");
+  local.close();
+  const shape=loading({
+    target:main,svgViewBox:"0 0 24 24",
+    svg:'<path d="M1 8h4" stroke="currentColor" onload="bad()" /><foreignObject/><circle cx="6" cy="7" r="2" fill="url(#target)"/>',
+  });
+  const svg=shape.shadowRoot.querySelector("svg");
+  ok(svg.getAttribute("viewBox")==="0 0 24 24"&&svg.querySelector("path")&&!svg.querySelector("foreignObject,[onload],circle[fill]"),"自定义加载图标保留几何信息并过滤事件与引用");
+  shape.close();
+  const region=document.createElement("aside");
+  region.innerHTML='<div v-loading.fullscreen.lock="busy" :element-loading-text="label"></div>';
+  document.body.append(region);
+  const service=loading();
+  const binding=bindModel(region,{busy:true,label:"更新"});
+  await wait();
+  const directed=Array.from(document.querySelectorAll("body > cv-loading")).find(node=>node!==service);
+  ok(directed?.shadowRoot.textContent.includes("更新")&&document.body.style.overflow==="hidden","全屏指令及滚动锁");
+  binding.state.label="加载中…";
+  await wait();
+  ok(directed.shadowRoot.textContent.includes("加载中…"),"动态加载提示");
+  binding.destroy();
+  ok(service.isConnected&&!directed.isConnected&&document.body.style.overflow===originalOverflow,"销毁指令时保留其他服务并释放滚动锁");
+  service.close();
+  const busy=ref(true);
+  const app=createApp({
+    render:()=>withDirectives(h("div",{"element-loading-text":"正在读取"}),[[vLoading,busy.value]])
+  });
+  app.mount(region);
+  ok(region.querySelector("cv-loading")?.shadowRoot.textContent.includes("正在读取"),"Vue 指令显示加载遮罩");
+  busy.value=false;
+  await nextTick();
+  ok(!region.querySelector("cv-loading"),"Vue 指令恢复内容");
+  busy.value=true;
+  await nextTick();
+  const vueMask=region.querySelector("cv-loading");
+  app.unmount();
+  ok(vueMask&&!vueMask.isConnected&&!vueMask.activeMask,"Vue 卸载释放指令实例");
+  region.remove();
+} catch (error) {errors.push(error.stack);}
+finally {
+  message.closeAll();notify.closeAll();
+  result.textContent=errors.length?"FAIL "+count+"\n"+errors.join("\n"):"PASS "+count;
+}
+</script>
+</html>

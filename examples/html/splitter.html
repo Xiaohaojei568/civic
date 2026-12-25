@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>分隔面板 Splitter · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-splitter v-model="widths" height="145px">
+      <cv-splitter-panel min="80" style="background: var(--cv-fill-color-light); padding: 18px">
+        文件
+      </cv-splitter-panel>
+      <cv-splitter-panel min="100" style="padding: 18px">拖动中间的分隔条</cv-splitter-panel>
+    </cv-splitter>
+    <output>
+      面板宽度
+      <b v-text="widths"></b>
+    </output>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        widths: ["32%", "68%"],
+      });
+    </script>
+  </body>
+</html>

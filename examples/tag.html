@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>标签 Tag · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">type 切换颜色，effect 控制填充方式。设置 closable 后可以关闭，监听 close 并调用 preventDefault() 可阻止移除。</p>
+    <section data-script="tag">
+      <h2>可关闭的标签</h2>
+      <template>
+        <cv-tag :type="tone" :closable="closable">设计</cv-tag>
+        <cv-tag type="success" effect="dark" :closable="closable">完成</cv-tag>
+        <cv-tag type="warning" effect="plain" round>待确认</cv-tag>
+        <cv-switch v-model="closable" active-text="允许关闭"></cv-switch>
+        <cv-segmented v-model="tone" options='["primary","success","danger"]'></cv-segmented>
+      </template>
+      <script setup src="./scripts/tag.js"></script>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>间距 Space · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">用 size 设置相邻内容的间距，direction 切换排列方向，wrap 允许换行。</p>
+    <section data-script="space">
+      <h2>横向与纵向</h2>
+      <template>
+        <cv-space :size="gap" wrap><cv-button>上一步</cv-button><cv-button type="primary">下一步</cv-button></cv-space>
+        <cv-space direction="vertical" size="small"><cv-tag>未读</cv-tag><cv-tag type="success">完成</cv-tag></cv-space>
+        <label>间距 <cv-input-number v-model="gap" min="0" max="48"></cv-input-number></label>
+      </template>
+      <script setup src="./scripts/space.js"></script>
+    </section>
+  </main>
+</body>
+</html>

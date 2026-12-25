@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>骨架屏 Skeleton · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">rows 控制正文行数，animated 添加渐变动画。将 loading 设置为 false 显示实际内容。</p>
+    <section data-script="skeleton">
+      <h2>切换加载状态</h2>
+      <template>
+        <cv-switch id="busy" v-model="busy" active-text="加载中"></cv-switch>
+        <cv-skeleton :loading="busy" id="skeleton" rows="3" animated><cv-card header="项目周报">已完成本周任务。</cv-card></cv-skeleton>
+      </template>
+      <script setup src="./scripts/skeleton.js"></script>
+    </section>
+  </main>
+</body>
+</html>

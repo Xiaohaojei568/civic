@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>级联选择器 Cascader · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-cascader v-model="path" :options="items" filterable clearable></cv-cascader>
+    <output>
+      路径
+      <span v-text="path"></span>
+    </output>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        items: [
+          {
+            id: 1,
+            label: "产品组",
+            children: [
+              { id: 11, label: "体验设计" },
+              { id: 12, label: "研发" },
+            ],
+          },
+          {
+            id: 2,
+            label: "运营组",
+            children: [
+              { id: 21, label: "内容运营" },
+              { id: 22, label: "用户研究" },
+            ],
+          },
+        ],
+        path: [],
+      });
+    </script>
+  </body>
+</html>

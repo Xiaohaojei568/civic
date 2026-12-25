@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>消息弹出框 Message Box · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">messageBox() 返回 Promise，取消时结果为 false。第三个参数支持 confirm、alert、prompt。</p>
+    <section data-script="message-box-inline">
+      <h2>控制显示与内容</h2>
+      <template>
+        <cv-button type="primary" id="open">显示确认框</cv-button>
+        <cv-input v-model="content" label="消息内容" placeholder="消息内容" clearable></cv-input>
+        <cv-message-box v-model="open" :message="content" title="保存草稿"></cv-message-box>
+        <output>当前可见 <b v-text="open"></b></output>
+      </template>
+      <script setup src="./scripts/message-box-inline.js"></script>
+    </section>
+    <section data-script="message-box">
+      <h2>确认操作</h2>
+      <template>
+        <cv-button id="ask">显示确认框</cv-button>
+        <output v-text="status"></output>
+        <cv-input v-model="content" label="自定义内容" placeholder="自定义内容" clearable></cv-input>
+      </template>
+      <script setup src="./scripts/message-box.js"></script>
+    </section>
+  </main>
+</body>
+</html>

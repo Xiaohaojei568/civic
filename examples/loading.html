@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>加载 Loading · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">将内容放入组件即可显示遮罩。loading 为 false 时关闭，fullscreen 可覆盖整个视口。</p>
+    <section data-script="loading">
+      <h2>区域加载</h2>
+      <template>
+        <cv-switch id="toggle" active-text="显示加载层" v-model="busy"></cv-switch>
+        <cv-loading v-model="busy" id="area" text="正在读取…">
+          <cv-card><div style="height:105px">内容已就绪</div></cv-card>
+        </cv-loading>
+      </template>
+      <script setup src="./scripts/loading.js"></script>
+    </section>
+  </main>
+</body>
+</html>

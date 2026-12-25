@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>漫游式引导 Tour · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">为步骤指定 target 选择器和说明。调用 start() 进入引导，finish 在最后一步完成时触发。</p>
+    <section data-script="tour">
+      <h2>两步引导</h2>
+      <template>
+        <cv-button id="create">新建项目</cv-button>
+        <cv-button id="share">邀请成员</cv-button>
+        <cv-button type="primary" id="begin">开始引导</cv-button>
+        <cv-tour id="tour" v-model="show">
+          <cv-tour-step target="#create" title="创建项目">先选择一个模板。</cv-tour-step>
+          <cv-tour-step target="#share" title="添加成员">邀请协作者加入项目。</cv-tour-step>
+        </cv-tour>
+        <output>引导中 <b v-text="show"></b></output>
+      </template>
+      <script setup src="./scripts/tour.js"></script>
+    </section>
+  </main>
+</body>
+</html>

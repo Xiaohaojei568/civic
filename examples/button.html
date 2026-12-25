@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>按钮 Button · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">用于触发保存、删除、提交等操作。先选择按钮的外观，再按需要添加图标或加载状态。</p>
+    <section data-script="button-basic">
+      <h2>动态切换按钮状态</h2>
+      <template>
+        <cv-button :type="tone" :loading="busy" :disabled="locked" icon="check">保存项目</cv-button>
+        <cv-segmented v-model="tone" options='["primary","success","danger"]'></cv-segmented>
+        <cv-switch v-model="busy" active-text="加载"></cv-switch>
+        <cv-switch v-model="locked" active-text="禁用"></cv-switch>
+      </template>
+      <script setup src="./scripts/button-basic.js"></script>
+    </section>
+    <section data-script="button-2">
+      <h2>比较各类按钮外观</h2>
+      <template>
+        <cv-switch v-model="size" active-value="small" inactive-value="default" active-text="小号按钮"></cv-switch>
+        <div class="demo-line">
+           <b>基础</b>
+           <cv-button :size="size">默认按钮</cv-button>
+           <cv-button :size="size" type="primary">主要按钮</cv-button>
+           <cv-button :size="size" type="success">成功按钮</cv-button>
+           <cv-button :size="size" type="info">信息按钮</cv-button>
+           <cv-button :size="size" type="warning">警告按钮</cv-button>
+           <cv-button :size="size" type="danger">危险按钮</cv-button>
+        </div>
+        <div class="demo-line">
+           <b>朴素</b>
+           <cv-button :size="size" plain>默认按钮</cv-button>
+           <cv-button :size="size" type="primary" plain>主要按钮</cv-button>
+           <cv-button :size="size" type="success" plain>成功按钮</cv-button>
+           <cv-button :size="size" type="info" plain>信息按钮</cv-button>
+           <cv-button :size="size" type="warning" plain>警告按钮</cv-button>
+           <cv-button :size="size" type="danger" plain>危险按钮</cv-button>
+        </div>
+        <div class="demo-line">
+           <b>圆角</b>
+           <cv-button :size="size" round>默认按钮</cv-button>
+           <cv-button :size="size" type="primary" round>主要按钮</cv-button>
+           <cv-button :size="size" type="success" round>成功按钮</cv-button>
+           <cv-button :size="size" type="info" round>信息按钮</cv-button>
+           <cv-button :size="size" type="warning" round>警告按钮</cv-button>
+           <cv-button :size="size" type="danger" round>危险按钮</cv-button>
+        </div>
+        <div class="demo-line">
+           <b>虚线</b>
+           <cv-button :size="size" dashed>默认按钮</cv-button>
+           <cv-button :size="size" type="primary" dashed>主要按钮</cv-button>
+           <cv-button :size="size" type="success" dashed>成功按钮</cv-button>
+           <cv-button :size="size" type="info" dashed>信息按钮</cv-button>
+           <cv-button :size="size" type="warning" dashed>警告按钮</cv-button>
+           <cv-button :size="size" type="danger" dashed>危险按钮</cv-button>
+        </div>
+        <div class="demo-line">
+           <b>文字</b>
+           <cv-button :size="size" text>默认按钮</cv-button>
+           <cv-button :size="size" type="primary" text>主要按钮</cv-button>
+           <cv-button :size="size" type="success" text>成功按钮</cv-button>
+           <cv-button :size="size" type="info" text>信息按钮</cv-button>
+           <cv-button :size="size" type="warning" text>警告按钮</cv-button>
+           <cv-button :size="size" type="danger" text>危险按钮</cv-button>
+        </div>
+        <div class="demo-line">
+           <b>链接</b>
+           <cv-button :size="size" link>默认按钮</cv-button>
+           <cv-button :size="size" type="primary" link>主要按钮</cv-button>
+           <cv-button :size="size" type="success" link>成功按钮</cv-button>
+           <cv-button :size="size" type="info" link>信息按钮</cv-button>
+           <cv-button :size="size" type="warning" link>警告按钮</cv-button>
+           <cv-button :size="size" type="danger" link>危险按钮</cv-button>
+        </div>
+        <div class="demo-line">
+           <b>禁用</b>
+           <cv-button :size="size" disabled>默认按钮</cv-button>
+           <cv-button :size="size" type="primary" disabled>主要按钮</cv-button>
+           <cv-button :size="size" type="success" disabled>成功按钮</cv-button>
+           <cv-button :size="size" type="info" disabled>信息按钮</cv-button>
+           <cv-button :size="size" type="warning" disabled>警告按钮</cv-button>
+           <cv-button :size="size" type="danger" disabled>危险按钮</cv-button>
+        </div>
+      </template>
+      <script setup src="./scripts/button-2.js"></script>
+    </section>
+    <section data-script="button-3">
+      <h2>尺寸与图标</h2>
+      <template>
+        <cv-segmented v-model="symbol" options='["search","edit","star"]'></cv-segmented>
+        <div class="demo-line">
+           <b>尺寸</b>
+           <cv-button size="large" type="primary" :icon="symbol">大号按钮</cv-button>
+           <cv-button type="primary" :icon="symbol">默认按钮</cv-button>
+           <cv-button size="small" type="primary" :icon="symbol">小号按钮</cv-button>
+           <cv-button auto-insert-space>确认</cv-button>
+        </div>
+        <div class="demo-line">
+           <b>图标</b>
+           <cv-button circle :icon="symbol" :aria-label="symbol"></cv-button>
+           <cv-button circle type="primary" icon="edit" aria-label="编辑"></cv-button>
+           <cv-button circle type="success" icon="check" aria-label="确认"></cv-button>
+           <cv-button circle type="danger" icon="delete" aria-label="删除"></cv-button>
+           <cv-button icon="download">下载</cv-button>
+           <cv-button><span slot="icon">★</span>收藏</cv-button>
+        </div>
+      </template>
+      <script setup src="./scripts/button-3.js"></script>
+    </section>
+    <section data-script="button">
+      <h2>状态与自定义颜色</h2>
+      <template>
+        <div class="demo-line">
+           <b>加载</b>
+           <cv-button loading type="primary">加载中</cv-button>
+           <cv-button loading><span slot="loading">◷</span>等待中</cv-button>
+           <cv-button id="save" :loading="saving" v-text="label" type="success" icon="check"></cv-button>
+        </div>
+        <div class="demo-line">
+           <b>自定义</b><cv-color-picker v-model="accent"></cv-color-picker>
+           <cv-button :color="accent">自定义颜色</cv-button>
+           <cv-button :color="accent" plain>朴素</cv-button>
+           <cv-button :color="accent" text bg>带背景文字</cv-button>
+           <cv-button :color="accent" link>链接</cv-button>
+        </div>
+      </template>
+      <script setup src="./scripts/button.js"></script>
+    </section>
+    <section data-script="button-5">
+      <h2>动态排列按钮组</h2>
+      <template>
+        <cv-segmented v-model="direction" options='["horizontal","vertical"]'></cv-segmented>
+        <div class="demo-line">
+           <b>组合</b>
+           <cv-button-group :direction="direction" type="primary">
+             <cv-button icon="arrow-left">上一页</cv-button>
+             <cv-button>下一页 <cv-icon name="arrow-right"></cv-icon></cv-button>
+           </cv-button-group>
+           <cv-button-group :direction="direction">
+             <cv-button icon="edit">编辑</cv-button>
+             <cv-button icon="download">下载</cv-button>
+             <cv-button icon="delete">删除</cv-button>
+           </cv-button-group>
+           <cv-button-group :direction="direction" size="small">
+             <cv-button>上移</cv-button>
+             <cv-button>下移</cv-button>
+           </cv-button-group>
+        </div>
+      </template>
+      <script setup src="./scripts/button-5.js"></script>
+    </section>
+  </main>
+</body>
+</html>
+

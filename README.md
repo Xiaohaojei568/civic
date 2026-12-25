@@ -1,0 +1,246 @@
+# Civic UI
+
+Civic UI 是一套基于 Web Components 的浏览器端组件库。它提供表单、表格、树形控件、导航、弹窗和图标，支持原生 HTML、Vue 3 和 React 19。组件自带 TypeScript 类型声明。
+
+## 安装
+
+```sh
+npm install civicui
+```
+
+使用 pnpm 的项目可执行 `pnpm add civicui`。按项目类型选择一个入口，并在应用入口引入一次 `civicui/style.css`。
+
+| 项目 | 组件入口 | 运行条件 |
+| --- | --- | --- |
+| 原生 HTML / JavaScript | `civicui`，标签使用 `<cv-input>` | 现代浏览器，无需安装 Vue 或 React |
+| Vue | `civicui/vue`，组件使用 `<CvInput>` | Vue 3.5 及以上的 3.x 版本 |
+| React | `civicui/react`，组件使用 `<CvInput>` | React 19 |
+
+## 全量引入与按需引入
+
+全量入口会注册全部自定义元素。Vue 和 React 项目即使只从全量入口导入一个组件，也会执行全部注册。要减少首屏加载，使用下表中的按需路径，并移除同一应用里的全量入口。两种方式共用 `civicui/style.css`。
+
+| 环境 | 全量引入 | 按需引入按钮 |
+| --- | --- | --- |
+| HTML / JavaScript | `import "civicui"` | `import "civicui/components/button"` |
+| Vue | `import { CvButton } from "civicui/vue"` | `import { CvButton } from "civicui/vue/button"` |
+| React | `import { CvButton } from "civicui/react"` | `import { CvButton } from "civicui/react/button"` |
+
+按需路径按组件分组。数字输入框的路径末尾是 `input-number`，表单和表单项共用 `form`。例如 Vue 可以写 `import { CvForm, CvFormItem } from "civicui/vue/form"`。组件会加载所需的共享模块。安装包本身包含全部可用的入口。
+
+## 快速上手
+
+下面三个示例实现同一个部门查询页面。选择与你的项目对应的一段即可。输入“测试”后，表格只显示测试部门的 24 人。点击输入框中的清空按钮，恢复全部数据。
+
+### 原生 HTML
+
+将以下内容保存为 Vite 项目的 `index.html`，用开发服务器打开。入口模块会注册 `cv-` 标签。原生事件监听器通过 `event.detail` 读取输入值。
+
+```html
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>部门查询</title>
+  </head>
+  <body>
+    <cv-input id="search" placeholder="部门或人数" clearable></cv-input>
+    <cv-table id="departments"></cv-table>
+    <script type="module">
+      import "civicui";
+      import "civicui/style.css";
+
+      const search = document.querySelector("#search");
+      const table = document.querySelector("#departments");
+      table.columns = [
+        { prop: "name", label: "部门" },
+        { prop: "count", label: "人数" }
+      ];
+      table.data = [
+        { name: "开发", count: 35 },
+        { name: "测试", count: 24 }
+      ];
+      search.addEventListener("input", (event) => {
+        table.setAttribute("filter-text", event.detail);
+      });
+    </script>
+  </body>
+</html>
+```
+
+**按需使用**　保留样式导入，将 `import "civicui";` 换成以下两行。
+
+```js
+import "civicui/components/input";
+import "civicui/components/table";
+```
+
+**静态网站接入**　将 `node_modules/civicui/` 根目录的所有 `.js` 文件和 `style.css` 复制到网站的 `/civic-ui/` 目录。按需引入时一并复制 `components/` 目录。将样式导入换成 `<head>` 中的 `<link rel="stylesheet" href="/civic-ui/style.css">`。全量使用 `import "/civic-ui/index.js";`，按需使用 `import "/civic-ui/components/input.js";` 和 `import "/civic-ui/components/table.js";`。通过 HTTP 服务打开页面。
+
+### Vue 3
+
+将以下内容放入 `App.vue`。使用 `v-model` 接收输入值，通过 `:filter-text` 把关键词传给表格。
+
+```vue
+<script setup>
+import { ref } from "vue";
+import { CvInput, CvTable } from "civicui/vue";
+import "civicui/style.css";
+
+const keyword = ref("");
+const columns = [
+  { prop: "name", label: "部门" },
+  { prop: "count", label: "人数" }
+];
+const rows = [
+  { name: "开发", count: 35 },
+  { name: "测试", count: 24 }
+];
+</script>
+
+<template>
+  <CvInput v-model="keyword" placeholder="部门或人数" clearable />
+  <CvTable :data="rows" :columns="columns" :filter-text="keyword" />
+</template>
+```
+
+**按需使用**　将来自 `civicui/vue` 的导入换成以下两行。保留 `ref`、样式和模板。
+
+```js
+import { CvInput } from "civicui/vue/input";
+import { CvTable } from "civicui/vue/table";
+```
+
+### React 19
+
+将以下内容放入 `App.jsx`。使用 `value` 和 `onValueChange` 管理输入值，组件属性使用驼峰命名。
+
+```jsx
+import { useState } from "react";
+import { CvInput, CvTable } from "civicui/react";
+import "civicui/style.css";
+
+const columns = [
+  { prop: "name", label: "部门" },
+  { prop: "count", label: "人数" }
+];
+const rows = [
+  { name: "开发", count: 35 },
+  { name: "测试", count: 24 }
+];
+
+export default function App() {
+  const [keyword, setKeyword] = useState("");
+  return (
+    <>
+      <CvInput value={keyword} onValueChange={setKeyword}
+        placeholder="部门或人数" clearable />
+      <CvTable data={rows} columns={columns} filterText={keyword} />
+    </>
+  );
+}
+```
+
+**按需使用**　将来自 `civicui/react` 的导入换成以下两行。保留 `useState`、样式和 JSX。
+
+```js
+import { CvInput } from "civicui/react/input";
+import { CvTable } from "civicui/react/table";
+```
+
+## 常用接口速查
+
+| 需求 | 原生 HTML / JavaScript | Vue | React |
+| --- | --- | --- | --- |
+| 监听输入 | `input` 事件的 `event.detail` | `v-model="text"` | `value={text} onValueChange={setText}` |
+| 传入选项 | `select.options = items` | `:options="items"` | `options={items}` |
+| 传入表格数据 | `table.data = rows` | `:data="rows"` | `data={rows}` |
+| 修改按钮外观 | `type="primary"` | `type="primary"` | `type="primary"` |
+| 提交表单 | `native-type="submit"` | `native-type="submit"` | `nativeType="submit"` |
+| 调用输入框方法 | `input.focus()` | `inputRef.value.el.focus()` | `inputRef.current.focus()` |
+
+原生标签使用完整的起止标签，例如 `<cv-input></cv-input>`。数组和对象建议直接赋给元素属性，更新时传入新数组。按钮默认的原生类型为 `button`。
+
+### 原生页面的双向绑定
+
+多个组件需要共享状态时，在一个容器上调用一次 `bindModel`。它会连接容器内的输入框、显示文本和动态属性。`v-model` 和 `v-module` 都支持双向绑定。
+
+```html
+<div id="profile">
+  <cv-input v-model="name" placeholder="姓名" clearable></cv-input>
+  <p>姓名预览　<span v-text="name"></span></p>
+</div>
+<script type="module">
+  import { bindModel } from "civicui";
+  import "civicui/style.css";
+
+  const profile = bindModel("#profile", { name: "小林" });
+  // 修改 profile.state.name 可同步更新输入框与预览。
+  // 移除整个容器前调用 profile.destroy() 释放监听器。
+</script>
+```
+
+### 消息与通知
+
+保存成功等简短反馈可使用顶部消息。需要标题或持续显示时，可以使用右上角通知。三个 JavaScript 入口都导出 `message` 和 `notify`。
+
+```js
+import { message, notify } from "civicui";
+
+message.success("保存成功");
+
+const notice = notify({
+  title: "导出完成",
+  message: "报表已生成，可前往下载中心查看。",
+  type: "success",
+  duration: 0
+});
+// duration 为 0 时持续显示，可通过 notice.close() 关闭。
+```
+
+### 主题与图标
+
+在父容器上设置 CSS 变量即可调整局部主题。全量入口包含图标。按需使用时，原生项目引入 `civicui/components/icon` 后即可使用 `<cv-icon name="search"></cv-icon>`，框架项目从 `civicui/vue/icon` 或 `civicui/react/icon` 导入 `CvIcon`。
+
+```css
+.department-page {
+  --cv-color-primary: #3157c9;
+  --cv-border-radius-base: 6px;
+  --cv-component-size: 36px;
+}
+```
+
+## 常见问题
+
+| 现象 | 处理方式 |
+| --- | --- |
+| 组件已显示，颜色或间距异常 | 检查公共样式 `civicui/style.css` 是否已加载。 |
+| 静态页面提示无法解析 `civicui` | 参考“静态网站接入”，改用浏览器可访问的模块路径，并保留同目录的共享 JS 文件。 |
+| 原生 HTML 写了 `v-model` 后没有更新 | 使用 `bindModel` 连接容器，或直接监听组件事件。浏览器不会自行编译 `<script setup>`。 |
+| 服务端出现 `HTMLElement is not defined` | 在客户端挂载阶段动态导入组件库。该版本需要浏览器 DOM。 |
+| 提示自定义标签重复注册 | 确保同一页面只加载一份组件库，避免同时引用静态副本和 npm 入口。 |
+
+<!-- repository -->
+
+## 项目文档与本地开发
+
+| 我想了解 | 入口 |
+| --- | --- |
+| 各组件的属性、默认值、事件、方法与插槽 | [组件 API 索引](docs/api/README.md) |
+| 各组件的实际用法 | [示例索引](docs/EXAMPLES.md) · [HTML](examples/html/start.html) · [Vue](examples/vue/start.vue) · [React](examples/react/start.jsx) |
+| 本地示例中的脚本简写、开发规范、回归测试和打包 | [开发手册](docs/DEVELOPMENT.md) |
+| 从 Element Plus 迁移前的接口核对 | [逐组件差异清单](docs/COMPATIBILITY.md) |
+
+在仓库根目录依次运行 `pnpm install --frozen-lockfile` 和 `pnpm dev`，访问终端显示的地址。组件导航支持名称搜索，示例页可切换 HTML、Vue 和 React。在原生 HTML 选项中，可以复制无需项目编译插件的完整页面。
+
+| 命令 | 输出 |
+| --- | --- |
+| `pnpm run build` | 检查类型并生成 `dist/` 组件包 |
+| `pnpm run pack:prod` | 重新构建并在根目录生成 `civicui-版本号.tgz`，全程不上传 |
+| `pnpm run pack:check` | 查看当前 `dist/` 将包含的文件及体积 |
+| `pnpm run build:site` | 构建配套文档站到 `site-dist/` |
+| `pnpm run build:icons` | 生成独立图标库到 `icons-dist/` |
+| `pnpm run docs:check` | 校验示例、API 和文档是否一致 |
+
+根项目保留 `private: true`。npm 发布使用构建后的压缩包，文档站、测试和独立 SVG 集单独交付。

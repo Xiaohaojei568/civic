@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>日期选择器面板 Date Picker Panel · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">直接显示月视图。选择日期触发 change，切换月份触发 panel-change。</p>
+    <section data-script="date-picker-panel">
+      <h2>日期面板</h2>
+      <template>
+        <cv-date-picker-panel v-model="date"></cv-date-picker-panel>
+        <output v-text="date"></output>
+      </template>
+      <script setup src="./scripts/date-picker-panel.js"></script>
+    </section>
+  </main>
+</body>
+</html>

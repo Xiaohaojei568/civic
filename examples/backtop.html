@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>回到顶部 Backtop · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">滚动指定区域，超过 visibility-height 的距离后，页面右下角会出现回到顶部按钮。</p>
+    <section data-script="backtop">
+      <h2>指定滚动容器</h2>
+      <template>
+        <div id="scroll" style="height:180px;overflow:auto;width:100%">
+          <p style="height:560px;background:linear-gradient(transparent,#9bbefe)">在此区域向下滚动</p>
+          到底了
+        </div>
+        <cv-backtop :right="right" target="#scroll" visibility-height="60"></cv-backtop>
+        <label>按钮距右侧 <cv-input-number v-model="right" min="10" max="160"></cv-input-number></label>
+      </template>
+      <script setup src="./scripts/backtop.js"></script>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>回到顶部 Backtop · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="scroll" style="height: 180px; overflow: auto; width: 100%">
+      <p style="height: 560px; background: linear-gradient(transparent, #9bbefe)">
+        在此区域向下滚动
+      </p>
+      到底了
+    </div>
+    <cv-backtop :right="right" target="#scroll" visibility-height="60"></cv-backtop>
+    <label>
+      按钮距右侧
+      <cv-input-number v-model="right" min="10" max="160"></cv-input-number>
+    </label>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        right: 40,
+      });
+    </script>
+  </body>
+</html>

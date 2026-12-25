@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>排版 Typography · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div>
+      <cv-typography :size="size" weight="700">页面标题</cv-typography>
+      <br />
+      <cv-typography size="18" weight="600">小节标题</cv-typography>
+      <br />
+      <cv-typography size="14" line-height="2">清晰的字号与行距让长段落更易阅读。</cv-typography>
+    </div>
+    <label>
+      标题字号
+      <cv-input-number v-model="size" min="16" max="48"></cv-input-number>
+    </label>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        size: 26,
+      });
+    </script>
+  </body>
+</html>

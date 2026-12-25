@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>按钮 Button · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-button :type="tone" :loading="busy" :disabled="locked" icon="check">保存项目</cv-button>
+    <cv-segmented v-model="tone" options='["primary","success","danger"]'></cv-segmented>
+    <cv-switch v-model="busy" active-text="加载"></cv-switch>
+    <cv-switch v-model="locked" active-text="禁用"></cv-switch>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        tone: "primary",
+        busy: false,
+        locked: false,
+      });
+    </script>
+  </body>
+</html>

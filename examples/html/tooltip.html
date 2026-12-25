@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>文字提示 Tooltip · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-tooltip content="下载本地副本" v-model:visible="open" :placement="placement">
+      <cv-button icon="download">下载</cv-button>
+    </cv-tooltip>
+    <cv-tooltip content="下方提示" placement="bottom">
+      <cv-button>悬停查看</cv-button>
+    </cv-tooltip>
+    <cv-segmented v-model="placement" options='["top","right","bottom","left"]'></cv-segmented>
+    <output>
+      第一条提示可见
+      <b v-text="open"></b>
+    </output>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        open: false,
+        placement: "top",
+      });
+    </script>
+  </body>
+</html>

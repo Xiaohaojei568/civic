@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>快速上手 · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail quick-start">
+    <p class="intro">选择项目环境，安装 Civic UI，再用一个数量选择器验证引入和数据绑定。</p>
+    <div id="getting-started"></div>
+    <details class="advanced-setup">
+      <summary>进阶用法 · 本仓库的 HTML 脚本简写</summary>
+      <p>下方示例依赖本仓库的 Vite 编译插件。使用 npm 包时，请优先使用上面的标准写法。</p>
+    <section data-script="start">
+      <h2>只需声明一个变量</h2>
+      <template>
+        <cv-input v-model="a" placeholder="输入你的名字"></cv-input>
+        <output>你好，<b v-text="a"></b></output>
+      </template>
+      <script setup src="./scripts/start.js"></script>
+    </section>
+    <section data-script="start-select">
+      <h2>读取值与监听事件</h2>
+      <template>
+        <cv-select id="fruit" v-model="fruit" :options="items"></cv-select>
+        <output v-text="fruit"></output>
+      </template>
+      <script setup src="./scripts/start-select.js"></script>
+    </section>
+    <section id="models" data-script="start-model">
+      <h2>多个组件共享状态</h2>
+      <p>拖动滑块或修改数字，进度条会同步更新。锁定后输入控件会禁用，点击预览可查看项目名称和进度。<code>v-module</code> 和 <code>v-model</code> 都能双向绑定，<code>:属性名</code> 单向传值，<code>v-text</code> 显示文本。脚本中需要重新赋值的变量用 <code>let</code> 声明。</p>
+      <template>
+        <div id="project" style="display:grid;gap:18px;width:min(100%,520px)">
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <cv-input v-module="project.name" :disabled="locked" placeholder="项目名称"></cv-input>
+            <cv-switch v-model="locked" active-text="锁定"></cv-switch>
+          </div>
+          <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+            <cv-slider v-module="progress" :disabled="locked"></cv-slider>
+            <cv-input-number min="0" max="100" v-model.number="progress" :disabled="locked"></cv-input-number>
+          </div>
+          <cv-progress :percentage="progress"></cv-progress>
+          <div>
+            <cv-button type="primary" icon="eye" id="preview">预览</cv-button>
+            <cv-button icon="refresh" id="reset">重置</cv-button>
+          </div>
+          <cv-dialog title="项目预览" v-model="visible">
+            <strong v-text="project.name"></strong> 已完成 <span v-text="progress"></span>%
+          </cv-dialog>
+        </div>
+      </template>
+      <script setup src="./scripts/start-model.js"></script>
+    </section>
+    </details>
+  </main>
+</body>
+</html>
+

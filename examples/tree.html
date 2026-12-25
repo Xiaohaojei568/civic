@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>树形控件 Tree · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">用 data 设置父子节点。show-checkbox 开启勾选，点击父节点可展开或收起。filter() 按标签筛选。</p>
+    <section data-script="tree">
+      <h2>勾选与筛选</h2>
+      <template>
+        <cv-input id="find" v-model="search" placeholder="输入部门名称" clearable></cv-input>
+        <cv-tree id="tree" :data="nodes" v-model="keys" show-checkbox default-expand-all></cv-tree>
+        <output>勾选编号 <b v-text="keys"></b></output>
+      </template>
+      <script setup src="./scripts/tree.js"></script>
+    </section>
+  </main>
+</body>
+</html>

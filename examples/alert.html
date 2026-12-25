@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>提示 Alert · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">type 选择消息类型。show-icon 显示图标，closable 设置为 false 后隐藏关闭按钮。</p>
+    <section data-script="alert">
+      <h2>状态提示</h2>
+      <template>
+        <cv-alert type="success" title="保存成功" :closable="closable" :show-icon="icons"></cv-alert>
+        <cv-alert type="warning" title="请检查表单" description="请填写所有必填字段。" :show-icon="icons"></cv-alert>
+        <cv-alert type="error" title="连接失败" closable="false" :show-icon="icons"></cv-alert>
+        <cv-switch v-model="icons" active-text="显示图标"></cv-switch>
+        <cv-switch v-model="closable" active-text="允许关闭第一条"></cv-switch>
+      </template>
+      <script setup src="./scripts/alert.js"></script>
+    </section>
+  </main>
+</body>
+</html>

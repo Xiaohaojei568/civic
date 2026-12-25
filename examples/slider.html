@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>滑块 Slider · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">拖动滑块或使用键盘调整数值。range 用上下两个滑块分别设置下限和上限。</p>
+    <section data-script="slider">
+      <h2>数值与区间</h2>
+      <template>
+        <cv-slider v-model="value" step="5" show-input></cv-slider>
+        <cv-slider range v-model="range"></cv-slider>
+        <output>区间 <b v-text="range"></b></output>
+      </template>
+      <script setup src="./scripts/slider.js"></script>
+    </section>
+    <section data-script="slider-model">
+      <h2>动态绑定</h2>
+      <template>
+        <div id="slider-model" style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;max-width:100%">
+          <cv-slider v-module="amount">
+          </cv-slider><cv-progress :percentage="amount"></cv-progress>
+        </div>
+      </template>
+      <script setup src="./scripts/slider-model.js"></script>
+    </section>
+  </main>
+</body>
+</html>

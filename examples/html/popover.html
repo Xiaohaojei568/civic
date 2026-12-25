@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>弹出框 Popover · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-popover v-model:visible="open" title="成员信息" trigger="click" placement="bottom">
+      <cv-button slot="reference">查看成员</cv-button>
+      <div slot="content">
+        <b v-text="name"></b>
+        · 产品设计师
+      </div>
+    </cv-popover>
+    <cv-input v-model="name" label="成员姓名" placeholder="成员姓名" clearable></cv-input>
+    <output>
+      浮层可见
+      <b v-text="open"></b>
+    </output>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        open: false,
+        name: "林澄",
+      });
+    </script>
+  </body>
+</html>

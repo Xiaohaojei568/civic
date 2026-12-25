@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>提及 Mention · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">输入 @ 后筛选候选项，按上下键切换并按回车插入，也可以直接点击候选项。</p>
+    <section data-script="mention">
+      <h2>提及成员</h2>
+      <template>
+        <cv-mention placeholder="输入 @ 选择成员" v-model="text" :options="items"></cv-mention>
+        <output>输入内容 <b v-text="text"></b></output>
+      </template>
+      <script setup src="./scripts/mention.js"></script>
+    </section>
+  </main>
+</body>
+</html>

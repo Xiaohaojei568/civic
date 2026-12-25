@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>全局配置 Config Provider · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-config-provider :color="color" :size="size" :disabled="locked">
+      <cv-space wrap>
+        <cv-input placeholder="大号输入框"></cv-input>
+        <cv-button type="primary">保存</cv-button>
+      </cv-space>
+    </cv-config-provider>
+    <cv-config-provider disabled><cv-input placeholder="此处禁用"></cv-input></cv-config-provider>
+    <cv-color-picker v-model="color"></cv-color-picker>
+    <cv-segmented v-model="size" options='["small","default","large"]'></cv-segmented>
+    <cv-switch v-model="locked" active-text="整体禁用"></cv-switch>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        color: "#6953ce",
+        size: "large",
+        locked: false,
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>Civic UI 示例回归</title>
+    <style>
+      body {
+        font: 15px system-ui;
+        margin: 30px;
+      }
+      iframe {
+        border: 0;
+        position: absolute;
+        width: 1050px;
+        height: 800px;
+        left: -2000px;
+      }
+      pre {
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>示例回归测试</h1>
+    <progress id="progress"></progress>
+    <pre id="results"></pre>
+    <script type="module">
+      import {checkUsage, checkGuide} from "./usage.js";
+      const native = new URLSearchParams(location.search).has("native");
+      let nativeCount=0;
+      async function replayNative(cell){
+        cell.querySelector(".source-choices button:last-child").click();
+        await tick();
+        const content=cell.querySelector(".snippet").textContent;
+        const name=cell.querySelector("h2").textContent;
+        expect(content.startsWith("<!doctype html>"),name+" 原生 HTML 切换");
+        const frame=document.createElement("iframe");
+        try {
+          const ready=new Promise(resolve=>frame.onload=resolve);
+          frame.srcdoc=content.replace("<head>",'<head><script>window.errors=[];window.addEventListener("error",e=>{if(e instanceof ErrorEvent)errors.push(e.message)})<\/script>');
+          document.body.append(frame);
+          await ready;
+          const doc=frame.contentDocument;
+          expect(!frame.contentWindow.errors.length,name+" 原生 HTML "+frame.contentWindow.errors);
+          expect([...doc.body.querySelectorAll("*")].some(el=>el.shadowRoot),name+" 原生 HTML 挂载");
+          const expected=cell.querySelector(".variant-preview > output");
+          if(expected) expect(doc.querySelector("body > output")?.textContent===expected.textContent,name+" 原生 HTML 绑定");
+          nativeCount++;
+        }finally{
+          frame.remove();
+          cell.querySelector(".source-choices button:first-child").click();
+          await tick();
+          cell.querySelector('.code-bar button[aria-expanded="true"]').click();
+        }
+      }
+      const home = await load("/");
+      const paths = [...home.contentDocument.querySelectorAll("article a:first-child")].map(
+        (a) => a.pathname,
+      );
+      const apiLinks = [...home.contentDocument.querySelectorAll("article .api-link")].map(
+        (a) => a.pathname + a.hash,
+      );
+      home.remove();
+      const failures = [];
+      const testSnippets = new URLSearchParams(location.search).has("snippets");
+      let copied = 0;
+      let checks = 0,
+        done = 0;
+      function expect(pass, label) {
+        checks++;
+        if (!pass) throw Error(label);
+      }
+      function load(url) {
+        return new Promise((resolve) => {
+          const frame = document.createElement("iframe");
+          frame.src = url;
+          frame.onload = () => resolve(frame);
+          document.body.append(frame);
+        });
+      }
+      // 暂不执行模块，在解析完正文、触发 DOMContentLoaded 之前检查首屏。
+      async function checkFirstPaint() {
+        const frame = document.createElement("iframe");
+        try {
+          const response = await fetch("/examples/slider.html");
+          const page = new DOMParser().parseFromString(await response.text(), "text/html");
+          page.querySelectorAll('script[type="module"],link[rel="modulepreload"]').forEach(el => el.remove());
+          const probe = page.createElement("script");
+          probe.textContent = `
+            const root = document.documentElement;
+            const sample = document.querySelector("#variants h2");
+            root.dataset.firstSample = getComputedStyle(sample).visibility;
+            root.dataset.firstTheme = root.classList.contains("dark") ? "dark" : "light";
+            root.dataset.firstBackground = getComputedStyle(root).getPropertyValue("--paper");
+          `;
+          page.body.append(probe);
+          const loaded = new Promise(resolve => frame.onload = resolve);
+          frame.srcdoc = "<!doctype html>" + page.documentElement.outerHTML;
+          document.body.append(frame);
+          await loaded;
+          const state = frame.contentDocument.documentElement.dataset;
+          expect(state.firstBackground?.trim(), "首屏未加载文档样式");
+          expect(state.firstSample === "hidden", "首屏展示了未绑定的滑块");
+          expect(state.firstTheme === (localStorage.getItem("cv:theme") === "dark" ? "dark" : "light"), "首屏主题不一致");
+          expect(!state.docPending, "入口失败后未恢复静态说明");
+        } finally {
+          frame.remove();
+        }
+      }
+      await checkFirstPaint().catch(error => failures.push("首屏 " + error.message));
+      async function replay(id) {
+        const frame = await load("/tests/.snippets/" + id + ".html");
+        try {
+          await tick();
+          const errors = frame.contentWindow.failures;
+          expect(
+            errors && !errors.length,
+            id + " 独立运行出错 " + (errors?.join(" / ") ?? "请运行 pnpm test:snippets"),
+          );
+          expect(
+            [...frame.contentDocument.body.querySelectorAll("*")].some((el) => el.shadowRoot),
+            id + " 复制后未挂载组件",
+          );
+          copied++;
+        } finally {
+          frame.remove();
+        }
+      }
+      const queue = [...paths, "/examples/start.html"];
+      const total = queue.length;
+      const result = document.querySelector("#results");
+      const progress = document.querySelector("#progress");
+      progress.max = total;
+      const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+      if (paths.length !== 82 || new Set(paths).size !== 82) failures.push("导航目录不完整");
+      if (paths.some((path, i) => apiLinks[i] !== path + "#api")) failures.push("API 链接不完整");
+      async function worker() {
+        while (queue.length) {
+          const path = queue.shift();
+          const frame = await load(path);
+          const doc = frame.contentDocument;
+          const get = (s) => doc.querySelector(".stage " + s) ?? doc.querySelector(s);
+          let host = get(".stage > :first-child");
+          const root = host?.shadowRoot;
+          const key = path.split("/").at(-1).replace(".html", "");
+          try {
+            for (let i = 0; i < 200 && !doc.documentElement.dataset.ready; i++)
+              await new Promise((resolve) => setTimeout(resolve, 20));
+            expect(doc.documentElement.dataset.ready, "初始化失败");
+            expect(get("section[data-script] .snippet")?.textContent.includes("<script setup>"), "缺少使用代码");
+            expect(get(".stage")?.childElementCount > 0, "示例为空");
+            expect(
+              [...doc.querySelectorAll(".stage *")].some((el) => el.shadowRoot),
+              "未挂载组件",
+            );
+            for (const el of doc.querySelectorAll(".stage *")) {
+              if (
+                el.localName.startsWith("cv-") &&
+                frame.contentWindow.customElements.get(el.localName)
+              )
+                expect(el.shadowRoot, "未挂载 " + el.localName);
+            }
+            for (const section of doc.querySelectorAll("section[data-script]")) {
+              const snippet = section.querySelector(".snippet").textContent;
+              expect(
+                /(?:const|let)\s+\w+\s*=/.test(snippet.split("<script setup>")[1]),
+                "缺少变量声明",
+              );
+              if (testSnippets) await replay(section.dataset.script);
+            }
+            if (paths.includes(path)) {
+              if(native) for(const cell of doc.querySelectorAll("#variants .variant-cell")) await replayNative(cell);
+              await checkUsage(doc,key,"html",expect,tick);
+              expect(get("#api table tbody tr"), "缺少 API 条目");
+              expect(get(".doc-shortcuts a[href='#api']"), "缺少 API 快捷入口");
+              expect(get(".binding-note code"), "首个示例没有绑定当前组件");
+              const ids = [...doc.querySelectorAll("[id]")].map((el) => el.id);
+              expect(new Set(ids).size === ids.length, "ID 重复");
+              for (const section of doc.querySelectorAll(".detail > section:not(#api)")) {
+                const code = section.querySelector(".snippet").textContent;
+                expect(/v-mod(el|ule)/.test(code) && !code.includes("bindModel("), "代码缺少绑定");
+                const scope = section.querySelector(".stage");
+                expect(section.hasAttribute("data-cv-setup"), "缺少独立的 setup 作用域");
+                const names = [...scope.querySelectorAll("*")].flatMap((el) =>
+                  [...el.attributes]
+                    .filter((a) => /^(v-model|v-module|:|v-bind:|v-text)/.test(a.name))
+                    .map((a) => a.value.split(/[.[]/)[0]),
+                );
+                expect(
+                  names.length > 0 &&
+                    names.every((name) => code.split("<script setup>")[1].includes(name)),
+                  "数据源未声明 " + names,
+                );
+              }
+              const rows = [...doc.querySelectorAll("#api tbody tr")];
+              expect(
+                rows.every(
+                  (row) =>
+                    row.querySelector("th code")?.textContent &&
+                    row.lastElementChild.textContent.trim(),
+                ),
+                "API 行不完整",
+              );
+              const search = get("#api input");
+              search.value = "__no_api__";
+              search.dispatchEvent(new Event("input"));
+              expect(!get("#api tbody tr") && get("#api .no-results"), "API 过滤");
+              get("#api .no-results button").click();
+              expect(doc.querySelectorAll("#api tbody tr").length === rows.length, "API 恢复");
+            }
+            switch (key) {
+              case "start": {
+                checkGuide(doc, "html", expect);
+                doc.querySelector(".counter-demo cv-button").shadowRoot.querySelector("button").click();
+                expect(doc.querySelector(".counter-demo output").textContent.includes("4"), "快速上手预览");
+                const guide = get('a[href="/developer.html"]');
+                expect(guide, "缺少开发手册入口");
+                const manual = await load(guide.href);
+                try {
+                  const page = manual.contentDocument;
+                  const chapters = [...page.querySelectorAll("#chapters a")];
+                  const headings = [...page.querySelectorAll("article h2")];
+                  expect(chapters.length > 0 && headings.length === chapters.length, "手册章节目录");
+                  expect(
+                    chapters.every((link, i) => decodeURIComponent(link.hash.slice(1)) === headings[i].id),
+                    "开发手册章节链接",
+                  );
+                  for (const width of [1050, 390]) {
+                    manual.style.width = width + "px";
+                    expect(page.documentElement.scrollWidth <= width + 2, "开发手册宽度 " + width);
+                  }
+                } finally {
+                  manual.remove();
+                }
+                const text = get("cv-input").shadowRoot.querySelector("input");
+                text.value = "Civic";
+                text.dispatchEvent(new Event("input"));
+                expect(get("output b").textContent === "Civic", "const 双向绑定");
+                const input = get("#project cv-input").shadowRoot.querySelector("input");
+                const slider = get("cv-slider").shadowRoot.querySelector("input");
+                expect(input.value === "城市导览" && slider.value === "62", "绑定示例加载");
+                slider.value = "78";
+                slider.dispatchEvent(new Event("input"));
+                expect(get("cv-input-number").value === 78, "数值回写");
+                get("cv-switch").shadowRoot.querySelector("button").click();
+                expect(input.disabled, "联动禁用");
+                get("#reset").click();
+                expect(!input.disabled && slider.value === "62", "重置");
+                break;
+              }
+              case "config-provider":
+                host.setAttribute("disabled", "");
+                expect(host.querySelector("cv-button").ref.disabled, "全局禁用");
+                break;
+              case "splitter": {
+                const split = root.querySelector(".bar");
+                const a = host.firstElementChild;
+                const w = a.offsetWidth;
+                split.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+                expect(a.offsetWidth > w, "调整分隔");
+                break;
+              }
+              case "scrollbar":
+                host.setScrollTop(150);
+                expect(root.querySelector(".scroll").scrollTop === 150, "滚动区域");
+                break;
+              case "checkbox":
+                root.querySelector("input").click();
+                expect(!host.hasAttribute("checked"), "取消选择");
+                break;
+              case "input": {
+                const input = root.querySelector("input");
+                input.value = "Civic";
+                input.dispatchEvent(new Event("input"));
+                expect(host.value === "Civic", "输入");
+                root.querySelector("button").click();
+                expect(host.value === "", "清空");
+                break;
+              }
+              case "input-otp": {
+                const input = root.querySelector("input");
+                input.value = "1a34567";
+                input.dispatchEvent(new Event("input"));
+                expect(host.value === "134567", "验证码过滤");
+                break;
+              }
+              case "input-tag": {
+                const input = root.querySelector("input");
+                input.value = "新建";
+                input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+                expect(host.value.at(-1) === "新建", "标签输入");
+                break;
+              }
+              case "color-picker": {
+                root.querySelector(".swatch-trigger").click();
+                const color = root.querySelector("input");
+                color.value = "#0055aa";
+                color.dispatchEvent(new Event("change"));
+                expect(get("#preview").getAttribute("color") === "#0055aa", "颜色应用");
+                break;
+              }
+              case "color-picker-panel":
+                root.querySelector("button").click();
+                expect(host.value === "#6554c0", "预设颜色");
+                break;
+              case "date-picker-panel":
+                root.querySelector("header button").click();
+                root.querySelector(".days button").click();
+                expect(!!get("output").value.match(/^\d{4}-/), "切换月份");
+                break;
+              case "time-select": {
+                root.querySelector(".field").click();
+                [...root.querySelectorAll(".item")].find(btn => btn.textContent.trim()==="09:15").click();
+                expect(host.value === "09:15", "时间选择");
+                break;
+              }
+              case "rate":
+                root.querySelectorAll("button")[3].click();
+                expect(host.value === 4, "评分");
+                expect(
+                  get("cv-rate[disabled]").value === 4 &&
+                    root.querySelectorAll(".stars svg").length === 10,
+                  "评分同步",
+                );
+                break;
+              case "slider": {
+                const range = root.querySelector("input");
+                range.value = "55";
+                range.dispatchEvent(new Event("input"));
+                expect(host.value === 55, "滑块");
+                break;
+              }
+              case "tree": {
+                const tree = get("cv-tree");
+                tree.shadowRoot.querySelector("input").click();
+                expect(tree.getCheckedKeys().length === 3, "父子联动");
+                tree.filter("设计");
+                expect(tree.shadowRoot.querySelectorAll(".node").length === 2, "过滤");
+                break;
+              }
+              case "carousel":
+                root.querySelector(".next").click();
+                expect(host.value === 1, "轮播");
+                break;
+              case "collapse":
+                root.querySelectorAll("button")[1].click();
+                expect(host.value === "two", "手风琴");
+                break;
+              case "infinite-scroll": {
+                const area = root.querySelector(".infinite");
+                area.scrollTop = area.scrollHeight;
+                area.dispatchEvent(new Event("scroll"));
+                expect(host.childElementCount === 20, "加载更多");
+                break;
+              }
+              case "skeleton":
+                root.querySelector("button").click();
+                expect(!get("#skeleton").shadowRoot.querySelector(".skeleton"), "切换骨架屏");
+                break;
+              case "loading":
+                root.querySelector("button").click();
+                expect(!get("#area").shadowRoot.querySelector(".mask"), "遮罩关闭");
+                break;
+              case "tag":
+                root.querySelector("button").click();
+                expect(!root.querySelector(".tag"), "删除标签");
+                break;
+              case "segmented":
+                root.querySelector("button").click();
+                expect(host.value === "今天", "分段选择");
+                break;
+              case "dropdown":
+                root.querySelector("button").click();
+                root.querySelector(".item").click();
+                expect(get("output").value.includes("复制"), "命令");
+                break;
+              case "menu":
+                root.querySelectorAll("button")[1].click();
+                expect(host.value === "tasks", "菜单切换");
+                break;
+              case "alert":
+                root.querySelector("button").click();
+                expect(!root.querySelector(".alert"), "关闭提示");
+                break;
+              case "popconfirm":
+              case "popover":
+                host.querySelector("cv-button").click();
+                expect(root.querySelector(".floating:not([hidden])"), "气泡");
+                break;
+              case "tooltip":
+                host.dispatchEvent(new Event("mouseenter"));
+                expect(root.querySelector(".tip"), "提示");
+                break;
+              case "watermark":
+                expect(root.querySelectorAll(".mark span").length > 0, "水印");
+                break;
+              case "affix":
+                expect(
+                  frame.contentWindow.getComputedStyle(get("cv-affix")).position === "sticky",
+                  "固钉",
+                );
+                break;
+              case "date-picker":
+              case "datetime-picker":
+              case "time-picker": {
+                const input = root.querySelector("input");
+                const initial = input.value;
+                expect(!!initial, "初始值");
+                input.value = "";
+                input.dispatchEvent(new Event("change"));
+                expect(!String(host.value).includes(initial), "修改日期时间");
+                break;
+              }
+              case "upload": {
+                const files = new DataTransfer();
+                files.items.add(new File(["abc"], "test.png", { type: "image/png" }));
+                const input = root.querySelector("input");
+                input.files = files.files;
+                input.dispatchEvent(new Event("change"));
+                expect(host.fileList.length === 1, "添加本地文件");
+                root.querySelector("li button").click();
+                expect(host.fileList.length === 0, "移除本地文件");
+                break;
+              }
+
+              case "form":
+                get("cv-button").click();
+                await tick();
+                expect(get("cv-input").hasAttribute("invalid"), "必填校验");
+                get("cv-input").value = "许安";
+                get("cv-select").value = "研发";
+                get("cv-button").click();
+                await tick();
+                expect(get("output").value.includes("通过"), "提交");
+                get("cv-button[native-type=reset]").click();
+                expect(!get("cv-input").value, "重置");
+                break;
+              case "button":
+                get("cv-segmented").shadowRoot.querySelectorAll("button")[1].click();
+                expect(host.type === "success" && host.ref.type === "button", "按钮动态类型");
+                get("cv-switch").shadowRoot.querySelector("button").click();
+                expect(host.loading, "开关控制按钮");
+                get("#save").click();
+                expect(get("#save").loading, "加载");
+                break;
+              case "input-number":
+                root.querySelectorAll("button")[1].click();
+                expect(host.value === 4 && get("output b").textContent === "4", "增加数值");
+                break;
+              case "radio":
+                root.querySelector("input").click();
+                expect(host.value === "week", "切换");
+                break;
+              case "switch":
+                root.querySelector("button").click();
+                expect(host.value === false, "开关");
+                break;
+              case "select":
+              case "cascader":
+              case "tree-select":
+              case "select-v2":
+                host = key === "select" ? get("cv-select") : host;
+                host.shadowRoot.querySelector("button").click();
+                expect(host.shadowRoot.querySelectorAll(".item").length > 0, "选项渲染");
+                host.shadowRoot.querySelector(".item").click();
+                if (key === "cascader")
+                  host.shadowRoot.querySelector(".cascade>div:nth-child(2) .item").click();
+                expect(host.value !== "", "选中");
+                break;
+              case "table":
+                root.querySelector("th button").click();
+                expect(root.querySelector("tbody tr").innerText.includes("陈可"), "排序");
+                break;
+              case "table-v2":
+              case "tree-v2":
+                expect(host.data.length >= 100, "大数据赋值");
+                expect(root.querySelectorAll("tbody tr,.node").length < 25, "虚拟列表");
+                break;
+              case "tabs":
+                root.querySelectorAll("[role=tab]")[1].click();
+                expect(host.value === "security", "标签页切换");
+                break;
+              case "dialog":
+              case "drawer":
+                host.click();
+                await tick();
+                expect(get("cv-" + key).shadowRoot.querySelector("dialog").open, "弹层打开");
+                break;
+              case "message":
+              case "notification":
+              case "message-box":
+                host.click();
+                await tick();
+                expect(get("cv-" + key)?.shadowRoot, "组件挂载");
+                if (key === "message-box") {
+                  expect(
+                    get("cv-message-box").shadowRoot.querySelector("dialog").open,
+                    "绑定打开消息框",
+                  );
+                  get("cv-message-box").close();
+                } else {
+                  const notice = get("cv-" + key);
+                  expect(notice.shadowRoot.querySelector(".toast"), "绑定打开通知");
+                  notice.close();
+                  expect(get("output").innerText.includes("false"), "通知关闭回写");
+                }
+                get(key === "message-box" ? "#ask" : "#send").click();
+                await tick();
+                expect(doc.querySelectorAll("cv-" + key + ":not(#variants *)").length === 2, "服务注册");
+                break;
+              case "steps":
+                get("#next").click();
+                expect(host.getAttribute("active") === "2", "下一步");
+                break;
+              case "badge":
+                get("cv-input-number").shadowRoot.querySelectorAll("button")[1].click();
+                expect(host.value === 9, "数字联动徽章");
+                break;
+              case "progress":
+                get("cv-slider").shadowRoot.querySelector("input").value = "74";
+                get("cv-slider")
+                  .shadowRoot.querySelector("input")
+                  .dispatchEvent(new Event("input"));
+                expect(
+                  [...doc.querySelectorAll(".stage cv-progress")].every(
+                    (el) => el.getAttribute("percentage") === "74",
+                  ),
+                  "进度同步",
+                );
+                break;
+              case "pagination":
+                root.querySelector('[aria-label="下一页"]').click();
+                expect(host.currentPage === 4 && get("output b").textContent === "4", "翻页回写");
+                get("#pages input").value = "6";
+                get("#pages input").dispatchEvent(new Event("input"));
+                expect(get("#pages cv-pagination").currentPage === 6, "原生输入框更新页码");
+                expect(host.currentPage === 4, "同名页码相互隔离");
+                break;
+              case "tour":
+                get("#begin").click();
+                expect(get("cv-tour").shadowRoot.querySelector(".tour"), "引导");
+                break;
+              case "calendar":
+                root.querySelector(".days button").click();
+                expect(host.value === "2026-04-27", "选择日期");
+                break;
+              case "transfer":
+                root.querySelector("main input").click();
+                expect(root.querySelector("header input").indeterminate, "穿梭框半选");
+                root.querySelector("button").click();
+                expect(host.value.length === 2, "穿梭框");
+                break;
+              case "autocomplete":
+              case "mention": {
+                const input = root.querySelector("input");
+                input.value = key === "mention" ? "@林" : "南";
+                input.dispatchEvent(new Event("input"));
+                root.querySelector(".item").click();
+                expect(host.value.includes(key === "mention" ? "林" : "南"), "候选");
+                break;
+              }
+            }
+            frame.style.width = "390px";
+            expect(
+              doc.documentElement.scrollWidth <= 395,
+              "窄屏溢出 " + doc.documentElement.scrollWidth,
+            );
+          } catch (error) {
+            failures.push(key + " " + error.message);
+          } finally {
+            frame.remove();
+            done++;
+            progress.value = done;
+            result.textContent = `已检查 ${done} / ${total} 页，执行 ${checks} 项断言\n${failures.join("\n")}`;
+          }
+        }
+      }
+      await Promise.all(Array.from({ length: 4 }, worker));
+      if(native) result.textContent+="\n原生 HTML 通过 "+nativeCount+" 段";
+      if (testSnippets) result.textContent += "\n独立示例通过 " + copied + " 段";
+      result.textContent += "\n完成，失败页数 " + failures.length;
+    </script>
+  </body>
+</html>

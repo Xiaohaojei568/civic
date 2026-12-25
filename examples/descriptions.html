@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>描述列表 Descriptions · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">column 是每行列数。为每个 cv-descriptions-item 设置 label，值使用默认插槽。</p>
+    <section data-script="descriptions">
+      <h2>项目详情</h2>
+      <template>
+        <cv-descriptions title="项目资料" :column="count">
+          <cv-descriptions-item label="项目">Civic UI</cv-descriptions-item>
+          <cv-descriptions-item label="类型">组件库</cv-descriptions-item>
+          <cv-descriptions-item label="状态"><cv-tag type="success">开发中</cv-tag></cv-descriptions-item>
+          <cv-descriptions-item label="语言">TypeScript</cv-descriptions-item>
+        </cv-descriptions>
+        <label>每行列数 <cv-input-number v-model="count" min="1" max="3"></cv-input-number></label>
+      </template>
+      <script setup src="./scripts/descriptions.js"></script>
+    </section>
+  </main>
+</body>
+</html>

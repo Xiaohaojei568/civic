@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>文字提示 Tooltip · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">悬停或聚焦触发提示，移出或按 Escape 关闭。placement 支持四个基本方向。</p>
+    <section data-script="tooltip">
+      <h2>文字提示</h2>
+      <template>
+        <cv-tooltip content="下载本地副本" v-model:visible="open" :placement="placement">
+          <cv-button icon="download">下载</cv-button>
+        </cv-tooltip>
+        <cv-tooltip content="下方提示" placement="bottom">
+          <cv-button>悬停查看</cv-button>
+        </cv-tooltip>
+        <cv-segmented v-model="placement" options='["top","right","bottom","left"]'></cv-segmented>
+        <output>第一条提示可见 <b v-text="open"></b></output>
+      </template>
+      <script setup src="./scripts/tooltip.js"></script>
+    </section>
+  </main>
+</body>
+</html>

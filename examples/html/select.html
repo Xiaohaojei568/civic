@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>选择器 Select · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-select v-model="project" placeholder="选择项目" clearable>
+      <cv-option label="设计系统" value="design"></cv-option>
+      <cv-option label="管理后台" value="admin"></cv-option>
+    </cv-select>
+    <cv-select multiple filterable clearable :options="items" v-model="roles"></cv-select>
+    <output>
+      项目
+      <b v-text="project"></b>
+    </output>
+    <output>
+      角色
+      <b v-text="roles"></b>
+    </output>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        project: "",
+        roles: ["设计"],
+        items: ["设计", "研发", "运营", "测试"],
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>原生 HTML · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+  </head>
+  <body>
+    <cv-input-number id="qty" min="0" value="3"></cv-input-number>
+    <cv-button id="add" type="primary">增加</cv-button>
+    <output>数量 3</output>
+    <script type="module">
+      import "/civic-ui/index.js";
+
+      const qty = document.querySelector("#qty");
+      const update = () => {
+        document.querySelector("output").value = "数量 " + qty.value;
+      };
+      qty.addEventListener("change", update);
+      document.querySelector("#add").onclick = () => {
+        qty.value = Number(qty.value) + 1;
+        update();
+      };
+    </script>
+  </body>
+</html>

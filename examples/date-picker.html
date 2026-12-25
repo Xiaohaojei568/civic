@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>日期选择器 Date Picker · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">从日历选择一天、一周、一个月或一段日期，也可以在输入框里直接输入日期。</p>
+    <section data-script="date-picker">
+      <h2>单日与日期范围</h2>
+      <template>
+        <cv-date-picker clearable v-model="date"></cv-date-picker>
+        <cv-date-picker type="daterange" v-model="period"></cv-date-picker>
+        <output>日期 <b v-text="date"></b></output>
+        <output>区间 <b v-text="period"></b></output>
+      </template>
+      <script setup src="./scripts/date-picker.js"></script>
+    </section>
+  </main>
+</body>
+</html>

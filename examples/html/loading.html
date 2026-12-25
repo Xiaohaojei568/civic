@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>加载 Loading · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-switch id="toggle" active-text="显示加载层" v-model="busy"></cv-switch>
+    <cv-loading v-model="busy" id="area" text="正在读取…">
+      <cv-card><div style="height: 105px">内容已就绪</div></cv-card>
+    </cv-loading>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        busy: true,
+      });
+    </script>
+  </body>
+</html>

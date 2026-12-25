@@ -1,0 +1,151 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+.carousel {
+  overflow: hidden;
+  position: relative;
+  border-radius: var(--cv-radius-panel);
+}
+.carousel ::slotted(*) {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(125deg, var(--soft), var(--cv-fill-color-light));
+  width: 100%;
+  height: 100%;
+  font-size: 28px;
+  color: var(--accent);
+}
+.carousel button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #13274940;
+  color: white;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 21px;
+}
+.prev {
+  left: 14px;
+}
+.next {
+  right: 14px;
+}
+.dots {
+  position: absolute;
+  bottom: 12px;
+  display: flex;
+  gap: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.dots button {
+  width: 24px;
+  height: 5px;
+  border-radius: 4px;
+  position: static;
+  transform: none;
+}
+.dots button.on {
+  background: var(--accent);
+}
+.tabs {
+  display: flex;
+  border-bottom: 2px solid var(--line);
+  gap: 8px;
+  overflow-x: auto;
+}
+.tabs button {
+  white-space: nowrap;
+  padding: 10px 14px;
+}
+.tabs [aria-selected="true"] {
+  box-shadow: inset 0 -2px var(--accent);
+  color: var(--accent);
+}
+:host([type="card"]) .tabs button {
+  border: 1px solid var(--line);
+  border-bottom: 0;
+}
+[role="tabpanel"] {
+  padding: 18px 0;
+}
+.collapse {
+  border-top: 1px solid var(--line);
+}
+.collapse button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+}
+.collapse div {
+  padding: 14px 0 22px;
+}
+.infinite {
+  overflow: auto;
+}
+.veil,
+.tour {
+  position: fixed;
+  z-index: 2000;
+  background: #0b142571;
+  inset: 0;
+}
+.tour {
+  inset: auto;
+  padding: 20px;
+  border-radius: 10px;
+  background: var(--surface);
+  width: min(310px, 94vw);
+  box-shadow: 0 6px 24px #0002;
+}
+.tour small {
+  margin-right: auto;
+}
+.tabs button {
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.tabs [aria-selected="true"] {
+  font-weight: 600;
+  background: linear-gradient(transparent, var(--soft));
+}
+.collapse button[aria-expanded="true"] {
+  color: var(--accent);
+}
+.tour {
+  box-shadow: var(--cv-shadow-overlay);
+  border-radius: var(--cv-radius-panel);
+}
+.carousel button:not(.on):enabled:hover {
+  color: white;
+  background: var(--accent);
+}
+.dots button:not(.on) {
+  width: 10px;
+}
+:host([show-arrow="false"]) .carousel :is(.prev, .next),
+:host([show-indicators="false"]) .dots {
+  display: none;
+}
+:host([icon-position="left"]) .collapse button {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 10px;
+}
+:host([type="border-card"]) {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+:host([type="border-card"]) .tabs {
+  background: var(--cv-fill-color-light);
+}
+:host([type="border-card"]) .tabs button[aria-selected="true"] {
+  background: var(--surface);
+}

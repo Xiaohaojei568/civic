@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>开关 Switch · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">默认返回布尔值。使用 active-value 和 inactive-value 指定自定义值。</p>
+    <section data-script="switch">
+      <h2>切换状态</h2>
+      <template>
+        <cv-switch active-text="自动保存" v-model="autosave"></cv-switch>
+        <cv-switch v-model="access" active-text="公开" inactive-text="私密" active-value="public" inactive-value="private"></cv-switch>
+        <output>自动保存 <b v-text="autosave"></b></output>
+        <output>权限 <b v-text="access"></b></output>
+      </template>
+      <script setup src="./scripts/switch.js"></script>
+    </section>
+    <section data-script="switch-model">
+      <h2>动态绑定</h2>
+      <template>
+        <div id="switch-model" style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;max-width:100%">
+          <cv-switch v-model="busy">
+          </cv-switch><cv-button type="primary" :loading="busy">保存</cv-button>
+        </div>
+      </template>
+      <script setup src="./scripts/switch-model.js"></script>
+    </section>
+  </main>
+</body>
+</html>

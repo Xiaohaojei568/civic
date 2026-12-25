@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>消息提示 Message · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">调用 message() 在页面顶部居中显示反馈，默认 3 秒后关闭。使用 duration 指定毫秒数，设为 0 时可手动关闭。</p>
+    <section data-script="message-inline">
+      <h2>控制显示与内容</h2>
+      <template>
+        <cv-button type="primary" id="open">显示消息</cv-button>
+        <cv-input v-model="content" label="消息内容" placeholder="消息内容" clearable></cv-input>
+        <cv-message v-model="open" :message="content" type="success" show-close duration="3000"></cv-message>
+        <output>当前可见 <b v-text="open"></b></output>
+      </template>
+      <script setup src="./scripts/message-inline.js"></script>
+    </section>
+    <section data-script="message">
+      <h2>消息服务</h2>
+      <template>
+        <cv-button type="success" id="send">显示成功消息</cv-button>
+        <cv-input v-model="content" label="自定义内容" placeholder="自定义内容" clearable></cv-input>
+        <cv-segmented v-model="tone" options='["success","info","warning","error"]'></cv-segmented>
+      </template>
+      <script setup src="./scripts/message.js"></script>
+    </section>
+  </main>
+</body>
+</html>

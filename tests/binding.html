@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <title>动态绑定与图标回归测试</title>
+  <pre id="results">测试中</pre>
+  <div id="scope">
+    <cv-input id="name" v-module="user.name"></cv-input><span v-text="user.name"></span>
+    <input id="native" v-model.trim.lazy="user.name" />
+    <input id="num" v-module.number="list[0].amount" />
+    <cv-input-number v-model="list[0].amount"></cv-input-number>
+    <cv-slider v-module="list[0].amount"></cv-slider>
+    <cv-progress :percentage="list[0].amount"></cv-progress>
+    <cv-switch v-model="busy"></cv-switch>
+    <cv-button :type="kind" :loading="busy" :disabled="busy">测试</cv-button>
+    <cv-checkbox v-module="busy">忙</cv-checkbox>
+    <cv-select :options="names" v-model="choice"></cv-select>
+    <cv-pagination
+      v-model:current-page="page"
+      v-module:page-size="size"
+      total="200"
+    ></cv-pagination>
+    <cv-table
+      :data="rows"
+      columns='[{"type":"selection"},{"prop":"title"}]'
+      v-model="chosen"
+    ></cv-table>
+    <cv-dialog v-model="open"></cv-dialog>
+    <cv-upload v-model="files"></cv-upload>
+    <cv-loading v-model="busy"></cv-loading>
+    <cv-popover trigger="click" v-model:visible="popover" content="内容"
+      ><button>打开</button></cv-popover
+    >
+    <cv-splitter v-model="panels"
+      ><div>A</div>
+      <div>B</div></cv-splitter
+    >
+    <cv-radio value="a" v-model="radio">A</cv-radio
+    ><cv-radio value="b" v-model="radio">B</cv-radio>
+    <cv-checkbox value="x" v-module="tags">X</cv-checkbox
+    ><cv-checkbox value="y" v-module="tags">Y</cv-checkbox>
+    <cv-form v-model="form"
+      ><cv-form-item prop="name"><cv-input></cv-input></cv-form-item
+    ></cv-form>
+    <cv-tree show-checkbox :data="rows" v-model="keys"></cv-tree>
+    <div id="child"><input v-model="user.name" /></div>
+  </div>
+  <script type="module">
+    import { bindModel, icons, iconSvg } from "/src/main.ts";
+    const result = document.querySelector("#results");
+    const el = (s) => document.querySelector(s);
+    const inner = (s, q) => el(s).shadowRoot.querySelector(q);
+    const fire = (input, type = "input") => input.dispatchEvent(new Event(type, { bubbles: true }));
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+    let n = 0;
+    const errors = [];
+    function ok(pass, msg) {
+      n++;
+      if (!pass) errors.push(msg);
+    }
+    try {
+      const { state, destroy } = bindModel("#scope", {
+        user: { name: "Lin" },
+        list: [{ amount: 21 }],
+        kind: "success",
+        busy: false,
+        names: ["蓝", "白"],
+        choice: "白",
+        page: 2,
+        size: 20,
+        popover: false,
+        panels: [110, 200],
+        tags: ["x"],
+        radio: "a",
+        keys: [1],
+        form: { name: "小王", extra: 1 },
+        rows: [{ title: "首行", label: "首行", id: 1 }],
+        chosen: [],
+        open: false,
+        files: [],
+      });
+      ok(inner("#name", "input").value === "Lin", "初始化");
+      const input = inner("#name", "input");
+      input.value = "晓";
+      fire(input);
+      ok(
+        state.user.name === "晓" && el("span").textContent === "晓" && el("#native").value === "晓",
+        "输入同步",
+      );
+      state.user = { name: "林" };
+      ok(input.value === "林", "替换嵌套对象");
+      el("#native").value = " 张 ";
+      fire(el("#native"));
+      ok(state.user.name === "林", "lazy");
+      fire(el("#native"), "change");
+      ok(state.user.name === "张", "trim");
+      el("#num").value = "38";
+      fire(el("#num"));
+      ok(
+        state.list[0].amount === 38 &&
+          el("cv-slider").value === 38 &&
+          el("cv-progress").getAttribute("percentage") === "38",
+        "数字与数组",
+      );
+      inner("cv-input-number", "button:last-of-type").click();
+      ok(state.list[0].amount === 39, "数字组件");
+      inner("cv-switch", "button").click();
+      ok(state.busy === true && el("cv-checkbox").checked && el("cv-button").ref.disabled, "禁用");
+      inner("cv-checkbox", "input").click();
+      ok(!state.busy && !el("cv-button").ref.disabled, "恢复");
+      state.kind = "danger";
+      ok(
+        el("cv-button").ref.classList.contains("cv-button--danger") &&
+          el("cv-button").ref.type === "button",
+        "按钮样式",
+      );
+      ok(inner("cv-select", ".fill").textContent.includes("白"), "选择");
+      state.names.push("灰");
+      inner("cv-select", ".field").click();
+      inner("cv-select", ".item:last-of-type").click();
+      ok(state.choice === "灰", "选项更新");
+      ok(el("cv-pagination").pageSize === 20 && el("cv-pagination").currentPage === 2, "具名参数");
+      el("cv-pagination").shadowRoot.querySelectorAll(".btn")[0].click();
+      ok(state.page === 1, "具名参数回写");
+      inner("cv-table", "tbody input").click();
+      ok(state.chosen[0] === state.rows[0] && inner("cv-table", "tbody input").checked, "选择行");
+      state.chosen = [];
+      ok(!inner("cv-table", "tbody input").checked, "取消选择");
+      state.open = true;
+      await tick();
+      ok(inner("cv-dialog", "dialog").open, "弹窗打开");
+      el("cv-dialog").close();
+      ok(!state.open, "弹窗关闭");
+      el("cv-dialog").show();
+      ok(state.open, "弹窗方法");
+      el("cv-dialog").close();
+      state.files.push(new File(["a"], "test.txt"));
+      ok(el("cv-upload").fileList.length === 1, "上传列表");
+      el("cv-upload").clearFiles();
+      ok(!state.files.length, "清空列表");
+      state.busy = true;
+      el("cv-loading").close();
+      ok(state.busy === false, "关闭加载");
+      el("cv-popover button").click();
+      ok(state.popover, "浮层回写");
+      state.popover = false;
+      const panel = inner("cv-popover", "section");
+      ok(panel.hidden && !panel.matches(":popover-open"), "浮层隐藏且保留面板");
+      inner("cv-splitter", ".bar").dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowRight" }),
+      );
+      ok(state.panels[0] === 120, "面板拖动");
+      inner("cv-radio[value=b]", "input").click();
+      ok(state.radio === "b" && !el("cv-radio").checked, "单选值");
+      inner("cv-checkbox[value=y]", "input").click();
+      ok(state.tags.join() === "x,y", "多选数组");
+      state.tags = [];
+      ok(!el("cv-checkbox[value=x]").checked, "多选清空");
+      const nameField = inner("cv-form cv-input", "input");
+      ok(nameField.value === "小王", "表单绑定");
+      nameField.value = "陈";
+      fire(nameField);
+      ok(state.form.name === "陈" && state.form.extra === 1, "表单保留附加数据");
+      ok(inner("cv-tree", "input").checked, "树的选中项");
+      inner("cv-tree", "input").click();
+      ok(!state.keys.length, "树回写");
+      const added = document.createElement("input");
+      added.setAttribute("v-module", "user.name");
+      el("#scope").append(added);
+      await tick();
+      ok(added.value === "张", "动态增加");
+      added.remove();
+      await tick();
+      state.user.name = "李";
+      ok(added.value === "张", "移除");
+      const child = bindModel("#child", { user: { name: "王" } });
+      ok(el("#child input").value === "王" && input.value === "李", "嵌套作用域");
+      child.destroy();
+      ok(el("#child input").value === "李", "恢复父作用域");
+      destroy();
+      state.user.name = "吕";
+      ok(input.value === "李", "销毁");
+      let rejected = false;
+      added.setAttribute("v-module", "__proto__.blocked");
+      try {
+        bindModel(added, {});
+      } catch {
+        rejected = true;
+      }
+      ok(rejected, "拒绝非法路径");
+      ok(icons.length === 120 && new Set(icons.map((i) => i.name)).size === 120, "图标数量");
+      for (const i of icons) {
+        const temp = document.createElement("div");
+        temp.innerHTML = iconSvg(i.name, { label: i.label, variant: "duotone" });
+        ok(
+          temp.querySelector("svg").getAttribute("aria-label") === i.label &&
+            [...temp.querySelectorAll("path")].every((p) => p.getTotalLength() > 0),
+          i.name,
+        );
+      }
+      const inputEl=document.createElement("cv-input");
+      document.body.append(inputEl);
+      for (const type of ["text", "textarea"]) {
+        inputEl.setAttribute("type", type);
+        inputEl.value="";
+        const field=inputEl.ref;
+        let updates=0, inputs=0, ends=0;
+        const events=new AbortController();
+        inputEl.addEventListener("update:modelValue",()=>updates++,{signal:events.signal});
+        inputEl.addEventListener("input",()=>inputs++,{signal:events.signal});
+        inputEl.addEventListener("compositionend",()=>ends++,{signal:events.signal});
+        const compose=(name,data)=>field.dispatchEvent(new CompositionEvent(name,{data,bubbles:true,composed:true}));
+        compose("compositionstart","");
+        field.value="ceshi";
+        field.dispatchEvent(new InputEvent("input",{isComposing:true,bubbles:true,composed:true}));
+        ok(inputEl.isComposing&&inputEl.value===""&&!updates&&!inputs,type+" 拼音不提前写回");
+        inputEl.toggleAttribute("clearable");
+        ok(field.value==="ceshi",type+" 重新渲染时保留输入法内容");
+        field.value="测试";
+        compose("compositionend","测试");
+        ok(!inputEl.isComposing&&inputEl.value==="测试"&&updates===1&&inputs===1&&ends===1,type+" 首次选词立即写回并保留原生事件");
+        field.dispatchEvent(new InputEvent("input",{bubbles:true,composed:true}));
+        ok(updates===1&&inputs===1,type+" 浏览器补发 input 不重复提交");
+        compose("compositionstart","");
+        compose("compositionend","");
+        ok(updates===1&&inputs===1,type+" 取消输入不重复提交");
+        field.value="测试1";
+        fire(field);
+        ok(inputEl.value==="测试1"&&updates===2&&inputs===2,type+" 后续正常输入");
+        compose("compositionstart","");
+        field.value="测试1组";
+        fire(field);
+        compose("compositionend","组");
+        ok(inputEl.value==="测试1组"&&updates===3&&inputs===3,type+" 连续组词保留已有内容");
+        events.abort();
+      }
+      inputEl.setAttribute("type","text");
+      inputEl.formatter=value=>"$"+value;
+      inputEl.parser=value=>value.replace(/\D/g,"");
+      inputEl.input.value="$16";
+      inputEl.input.dispatchEvent(new InputEvent("input"));
+      ok(inputEl.value==="16" && inputEl.input.value==="$16","格式化与解析");
+      inputEl.setAttribute("show-password","");
+      ok(inputEl.input.type==="password","密码默认隐藏");
+      inputEl.setAttribute("type","textarea");
+      inputEl.setAttribute("autosize",'{"minRows":2,"maxRows":4}');
+      inputEl.value="a";
+      await tick();
+      const short=inputEl.textarea.offsetHeight;
+      inputEl.value="a\nb\nc\nd\ne";
+      await tick();
+      ok(inputEl.textarea.offsetHeight>short && inputEl.textarea.style.overflowY==="auto","自适应高度和最大行数");
+      inputEl.remove();
+      const sw=document.createElement("cv-switch");
+      sw.value=false;
+      sw.beforeChange=()=>Promise.resolve(false);
+      document.body.append(sw);
+      sw.shadowRoot.querySelector("button").click();
+      await tick();
+      ok(sw.value===false,"切换拦截");
+      sw.beforeChange=()=>Promise.resolve(true);
+      sw.shadowRoot.querySelector("button").click();
+      await tick();
+      ok(sw.value===true,"异步切换");
+      sw.remove();
+      const editor=document.createElement("cv-form");
+      editor.innerHTML='<cv-form-item prop="user" required label="用户名"><cv-input></cv-input></cv-form-item>';
+      document.body.append(editor);
+      editor.setAttribute("status-icon","");
+      editor.setAttribute("inline-message","");
+      editor.setAttribute("require-asterisk-position","right");
+      const fieldEl=editor.getField("user");
+      await editor.validate();
+      ok(fieldEl.validateState==="error"&&fieldEl.validateMessage&&fieldEl.shadowRoot.querySelector(".state.error"),"校验状态及图标");
+      ok(fieldEl.shadowRoot.querySelector(".body.inline")&&fieldEl.shadowRoot.querySelector(".caption b.right"),"行内提示和星号位置");
+      editor.setInitialValues({user:"Ada"});
+      editor.resetFields();
+      ok(editor.model.user==="Ada" && await editor.validate(),"表单重置值");
+      fieldEl.setInitialValue("Lin");
+      fieldEl.resetField();
+      ok(editor.model.user==="Lin","字段重置值");
+      editor.remove();
+      const item = document.createElement("cv-icon");
+      item.name = "arrowRight";
+      document.body.append(item);
+      ok(item.shadowRoot.querySelector("path"), "图标兼容命名");
+      item.name = "unknown";
+      ok(!item.shadowRoot.querySelector("path"), "无效图标");
+    } catch (e) {
+      errors.push(e.stack);
+    }
+    result.textContent = "执行 " + n + " 项，失败 " + errors.length + "\n" + errors.join("\n");
+  </script>
+</html>

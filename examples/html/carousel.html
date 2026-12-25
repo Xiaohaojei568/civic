@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>走马灯 Carousel · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-carousel v-model="slide" :autoplay="autoplay" height="180px" interval="4000">
+      <cv-carousel-item>春季</cv-carousel-item>
+      <cv-carousel-item style="--accent: #38956b; background: #e1f7ed">夏季</cv-carousel-item>
+      <cv-carousel-item style="--accent: #c57d19; background: #fff4df">秋季</cv-carousel-item>
+    </cv-carousel>
+    <cv-switch v-model="autoplay" active-text="自动轮播"></cv-switch>
+    <output>
+      当前索引
+      <b v-text="slide"></b>
+    </output>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        slide: 0,
+        autoplay: true,
+      });
+    </script>
+  </body>
+</html>

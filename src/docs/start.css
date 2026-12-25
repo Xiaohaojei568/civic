@@ -1,0 +1,174 @@
+.quick-start .crumb {
+  margin-bottom: 14px;
+}
+.quick-start .intro {
+  margin: 6px 0 18px;
+}
+.quick-start .framework-bar {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 18px;
+  gap: 12px;
+}
+#getting-started > section {
+  margin: 26px 0 36px;
+}
+.guide-heading, .guide-options, .guide-copy, .install-line, .entry-line,
+.guide-exports, .guide-exports a, .guide-preview, .starter-example strong,
+.starter-example .stage, .counter-demo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.guide-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.guide-heading h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.guide-heading h2::before {
+  display: none;
+}
+.guide-heading h2 span {
+  background: var(--wash);
+  color: var(--blue);
+  border-radius: 8px;
+  font: 600 15px/28px "Segoe UI", sans-serif;
+  width: 28px;
+  text-align: center;
+}
+.guide-options {
+  gap: 3px;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  border-radius: 9px;
+  background: var(--tint);
+  padding: 4px;
+}
+.guide-options button {
+  padding: 5px 13px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.guide-options button[aria-pressed="false"]:hover, .guide-copy:hover, .guide-exports a {
+  color: var(--blue);
+}
+.guide-options [aria-pressed="true"] {
+  color: var(--blue);
+  box-shadow: 0 1px 5px #1227701c;
+  background: var(--paper);
+  font-weight: 600;
+}
+.import-options [aria-pressed="true"] {
+  color: white;
+  background: #5754d9;
+}
+.html-options {
+  margin-bottom: 12px;
+}
+.guide-code {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.install-line, .entry-line {
+  padding: 13px 18px;
+  background: var(--tint);
+}
+.install-line > svg {
+  color: var(--blue);
+}
+.install-line pre, .entry-line pre {
+  flex: 1;
+  overflow: auto;
+  margin: 0;
+  font: 14px/1.8 Consolas, monospace;
+}
+.guide-copy, .guide-exports a, .starter-example strong {
+  gap: 6px;
+}
+.guide-copy, .preview-name, .run-note, .create-project {
+  color: var(--muted);
+  font-size: 13px;
+}
+.guide-copy {
+  flex-shrink: 0;
+}
+.guide-preview, .counter-demo, .guide-exports {
+  flex-wrap: wrap;
+}
+.guide-preview {
+  padding: 22px;
+  gap: 22px;
+}
+.starter-example .stage {
+  min-height: 0;
+  padding: 0;
+  background: none;
+}
+.starter-example output {
+  color: var(--blue);
+  font-size: 14px;
+  background: var(--wash);
+  border-radius: 6px;
+  padding: 5px 10px;
+}
+.starter-example strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+.quick-start summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--blue);
+  margin: 10px 0;
+}
+.create-project p, .run-note, .guide-exports {
+  margin-top: 12px;
+}
+.guide-heading select {
+  max-width: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+.quick-start code {
+  overflow-wrap: anywhere;
+}
+.guide-exports {
+  font-size: 13px;
+}
+.guide-exports code {
+  background: var(--wash);
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+.advanced-setup {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 560px) {
+  .quick-start .frameworks a, .guide-options button {
+    padding: 6px 9px;
+  }
+  .guide-heading, .guide-preview {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .guide-preview, .starter-example .snippet, .install-line, .entry-line {
+    padding: 14px;
+  }
+  .entry-line pre, .install-line pre {
+    font-size: 13px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}

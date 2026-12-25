@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>布局 Layout · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">每行分为 24 栏。span 是宽度占用的栏数，offset 是左侧空出的栏数，gutter 以像素为单位。</p>
+    <section data-script="layout">
+      <h2>栅格与间隔</h2>
+      <template>
+        <cv-row :gutter="gap">
+          <cv-col span="8"><cv-border>8 栏</cv-border></cv-col>
+          <cv-col span="16"><cv-border>16 栏</cv-border></cv-col>
+        </cv-row>
+        <cv-row :gutter="gap">
+          <cv-col span="12" offset="6"><cv-border>居中 12 栏</cv-border></cv-col>
+        </cv-row>
+        <label>列间距 <cv-input-number v-model="gap" min="0" max="40"></cv-input-number></label>
+      </template>
+      <script setup src="./scripts/layout.js"></script>
+    </section>
+  </main>
+</body>
+</html>

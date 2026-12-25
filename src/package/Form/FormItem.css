@@ -1,0 +1,104 @@
+:host {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  margin-bottom: 20px;
+}
+:host(:last-child) {
+  margin-bottom: 0;
+}
+.item {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.caption {
+  flex: 0 0 var(--caption);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+  line-height: var(--height);
+  color: var(--cv-text-color-regular);
+}
+.caption b {
+  color: var(--cv-color-danger);
+  margin-right: 4px;
+  font-weight: 500;
+}
+.body {
+  min-width: 0;
+  flex: 1;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-height: var(--height);
+}
+.error {
+  color: var(--cv-color-danger);
+  font-size: 12px;
+  line-height: 1.55;
+  margin-top: 4px;
+}
+.left .caption {
+  text-align: left;
+}
+.top {
+  display: block;
+}
+.top .caption {
+  line-height: 1.6;
+  margin-bottom: 6px;
+  text-align: left;
+}
+::slotted(*) {
+  max-width: 100%;
+  min-width: 0;
+}
+::slotted(
+  :is(cv-input, cv-select, cv-autocomplete, cv-select-v2, cv-input-tag, cv-cascader, cv-tree-select)
+) {
+  flex: 1 1 130px;
+  width: 100%;
+}
+@media (max-width: 600px) {
+  .item {
+    display: block;
+  }
+  .caption {
+    line-height: 1.6;
+    margin-bottom: 6px;
+    text-align: left;
+  }
+}
+.caption b.right {
+  margin: 0 0 0 4px;
+}
+.body.inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.body.inline .controls {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+.body.inline .error {
+  margin: 0;
+}
+.state {
+  display: inline-flex;
+  font-size: 17px;
+  color: var(--accent);
+}
+.state.success {
+  color: var(--cv-color-success);
+}
+.state.error {
+  color: var(--cv-color-danger);
+  margin: 0;
+  font-size: 17px;
+}

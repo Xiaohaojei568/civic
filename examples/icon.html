@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>图标 Icon · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">name 使用内置线性图标，也可在默认插槽放入 SVG。用 size 和 color 设置大小和颜色。<a class="more" href="/icons.html">浏览全部图标 →</a></p>
+    <section data-script="icon">
+      <h2>常用图标</h2>
+      <template>
+        <cv-icon name="search" :size="size" :color="color"></cv-icon>
+        <cv-icon name="plus" :size="size" :color="color"></cv-icon>
+        <cv-icon name="check" :size="size" :color="color"></cv-icon>
+        <cv-icon name="edit" :size="size" :color="color"></cv-icon>
+        <cv-icon name="delete" :size="size" :color="color"></cv-icon>
+        <cv-icon name="download" :size="size" :color="color"></cv-icon>
+        <cv-icon name="upload" :size="size" :color="color"></cv-icon>
+        <cv-icon name="arrow-right" :size="size" :color="color"></cv-icon>
+        <label>尺寸 <cv-input-number v-model="size" min="12" max="48"></cv-input-number></label>
+        <cv-color-picker v-model="color"></cv-color-picker>
+      </template>
+      <script setup src="./scripts/icon.js"></script>
+    </section>
+    <section data-script="icon-2">
+      <h2>双色与动效</h2>
+      <template>
+        <cv-icon name="rocket" variant="duotone" size="36" color="var(--cv-color-primary)" label="启动"></cv-icon>
+        <cv-icon name="loading" :spin="spin" size="28" label="加载中"></cv-icon>
+        <cv-button type="primary" icon="sparkles">灵感</cv-button>
+        <cv-switch v-model="spin" active-text="旋转"></cv-switch>
+      </template>
+      <script setup src="./scripts/icon-2.js"></script>
+    </section>
+  </main>
+</body>
+</html>

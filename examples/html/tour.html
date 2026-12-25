@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>漫游式引导 Tour · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-button id="create">新建项目</cv-button>
+    <cv-button id="share">邀请成员</cv-button>
+    <cv-button type="primary" id="begin">开始引导</cv-button>
+    <cv-tour id="tour" v-model="show">
+      <cv-tour-step target="#create" title="创建项目">先选择一个模板。</cv-tour-step>
+      <cv-tour-step target="#share" title="添加成员">邀请协作者加入项目。</cv-tour-step>
+    </cv-tour>
+    <output>
+      引导中
+      <b v-text="show"></b>
+    </output>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        show: false,
+      });
+      document.querySelector("#begin").onclick = () => document.querySelector("#tour").start();
+    </script>
+  </body>
+</html>

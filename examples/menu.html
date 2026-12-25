@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>菜单 Menu · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">mode 切换横向或纵向排列。index 是菜单项的唯一值，选择菜单时触发 select。</p>
+    <section data-script="menu-basic">
+      <h2>横向菜单</h2>
+      <template>
+        <cv-menu mode="horizontal" v-model="current">
+          <cv-menu-item index="overview">概览</cv-menu-item>
+          <cv-menu-item index="tasks">任务</cv-menu-item>
+          <cv-menu-item index="members">成员</cv-menu-item>
+        </cv-menu>
+        <output>当前栏目 <b v-text="current"></b></output>
+      </template>
+      <script setup src="./scripts/menu-basic.js"></script>
+    </section>
+    <section data-script="menu">
+      <h2>多级菜单</h2>
+      <template>
+        <cv-menu :options="items" v-model="current"></cv-menu>
+        <output>当前栏目 <b v-text="current"></b></output>
+      </template>
+      <script setup src="./scripts/menu.js"></script>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>单选框 Radio · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">单选组通过 value 指定当前项目。选项可以用子标签声明，也可传入 options 数组。</p>
+    <section data-script="radio">
+      <h2>单选组</h2>
+      <template>
+        <cv-radio-group v-model="selected">
+          <cv-radio value="week">本周</cv-radio>
+          <cv-radio value="month">本月</cv-radio>
+          <cv-radio value="year">今年</cv-radio>
+        </cv-radio-group>
+        <output>当前值 <b v-text="selected"></b></output>
+      </template>
+      <script setup src="./scripts/radio.js"></script>
+    </section>
+  </main>
+</body>
+</html>

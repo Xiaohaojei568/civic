@@ -1,0 +1,37 @@
+{
+  "entry": [
+    "src/main.ts",
+    "src/vue.ts",
+    "src/react.ts",
+    "src/docs/{catalog-page,icons,example,developer}.ts",
+    "scripts/{build-library,build-icons,icon-types,build-docs,public-types}.mjs",
+    "tests/{build-consumer,prepare-snippets}.mjs",
+    "tests/usage.js",
+    "examples/scripts/*.js",
+    "examples/react/*.jsx",
+    "examples/vue/*.vue",
+    "src/docs/mount-*.ts"
+  ],
+  "project": [
+    "src/**/*.ts",
+    "scripts/**/*.mjs",
+    "examples/*.mjs",
+    "examples/guides/*.mjs",
+    "examples/{vue,react,scripts}/**/*.{vue,jsx,js}",
+    "tests/*.{mjs,js}"
+  ],
+  "paths": {
+    "/src/*": [
+      "src/*"
+    ],
+    "civicui/vue": [
+      "./src/vue.ts"
+    ],
+    "civicui/react": [
+      "./src/react.ts"
+    ],
+    "civicui/style.css": [
+      "./src/styles/theme.css"
+    ]
+  }
+}

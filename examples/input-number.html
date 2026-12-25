@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>数字输入框 Input Number · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">用 min、max 限制范围，step 设置步长，precision 指定保留的小数位。</p>
+    <section data-script="input-number">
+      <h2>计数与精度</h2>
+      <template>
+        <cv-input-number min="1" max="10" v-model="qty"></cv-input-number>
+        <cv-input-number v-model="price" step="0.25" precision="2"></cv-input-number>
+        <output>数量 <b v-text="qty"></b></output>
+        <output>单价 <b v-text="price"></b></output>
+      </template>
+      <script setup src="./scripts/input-number.js"></script>
+    </section>
+  </main>
+</body>
+</html>

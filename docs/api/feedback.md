@@ -1,0 +1,664 @@
+# 反馈组件
+
+> 由 `pnpm run docs` 从 `src/docs/api` 和组件目录生成。请修改源数据后重新生成。
+
+[全部 API](README.md) · [开发手册](../DEVELOPMENT.md)
+
+<a id="alert"></a>
+
+## 提示 Alert
+
+[文档示例](../../examples/alert.html) · [HTML](../../examples/html/alert.html) · [Vue](../../examples/vue/alert.vue) · [React](../../examples/react/alert.jsx)
+
+### `cv-alert` · `CvAlert`
+
+| 属性 | 类型 / 可选值 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `title` | `string` | `—` | 标题。 |
+| `type` | `primary \| info \| success \| warning \| error` | `info` | 反馈类型。 |
+| `description` | `string` | `—` | 详细说明。 |
+| `effect` | `light \| dark` | `light` | 背景深浅。 |
+| `center` | `boolean` | `false` | 内容居中。 |
+| `show-icon` | `boolean` | `false` | 显示状态图标。 |
+| `closable` | `boolean` | `true` | 显示关闭按钮。 |
+| `close-text` | `string` | `—` | 以自定义文字替代关闭图标。 |
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `close` | `—` | 可调用 preventDefault() 保持显示。 |
+
+| 插槽 | 说明 |
+| --- | --- |
+| `默认` | 追加到说明后的内容。 |
+| `title` | 自定义标题。 |
+| `icon` | 开启 show-icon 后替换状态图标。 |
+
+<a id="dialog"></a>
+
+## 对话框 Dialog
+
+[文档示例](../../examples/dialog.html) · [HTML](../../examples/html/dialog.html) · [Vue](../../examples/vue/dialog.vue) · [React](../../examples/react/dialog.jsx)
+
+### `cv-dialog` · `CvDialog`
+
+| 属性 | 类型 / 可选值 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `v-model` | `boolean` | `false` | 控制开关，支持 v-model:visible。 |
+| `open` | `boolean` | `false` | 是否打开。JS 设置 .open 时调用 show 或 close。 |
+| `visible` | `boolean` | `false` | 与 open 等效的可见性属性。 |
+| `title` | `string` | `提示` | 标题。 |
+| `center` | `boolean` | `false` | 标题、正文和操作居中。 |
+| `modal` | `boolean` | `true` | 显示背景遮罩。 |
+| `modal-penetrable` | `boolean` | `false` | modal 为 false 时允许交互穿过背景。 |
+| `lock-scroll` | `boolean` | `true` | 打开期间锁定页面滚动。 |
+| `open-delay` | `number` | `0` | 打开延时，单位毫秒。 |
+| `close-delay` | `number` | `0` | 关闭延时，单位毫秒。 |
+| `z-index` | `number` | `2000` | 非模态弹窗的定位层级。 |
+| `destroy-on-close` | `boolean` | `false` | 关闭后移除内部面板内容并重置输入，外部插槽归调用方管理。 |
+| `before-close` | `(done) => void` | `—` | 通过属性设置关闭拦截器，通过 done() 放行。服务接收 (action, instance, done)。 |
+| `close-icon` | `string` | `close` | 关闭图标。 |
+| `header-aria-level` | `number` | `2` | 标题的无障碍层级。 |
+| `modal-class` | `string` | `—` | 面板或对应区域的附加类名。 |
+| `header-class` | `string` | `—` | 面板或对应区域的附加类名。 |
+| `body-class` | `string` | `—` | 面板或对应区域的附加类名。 |
+| `footer-class` | `string` | `—` | 面板或对应区域的附加类名。 |
+| `draggable` | `boolean` | `false` | 拖动标题栏移动面板。 |
+| `overflow` | `boolean` | `false` | 允许拖到窗口之外。 |
+| `align-center` | `boolean` | `false` | 垂直居中。 |
+| `top` | `string` | `15vh` | 顶部距离。 |
+| `show-confirm-button` | `boolean` | `true` | 显示确认按钮。 |
+| `confirm-button-type` | `string` | `—` | 按钮类型。 |
+| `confirm-button-class` | `string` | `—` | 按钮类名。 |
+| `confirm-button-loading-icon` | `string` | `loading` | 异步操作时的图标名。 |
+| `confirm-button-loading` | `boolean` | `false` | 显示加载图标并禁用该按钮。可在 beforeClose 中通过实例设置。 |
+| `cancel-button-type` | `string` | `—` | 按钮类型。 |
+| `cancel-button-class` | `string` | `—` | 按钮类名。 |
+| `cancel-button-loading-icon` | `string` | `loading` | 异步操作时的图标名。 |
+| `cancel-button-loading` | `boolean` | `false` | 显示加载图标并禁用该按钮。可在 beforeClose 中通过实例设置。 |
+| `fullscreen` | `boolean` | `false` | 弹窗铺满视口。 |
+| `message` | `string` | `—` | 未传默认插槽时显示的消息。 |
+| `width` | `string` | `50%` | 弹层宽度。 |
+| `show-close` | `boolean` | `true` | 显示右上角关闭按钮。 |
+| `close-on-click-modal` | `boolean` | `true` | 点击遮罩执行取消。 |
+| `close-on-press-escape` | `boolean` | `true` | 按 Escape 执行取消。 |
+| `show-input` | `boolean` | `false` | 显示单行输入框。 |
+| `placeholder` | `string` | `—` | 输入提示。 |
+| `show-cancel-button` | `boolean` | `true` | 显示取消按钮。 |
+| `confirm-button-text` | `string` | `确定` | 确认按钮文字。 |
+| `cancel-button-text` | `string` | `取消` | 取消按钮文字。 |
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `update:modelValue` | `boolean` | 回写可见性。 |
+| `open` | `boolean` | 面板打开前。 |
+| `opened` | `—` | 面板可见性和焦点变化。 |
+| `open-auto-focus` | `—` | 面板可见性和焦点变化。 |
+| `close-auto-focus` | `—` | 面板可见性和焦点变化。 |
+| `closed` | `—` | 面板可见性和焦点变化。 |
+| `before-close` | `string` | 通过组件请求关闭时触发，可 preventDefault() 阻止。 |
+| `confirm` | `string` | 点击确认，返回输入文本，可阻止关闭。 |
+| `cancel` | `string` | 取消操作，返回输入文本，可阻止关闭。 |
+| `close` | `string` | 关闭原因，如 close、cancel 或 confirm。 |
+
+| 方法 | 返回值 | 说明 |
+| --- | --- | --- |
+| `show()` | `void` | 打开弹层。 |
+| `close(action?)` | `void` | 请求关闭，默认原因为 close。 |
+| `handleClose()` | `void` | 通过关闭拦截器请求关闭。 |
+| `resetPosition()` | `void` | 还原拖动前的位置。 |
+
+| 插槽 | 说明 |
+| --- | --- |
+| `默认` | 自定义消息内容。 |
+| `header` | 自定义标题内容。 |
+| `footer` | 替换整个底部操作栏。 |
+
+<a id="drawer"></a>
+
+## 抽屉 Drawer
+
+[文档示例](../../examples/drawer.html) · [HTML](../../examples/html/drawer.html) · [Vue](../../examples/vue/drawer.vue) · [React](../../examples/react/drawer.jsx)
+
+### `cv-drawer` · `CvDrawer`
+
+| 属性 | 类型 / 可选值 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `v-model` | `boolean` | `false` | 控制开关，支持 v-model:visible。 |
+| `open` | `boolean` | `false` | 是否打开。JS 设置 .open 时调用 show 或 close。 |
+| `visible` | `boolean` | `false` | 与 open 等效的可见性属性。 |
+| `title` | `string` | `提示` | 标题。 |
+| `center` | `boolean` | `false` | 标题、正文和操作居中。 |
+| `modal` | `boolean` | `true` | 显示背景遮罩。 |
+| `modal-penetrable` | `boolean` | `false` | modal 为 false 时允许交互穿过背景。 |
+| `lock-scroll` | `boolean` | `true` | 打开期间锁定页面滚动。 |
+| `open-delay` | `number` | `0` | 打开延时，单位毫秒。 |
+| `close-delay` | `number` | `0` | 关闭延时，单位毫秒。 |
+| `z-index` | `number` | `2000` | 非模态弹窗的定位层级。 |
+| `destroy-on-close` | `boolean` | `false` | 关闭后移除内部面板内容并重置输入，外部插槽归调用方管理。 |
+| `before-close` | `(done) => void` | `—` | 通过属性设置关闭拦截器，通过 done() 放行。服务接收 (action, instance, done)。 |
+| `close-icon` | `string` | `close` | 关闭图标。 |
+| `header-aria-level` | `number` | `2` | 标题的无障碍层级。 |
+| `modal-class` | `string` | `—` | 面板或对应区域的附加类名。 |
+| `header-class` | `string` | `—` | 面板或对应区域的附加类名。 |
+| `body-class` | `string` | `—` | 面板或对应区域的附加类名。 |
+| `footer-class` | `string` | `—` | 面板或对应区域的附加类名。 |
+| `with-header` | `boolean` | `true` | 显示标题和关闭按钮。 |
+| `resizable` | `boolean` | `false` | 允许拖动边缘改变尺寸。 |
+| `min-size` | `string` | `80px` | 最小尺寸，支持 px 和百分比。 |
+| `max-size` | `string` | `视口大小` | 最大尺寸。 |
+| `show-confirm-button` | `boolean` | `true` | 显示确认按钮。 |
+| `confirm-button-type` | `string` | `—` | 按钮类型。 |
+| `confirm-button-class` | `string` | `—` | 按钮类名。 |
+| `confirm-button-loading-icon` | `string` | `loading` | 异步操作时的图标名。 |
+| `confirm-button-loading` | `boolean` | `false` | 显示加载图标并禁用该按钮。可在 beforeClose 中通过实例设置。 |
+| `cancel-button-type` | `string` | `—` | 按钮类型。 |
+| `cancel-button-class` | `string` | `—` | 按钮类名。 |
+| `cancel-button-loading-icon` | `string` | `loading` | 异步操作时的图标名。 |
+| `cancel-button-loading` | `boolean` | `false` | 显示加载图标并禁用该按钮。可在 beforeClose 中通过实例设置。 |
+| `message` | `string` | `—` | 未传默认插槽时显示的消息。 |
+| `width` | `string` | `取 size` | 弹层宽度。 |
+| `size` | `string` | `30%` | 抽屉宽度或纵向抽屉高度。 |
+| `direction` | `rtl \| ltr \| ttb \| btt` | `rtl` | 依次从右、左、上、下展开。 |
+| `show-close` | `boolean` | `true` | 显示右上角关闭按钮。 |
+| `close-on-click-modal` | `boolean` | `true` | 点击遮罩执行取消。 |
+| `close-on-press-escape` | `boolean` | `true` | 按 Escape 执行取消。 |
+| `show-input` | `boolean` | `false` | 显示单行输入框。 |
+| `placeholder` | `string` | `—` | 输入提示。 |
+| `show-cancel-button` | `boolean` | `true` | 显示取消按钮。 |
+| `confirm-button-text` | `string` | `确定` | 确认按钮文字。 |
+| `cancel-button-text` | `string` | `取消` | 取消按钮文字。 |
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `update:modelValue` | `boolean` | 回写可见性。 |
+| `open` | `boolean` | 面板打开前。 |
+| `opened` | `—` | 面板可见性和焦点变化。 |
+| `open-auto-focus` | `—` | 面板可见性和焦点变化。 |
+| `close-auto-focus` | `—` | 面板可见性和焦点变化。 |
+| `closed` | `—` | 面板可见性和焦点变化。 |
+| `resize-start` | `number` | 拖动开始、移动和结束时返回尺寸。 |
+| `resize` | `number` | 拖动开始、移动和结束时返回尺寸。 |
+| `resize-end` | `number` | 拖动开始、移动和结束时返回尺寸。 |
+| `before-close` | `string` | 通过组件请求关闭时触发，可 preventDefault() 阻止。 |
+| `confirm` | `string` | 点击确认，返回输入文本，可阻止关闭。 |
+| `cancel` | `string` | 取消操作，返回输入文本，可阻止关闭。 |
+| `close` | `string` | 关闭原因，如 close、cancel 或 confirm。 |
+
+| 方法 | 返回值 | 说明 |
+| --- | --- | --- |
+| `show()` | `void` | 打开弹层。 |
+| `close(action?)` | `void` | 请求关闭，默认原因为 close。 |
+| `handleClose()` | `void` | 通过关闭拦截器请求关闭。 |
+
+| 插槽 | 说明 |
+| --- | --- |
+| `默认` | 自定义消息内容。 |
+| `header` | 自定义标题内容。 |
+| `footer` | 替换整个底部操作栏。 |
+
+<a id="loading"></a>
+
+## 加载 Loading
+
+[文档示例](../../examples/loading.html) · [HTML](../../examples/html/loading.html) · [Vue](../../examples/vue/loading.vue) · [React](../../examples/react/loading.jsx)
+
+### `cv-loading` · `CvLoading`
+
+| 属性 | 类型 / 可选值 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `v-model` | `boolean` | `true` | 是否显示遮罩，调用 close() 时回写。 |
+| `loading` | `boolean` | `true` | 是否加载中。设置为 false 显示原内容。 |
+| `text` | `string` | `加载中` | 加载提示。 |
+| `fullscreen` | `boolean` | `false` | 让遮罩覆盖整个窗口。 |
+| `lock` | `boolean` | `false` | 锁定背景滚动。 |
+| `background` | `string` | `—` | 遮罩背景色。 |
+| `custom-class` | `string` | `—` | 自定义类名。 |
+| `spinner` | `string` | `—` | 自定义旋转图标名称。 |
+| `svg` | `string` | `—` | 传入 SVG 几何图形片段，支持 path、circle、ellipse、line、rect、polygon、polyline。事件、脚本和外部资源会被忽略。 |
+| `svg-view-box` | `string` | `0 0 50 50` | 图形坐标系，服务选项名为 svgViewBox。 |
+| `v-loading` | `boolean` | `—` | 给容器添加遮罩。HTML 使用项目的脚本绑定，Vue 从 civicui/vue 导入 vLoading。支持 .body、.fullscreen 和 .lock 修饰符。 |
+| `element-loading-text` | `string` | `—` | 在使用 v-loading 的容器上设置遮罩的 text 属性。 |
+| `element-loading-spinner` | `string` | `—` | 在使用 v-loading 的容器上设置遮罩的 spinner 属性。 |
+| `element-loading-svg` | `string` | `—` | 在使用 v-loading 的容器上设置遮罩的 svg 属性。 |
+| `element-loading-svg-view-box` | `string` | `—` | 在使用 v-loading 的容器上设置遮罩的 svg-view-box 属性。 |
+| `element-loading-background` | `string` | `—` | 在使用 v-loading 的容器上设置遮罩的 background 属性。 |
+| `element-loading-custom-class` | `string` | `—` | 在使用 v-loading 的容器上设置遮罩的 custom-class 属性。 |
+| `target` | `string \| HTMLElement` | `document.body` | 服务作用的元素。 |
+| `body` | `boolean` | `false` | 服务遮罩挂到 body，跟随目标移动。 |
+| `beforeClose` | `() => boolean \| void` | `—` | 服务关闭前返回 false 可阻止关闭。 |
+| `closed` | `() => void` | `—` | 服务释放后执行。 |
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `update:modelValue` | `boolean` | 回写可见性。 |
+| `close` | `—` | 关闭时触发。 |
+| `before-close` | `—` | 可阻止关闭。 |
+| `closed` | `—` | 遮罩已关闭。 |
+
+| 方法 | 返回值 | 说明 |
+| --- | --- | --- |
+| `close()` | `void` | 关闭加载遮罩。 |
+| `loading(options?)` | `cv-loading` | 创建加载遮罩。未指定目标时默认全屏，并复用现有全屏实例。 |
+
+| 插槽 | 说明 |
+| --- | --- |
+| `默认` | 加载时暂时禁止交互的内容。 |
+| `spinner` | 替换加载动画。 |
+
+<a id="message"></a>
+
+## 消息提示 Message
+
+[文档示例](../../examples/message.html) · [HTML](../../examples/html/message.html) · [Vue](../../examples/vue/message.vue) · [React](../../examples/react/message.jsx)
+
+### `cv-message` · `CvMessage`
+
+| 属性 | 类型 / 可选值 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `v-model` | `boolean` | `未绑定时显示` | 控制一个浮层，关闭后可再次设为 true。多次调用服务可同时打开多个实例。 |
+| `title` | `string` | `—` | 标题。 |
+| `message` | `string \| Node \| (() => string \| Node)` | `—` | 字符串可以直接写在标签上，节点和函数通过 JS 属性或服务传递。支持默认插槽。 |
+| `type` | `primary \| info \| success \| warning \| error` | `info` | 控制状态颜色和默认图标。 |
+| `duration` | `number` | `3000` | 自动关闭时间，单位毫秒。0 表示手动关闭。 |
+| `show-close` | `boolean` | `false` | 显示关闭按钮。 |
+| `pause-on-hover` | `boolean` | `true` | 悬停时暂停，移出后按剩余时间继续。 |
+| `placement` | `top \| bottom \| top-left \| top-right \| bottom-left \| bottom-right` | `top` | 顶部、底部居中或四角。 |
+| `plain` | `boolean` | `false` | 使用白底或深色主题的面板底色。 |
+| `grouping` | `boolean` | `false` | 服务选项。合并同一容器、同一位置中内容相同的文本消息并重新计时。 |
+| `repeat-num` | `number` | `1` | 右上角合并次数，超过 1 时显示。 |
+| `offset` | `number` | `16` | 消息与视口边缘或上一条消息之间的间距。 |
+| `icon` | `string` | `—` | 状态图标名称。服务也可传 DOM 节点。 |
+| `close-icon` | `string` | `close` | 关闭图标名称。服务也可传 DOM 节点。 |
+| `custom-class` | `string` | `—` | 为面板增加类名。服务同时为宿主加类，可用 ::part(panel) 修改样式。 |
+| `z-index` | `number` | `0` | 定位层级，0 使用默认值。浏览器顶层浮层按打开顺序排列。 |
+| `dangerously-use-html-string` | `boolean` | `false` | 仅可信的固定字符串可启用 HTML 解析，绝不能传入未清理的用户内容。 |
+| `appendTo` | `string \| HTMLElement` | `document.body` | 服务选项。指定宿主挂载的选择器或元素，不改变视口定位。 |
+| `onClose` | `(instance) => void` | `—` | 服务选项。关闭时执行一次。 |
+| `onClick` | `(event: MouseEvent) => void` | `—` | 服务选项。点击正文时触发，点击关闭图标不触发。 |
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `visible-change` | `boolean` | 浮层显示或隐藏。 |
+| `update:modelValue` | `boolean` | 回写可见性。 |
+| `close` | `—` | 关闭时触发。 |
+| `click` | `MouseEvent` | 点击浮层正文。 |
+
+| 方法 | 返回值 | 说明 |
+| --- | --- | --- |
+| `close()` | `void` | 关闭当前实例并清理计时器，服务创建的实例会移出 DOM。 |
+| `message(textOrOptions)` | `cv-message` | 传入字符串或选项对象，服务选项使用驼峰名称，例如 showClose 和 customClass。 |
+| `message.primary(textOrOptions)` | `cv-message` | 直接打开 primary 类型的浮层。 |
+| `message.info(textOrOptions)` | `cv-message` | 直接打开 info 类型的浮层。 |
+| `message.success(textOrOptions)` | `cv-message` | 直接打开 success 类型的浮层。 |
+| `message.warning(textOrOptions)` | `cv-message` | 直接打开 warning 类型的浮层。 |
+| `message.error(textOrOptions)` | `cv-message` | 直接打开 error 类型的浮层。 |
+| `message.closeAll(type?)` | `void` | 关闭此类浮层，传入 type 可只关闭指定状态。 |
+
+| 插槽 | 说明 |
+| --- | --- |
+| `默认` | 自定义消息内容。 |
+| `icon` | 替代状态图标。 |
+| `close-icon` | 替代关闭图标。 |
+
+<a id="message-box"></a>
+
+## 消息弹出框 Message Box
+
+[文档示例](../../examples/message-box.html) · [HTML](../../examples/html/message-box.html) · [Vue](../../examples/vue/message-box.vue) · [React](../../examples/react/message-box.jsx)
+
+### `cv-message-box` · `CvMessageBox`
+
+| 属性 | 类型 / 可选值 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `v-model` | `boolean` | `false` | 控制开关，支持 v-model:visible。 |
+| `open` | `boolean` | `false` | 是否打开。JS 设置 .open 时调用 show 或 close。 |
+| `visible` | `boolean` | `false` | 与 open 等效的可见性属性。 |
+| `title` | `string` | `提示` | 标题。 |
+| `center` | `boolean` | `false` | 标题、正文和操作居中。 |
+| `modal` | `boolean` | `true` | 显示背景遮罩。 |
+| `modal-penetrable` | `boolean` | `false` | modal 为 false 时允许交互穿过背景。 |
+| `lock-scroll` | `boolean` | `true` | 打开期间锁定页面滚动。 |
+| `open-delay` | `number` | `0` | 打开延时，单位毫秒。 |
+| `close-delay` | `number` | `0` | 关闭延时，单位毫秒。 |
+| `z-index` | `number` | `2000` | 非模态弹窗的定位层级。 |
+| `destroy-on-close` | `boolean` | `false` | 关闭后移除内部面板内容并重置输入，外部插槽归调用方管理。 |
+| `before-close` | `(done) => void` | `—` | 通过属性设置关闭拦截器，通过 done() 放行。服务接收 (action, instance, done)。 |
+| `close-icon` | `string` | `close` | 关闭图标。 |
+| `header-aria-level` | `number` | `2` | 标题的无障碍层级。 |
+| `modal-class` | `string` | `—` | 面板或对应区域的附加类名。 |
+| `header-class` | `string` | `—` | 面板或对应区域的附加类名。 |
+| `body-class` | `string` | `—` | 面板或对应区域的附加类名。 |
+| `footer-class` | `string` | `—` | 面板或对应区域的附加类名。 |
+| `draggable` | `boolean` | `false` | 拖动标题栏移动面板。 |
+| `overflow` | `boolean` | `false` | 允许拖到窗口之外。 |
+| `align-center` | `boolean` | `false` | 垂直居中。 |
+| `top` | `string` | `15vh` | 顶部距离。 |
+| `type` | `primary \| info \| success \| warning \| error` | `info` | 反馈类型。 |
+| `icon` | `string` | `—` | 正文图标。 |
+| `custom-class` | `string` | `—` | 附加面板类名。 |
+| `customStyle` | `CSSStyleDeclaration` | `—` | 服务选项，传入行内样式对象。 |
+| `autofocus` | `boolean` | `true` | 打开时聚焦输入框。 |
+| `round-button` | `boolean` | `false` | 圆角操作按钮。 |
+| `button-size` | `string` | `default` | 操作按钮尺寸。 |
+| `distinguish-cancel-and-close` | `boolean` | `false` | 服务区分 cancel 与 close 结果。 |
+| `close-on-hash-change` | `boolean` | `true` | URL 哈希改变时关闭。 |
+| `dangerously-use-html-string` | `boolean` | `false` | 仅可用于受信任的固定 HTML 正文。 |
+| `appendTo` | `string \| HTMLElement` | `document.body` | 服务挂载容器。 |
+| `callback` | `(action, instance) => void` | `—` | 服务关闭后的动作回调。 |
+| `input-type` | `string` | `text` | 输入框类型。 |
+| `input-placeholder` | `string` | `—` | 输入占位文字。 |
+| `input-value` | `string` | `—` | 输入初始值。 |
+| `input-pattern` | `RegExp \| string` | `—` | 提交前需要匹配的正则表达式。 |
+| `input-validator` | `(value) => string \| boolean` | `—` | 返回错误文案或 false 阻止确认。 |
+| `input-error-message` | `string` | `—` | 校验失败提示。 |
+| `show-confirm-button` | `boolean` | `true` | 显示确认按钮。 |
+| `confirm-button-type` | `string` | `—` | 按钮类型。 |
+| `confirm-button-class` | `string` | `—` | 按钮类名。 |
+| `confirm-button-loading-icon` | `string` | `loading` | 异步操作时的图标名。 |
+| `confirm-button-loading` | `boolean` | `false` | 显示加载图标并禁用该按钮。可在 beforeClose 中通过实例设置。 |
+| `cancel-button-type` | `string` | `—` | 按钮类型。 |
+| `cancel-button-class` | `string` | `—` | 按钮类名。 |
+| `cancel-button-loading-icon` | `string` | `loading` | 异步操作时的图标名。 |
+| `cancel-button-loading` | `boolean` | `false` | 显示加载图标并禁用该按钮。可在 beforeClose 中通过实例设置。 |
+| `fullscreen` | `boolean` | `false` | 弹窗铺满视口。 |
+| `message` | `string` | `—` | 未传默认插槽时显示的消息。 |
+| `width` | `string` | `420px` | 弹层宽度。 |
+| `show-close` | `boolean` | `true` | 显示右上角关闭按钮。 |
+| `close-on-click-modal` | `boolean` | `true` | 点击遮罩执行取消。 |
+| `close-on-press-escape` | `boolean` | `true` | 按 Escape 执行取消。 |
+| `show-input` | `boolean` | `false` | 显示单行输入框。 |
+| `placeholder` | `string` | `—` | 输入提示。 |
+| `show-cancel-button` | `boolean` | `true` | 显示取消按钮。 |
+| `confirm-button-text` | `string` | `确定` | 确认按钮文字。 |
+| `cancel-button-text` | `string` | `取消` | 取消按钮文字。 |
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `update:modelValue` | `boolean` | 回写可见性。 |
+| `open` | `boolean` | 面板打开前。 |
+| `opened` | `—` | 面板可见性和焦点变化。 |
+| `open-auto-focus` | `—` | 面板可见性和焦点变化。 |
+| `close-auto-focus` | `—` | 面板可见性和焦点变化。 |
+| `closed` | `—` | 面板可见性和焦点变化。 |
+| `before-close` | `string` | 通过组件请求关闭时触发，可 preventDefault() 阻止。 |
+| `confirm` | `string` | 点击确认，返回输入文本，可阻止关闭。 |
+| `cancel` | `string` | 取消操作，返回输入文本，可阻止关闭。 |
+| `close` | `string` | 关闭原因，如 close、cancel 或 confirm。 |
+
+| 方法 | 返回值 | 说明 |
+| --- | --- | --- |
+| `show()` | `void` | 打开弹层。 |
+| `close(action?)` | `void` | 请求关闭，默认原因为 close。 |
+| `handleClose()` | `void` | 通过关闭拦截器请求关闭。 |
+| `resetPosition()` | `void` | 还原拖动前的位置。 |
+| `messageBox(text, title?, mode?)` | `Promise<boolean \| string>` | 模块导出。mode 为 alert、confirm（默认）或 prompt。确认返回 true 或输入文本，取消返回 false。 |
+| `messageBox.alert / confirm / prompt` | `Promise` | 传入正文、标题与配置。确认时返回 confirm 或 { value, action }，取消时捕获 cancel 或 close。 |
+| `messageBox.close()` | `void` | 关闭服务创建的弹窗。 |
+
+| 插槽 | 说明 |
+| --- | --- |
+| `默认` | 自定义消息内容。 |
+| `header` | 自定义标题内容。 |
+| `footer` | 替换整个底部操作栏。 |
+
+<a id="notification"></a>
+
+## 通知 Notification
+
+[文档示例](../../examples/notification.html) · [HTML](../../examples/html/notification.html) · [Vue](../../examples/vue/notification.vue) · [React](../../examples/react/notification.jsx)
+
+### `cv-notification` · `CvNotification`
+
+| 属性 | 类型 / 可选值 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `v-model` | `boolean` | `未绑定时显示` | 控制一个浮层，关闭后可再次设为 true。多次调用服务可同时打开多个实例。 |
+| `title` | `string` | `—` | 标题。 |
+| `message` | `string \| Node \| (() => string \| Node)` | `—` | 字符串可以直接写在标签上，节点和函数通过 JS 属性或服务传递。支持默认插槽。 |
+| `type` | `primary \| info \| success \| warning \| error` | `无` | 控制状态颜色和默认图标。 |
+| `duration` | `number` | `4500` | 自动关闭时间，单位毫秒。0 表示手动关闭。 |
+| `show-close` | `boolean` | `true` | 显示关闭按钮。 |
+| `pause-on-hover` | `boolean` | `true` | 悬停时暂停，移出后按剩余时间继续。 |
+| `position` | `top-right \| top-left \| bottom-right \| bottom-left` | `top-right` | 固定在视口的指定角落。 |
+| `progress` | `boolean \| NoticeProgress` | `false` | 显示关闭倒计时。可配置 color（颜色、分段数组或函数）、strokeWidth、showText、format、striped 和 status。duration 为 0 时不显示。 |
+| `offset` | `number` | `0` | 在默认 16px 间距上增加的偏移量。 |
+| `icon` | `string` | `—` | 状态图标名称。服务也可传 DOM 节点。 |
+| `close-icon` | `string` | `close` | 关闭图标名称。服务也可传 DOM 节点。 |
+| `custom-class` | `string` | `—` | 为面板增加类名。服务同时为宿主加类，可用 ::part(panel) 修改样式。 |
+| `z-index` | `number` | `0` | 定位层级，0 使用默认值。浏览器顶层浮层按打开顺序排列。 |
+| `dangerously-use-html-string` | `boolean` | `false` | 仅可信的固定字符串可启用 HTML 解析，绝不能传入未清理的用户内容。 |
+| `appendTo` | `string \| HTMLElement` | `document.body` | 服务选项。指定宿主挂载的选择器或元素，不改变视口定位。 |
+| `onClose` | `(instance) => void` | `—` | 服务选项。关闭时执行一次。 |
+| `onClick` | `(event: MouseEvent) => void` | `—` | 服务选项。点击正文时触发，点击关闭图标不触发。 |
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `visible-change` | `boolean` | 浮层显示或隐藏。 |
+| `update:modelValue` | `boolean` | 回写可见性。 |
+| `close` | `—` | 关闭时触发。 |
+| `click` | `MouseEvent` | 点击浮层正文。 |
+
+| 方法 | 返回值 | 说明 |
+| --- | --- | --- |
+| `close()` | `void` | 关闭当前实例并清理计时器，服务创建的实例会移出 DOM。 |
+| `notify(textOrOptions)` | `cv-notification` | 传入字符串或选项对象，服务选项使用驼峰名称，例如 showClose 和 customClass。 |
+| `notify.primary(textOrOptions)` | `cv-notification` | 直接打开 primary 类型的浮层。 |
+| `notify.info(textOrOptions)` | `cv-notification` | 直接打开 info 类型的浮层。 |
+| `notify.success(textOrOptions)` | `cv-notification` | 直接打开 success 类型的浮层。 |
+| `notify.warning(textOrOptions)` | `cv-notification` | 直接打开 warning 类型的浮层。 |
+| `notify.error(textOrOptions)` | `cv-notification` | 直接打开 error 类型的浮层。 |
+| `notify.closeAll(type?)` | `void` | 关闭此类浮层，传入 type 可只关闭指定状态。 |
+
+| 插槽 | 说明 |
+| --- | --- |
+| `默认` | 自定义消息内容。 |
+| `icon` | 替代状态图标。 |
+| `close-icon` | 替代关闭图标。 |
+
+<a id="popconfirm"></a>
+
+## 气泡确认框 Popconfirm
+
+[文档示例](../../examples/popconfirm.html) · [HTML](../../examples/html/popconfirm.html) · [Vue](../../examples/vue/popconfirm.vue) · [React](../../examples/react/popconfirm.jsx)
+
+### `cv-popconfirm` · `CvPopconfirm`
+
+| 属性 | 类型 / 可选值 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `v-model` | `boolean` | `false` | 浮层是否显示，也可写 v-model:visible。 |
+| `v-model:visible` | `boolean` | `false` | 双向绑定浮层可见性。单向控制可用 :visible，JS 属性为 popupVisible。 |
+| `title` | `string` | `—` | 标题。 |
+| `content` | `string` | `—` | 浮层内容。 |
+| `trigger` | `hover \| click \| focus \| contextmenu \| string[]` | `click` | 触发方式。 |
+| `placement` | `top \| bottom \| left \| right，可加 -start / -end` | `top` | 相对触发元素的位置。空间不足时尝试反向。 |
+| `fallback-placements` | `string[]` | `—` | 首选方向放不下时尝试的方向。 |
+| `trigger-keys` | `string[]` | `Enter, Space, NumpadEnter` | 切换浮层的键盘按键。 |
+| `offset` | `number` | `Tooltip 12，其他 9` | 距触发器的像素数。 |
+| `width` | `string` | `Tooltip 自适应，其他 150` | 内容宽度，数字表示像素。 |
+| `show-arrow` | `boolean` | `true` | 显示指向触发器的箭头。 |
+| `arrow-offset` | `number` | `5` | 箭头距面板边缘的额外留白。 |
+| `virtual-triggering` | `boolean` | `false` | 允许将组件外的元素用作触发器。 |
+| `virtual-ref` | `HTMLElement \| { getBoundingClientRect, contextElement? }` | `—` | 开启虚拟触发后，通过 .virtualRef 指定参照对象。更换时自动解除旧事件。 |
+| `focus-on-target` | `boolean` | `false` | 悬停时将焦点移到触发元素。 |
+| `persistent` | `boolean` | `false` | 隐藏后保留面板 DOM。 |
+| `teleported` | `boolean` | `true` | 浏览器支持时，将面板展示在顶层。 |
+| `popper-class` | `string` | `—` | 面板的附加类名。 |
+| `popper-style` | `string` | `—` | 面板的行内 CSS。 |
+| `aria-label` | `string` | `—` | 浮层的无障碍名称。 |
+| `raw-content` | `boolean` | `false` | 将可信的固定 content 解析为 HTML，不可用于未经处理的输入。 |
+| `enterable` | `boolean` | `true` | 鼠标可进入浮层。 |
+| `show-after` | `number` | `0` | 延时显示的毫秒数。 |
+| `hide-after` | `number` | `200` | 延时隐藏的毫秒数。 |
+| `auto-close` | `number` | `0` | 显示后自动关闭的毫秒数，0 不自动关闭。 |
+| `effect` | `light \| dark` | `Tooltip 为 dark，其余为 light` | 浮层主题。 |
+| `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
+| `confirm-button-text` | `string` | `确定` | 确认按钮文字。 |
+| `cancel-button-text` | `string` | `取消` | 取消按钮文字。 |
+| `icon` | `string` | `warning` | 确认图标。 |
+| `icon-color` | `string` | `—` | 图标颜色。 |
+| `hide-icon` | `boolean` | `false` | 隐藏图标。 |
+| `confirm-button-type` | `string` | `primary` | 确认按钮类型。 |
+| `cancel-button-type` | `string` | `—` | 取消按钮类型。 |
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `visible-change` | `boolean` | 浮层显示或隐藏。 |
+| `before-show` | `—` | 浮层显示或隐藏前后的生命周期。 |
+| `before-enter` | `—` | 浮层显示或隐藏前后的生命周期。 |
+| `after-enter` | `—` | 浮层显示或隐藏前后的生命周期。 |
+| `before-hide` | `—` | 浮层显示或隐藏前后的生命周期。 |
+| `before-leave` | `—` | 浮层显示或隐藏前后的生命周期。 |
+| `after-leave` | `—` | 浮层显示或隐藏前后的生命周期。 |
+| `show` | `—` | 浮层展开。 |
+| `hide` | `—` | 浮层隐藏。 |
+| `confirm` | `—` | 确认操作。 |
+| `cancel` | `—` | 取消操作。 |
+
+| 方法 | 返回值 | 说明 |
+| --- | --- | --- |
+| `hide()` | `void` | 立即隐藏。 |
+| `onOpen()` | `void` | 立即打开。 |
+| `onClose()` | `void` | 立即关闭。 |
+| `updatePopper()` | `void` | 重新定位。 |
+| `isFocusInsideContent()` | `boolean` | 检查内容是否有焦点。 |
+| `popperRef` | `HTMLElement \| null` | 获取浮层元素。 |
+| `contentRef` | `HTMLElement \| null` | 获取浮层内容容器。 |
+
+| 插槽 | 说明 |
+| --- | --- |
+| `actions` | 自定义底部按钮，可调用 hide() 关闭。 |
+| `默认` | 未指定 reference 时作为触发元素。Popover 指定 reference 后作为正文。 |
+| `reference` | 触发元素。 |
+| `content` | 替代 content 属性的复杂内容。 |
+
+<a id="popover"></a>
+
+## 弹出框 Popover
+
+[文档示例](../../examples/popover.html) · [HTML](../../examples/html/popover.html) · [Vue](../../examples/vue/popover.vue) · [React](../../examples/react/popover.jsx)
+
+### `cv-popover` · `CvPopover`
+
+| 属性 | 类型 / 可选值 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `v-model` | `boolean` | `false` | 浮层是否显示，也可写 v-model:visible。 |
+| `v-model:visible` | `boolean` | `false` | 双向绑定浮层可见性。单向控制可用 :visible，JS 属性为 popupVisible。 |
+| `title` | `string` | `—` | 标题。 |
+| `content` | `string` | `—` | 浮层内容。 |
+| `trigger` | `hover \| click \| focus \| contextmenu \| string[]` | `hover` | 触发方式。 |
+| `placement` | `top \| bottom \| left \| right，可加 -start / -end` | `bottom` | 相对触发元素的位置。空间不足时尝试反向。 |
+| `fallback-placements` | `string[]` | `—` | 首选方向放不下时尝试的方向。 |
+| `trigger-keys` | `string[]` | `Enter, Space, NumpadEnter` | 切换浮层的键盘按键。 |
+| `offset` | `number` | `Tooltip 12，其他 9` | 距触发器的像素数。 |
+| `width` | `string` | `Tooltip 自适应，其他 150` | 内容宽度，数字表示像素。 |
+| `show-arrow` | `boolean` | `true` | 显示指向触发器的箭头。 |
+| `arrow-offset` | `number` | `5` | 箭头距面板边缘的额外留白。 |
+| `virtual-triggering` | `boolean` | `false` | 允许将组件外的元素用作触发器。 |
+| `virtual-ref` | `HTMLElement \| { getBoundingClientRect, contextElement? }` | `—` | 开启虚拟触发后，通过 .virtualRef 指定参照对象。更换时自动解除旧事件。 |
+| `focus-on-target` | `boolean` | `false` | 悬停时将焦点移到触发元素。 |
+| `persistent` | `boolean` | `true` | 隐藏后保留面板 DOM。 |
+| `tabindex` | `string` | `0` | 内容区域的键盘焦点顺序。 |
+| `teleported` | `boolean` | `true` | 浏览器支持时，将面板展示在顶层。 |
+| `popper-class` | `string` | `—` | 面板的附加类名。 |
+| `popper-style` | `string` | `—` | 面板的行内 CSS。 |
+| `aria-label` | `string` | `—` | 浮层的无障碍名称。 |
+| `raw-content` | `boolean` | `false` | 将可信的固定 content 解析为 HTML，不可用于未经处理的输入。 |
+| `enterable` | `boolean` | `true` | 鼠标可进入浮层。 |
+| `show-after` | `number` | `0` | 延时显示的毫秒数。 |
+| `hide-after` | `number` | `200` | 延时隐藏的毫秒数。 |
+| `auto-close` | `number` | `0` | 显示后自动关闭的毫秒数，0 不自动关闭。 |
+| `effect` | `light \| dark` | `Tooltip 为 dark，其余为 light` | 浮层主题。 |
+| `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `visible-change` | `boolean` | 浮层显示或隐藏。 |
+| `before-show` | `—` | 浮层显示或隐藏前后的生命周期。 |
+| `before-enter` | `—` | 浮层显示或隐藏前后的生命周期。 |
+| `after-enter` | `—` | 浮层显示或隐藏前后的生命周期。 |
+| `before-hide` | `—` | 浮层显示或隐藏前后的生命周期。 |
+| `before-leave` | `—` | 浮层显示或隐藏前后的生命周期。 |
+| `after-leave` | `—` | 浮层显示或隐藏前后的生命周期。 |
+| `show` | `—` | 浮层展开。 |
+| `hide` | `—` | 浮层隐藏。 |
+
+| 方法 | 返回值 | 说明 |
+| --- | --- | --- |
+| `hide()` | `void` | 立即隐藏。 |
+| `onOpen()` | `void` | 立即打开。 |
+| `onClose()` | `void` | 立即关闭。 |
+| `updatePopper()` | `void` | 重新定位。 |
+| `isFocusInsideContent()` | `boolean` | 检查内容是否有焦点。 |
+| `popperRef` | `HTMLElement \| null` | 获取浮层元素。 |
+| `contentRef` | `HTMLElement \| null` | 获取浮层内容容器。 |
+
+| 插槽 | 说明 |
+| --- | --- |
+| `默认` | 未指定 reference 时作为触发元素。Popover 指定 reference 后作为正文。 |
+| `reference` | 触发元素。 |
+| `content` | 替代 content 属性的复杂内容。 |
+
+<a id="tooltip"></a>
+
+## 文字提示 Tooltip
+
+[文档示例](../../examples/tooltip.html) · [HTML](../../examples/html/tooltip.html) · [Vue](../../examples/vue/tooltip.vue) · [React](../../examples/react/tooltip.jsx)
+
+### `cv-tooltip` · `CvTooltip`
+
+| 属性 | 类型 / 可选值 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `v-model` | `boolean` | `false` | 浮层是否显示，也可写 v-model:visible。 |
+| `v-model:visible` | `boolean` | `false` | 双向绑定浮层可见性。单向控制可用 :visible，JS 属性为 popupVisible。 |
+| `title` | `string` | `—` | 标题。 |
+| `content` | `string` | `—` | 浮层内容。 |
+| `trigger` | `hover \| click \| focus \| contextmenu \| string[]` | `hover` | 触发方式。 |
+| `placement` | `top \| bottom \| left \| right，可加 -start / -end` | `bottom` | 相对触发元素的位置。空间不足时尝试反向。 |
+| `fallback-placements` | `string[]` | `—` | 首选方向放不下时尝试的方向。 |
+| `trigger-keys` | `string[]` | `Enter, Space, NumpadEnter` | 切换浮层的键盘按键。 |
+| `offset` | `number` | `Tooltip 12，其他 9` | 距触发器的像素数。 |
+| `width` | `string` | `Tooltip 自适应，其他 150` | 内容宽度，数字表示像素。 |
+| `show-arrow` | `boolean` | `true` | 显示指向触发器的箭头。 |
+| `arrow-offset` | `number` | `5` | 箭头距面板边缘的额外留白。 |
+| `virtual-triggering` | `boolean` | `false` | 允许将组件外的元素用作触发器。 |
+| `virtual-ref` | `HTMLElement \| { getBoundingClientRect, contextElement? }` | `—` | 开启虚拟触发后，通过 .virtualRef 指定参照对象。更换时自动解除旧事件。 |
+| `focus-on-target` | `boolean` | `false` | 悬停时将焦点移到触发元素。 |
+| `persistent` | `boolean` | `false` | 隐藏后保留面板 DOM。 |
+| `teleported` | `boolean` | `true` | 浏览器支持时，将面板展示在顶层。 |
+| `popper-class` | `string` | `—` | 面板的附加类名。 |
+| `popper-style` | `string` | `—` | 面板的行内 CSS。 |
+| `aria-label` | `string` | `—` | 浮层的无障碍名称。 |
+| `raw-content` | `boolean` | `false` | 将可信的固定 content 解析为 HTML，不可用于未经处理的输入。 |
+| `enterable` | `boolean` | `true` | 鼠标可进入浮层。 |
+| `show-after` | `number` | `0` | 延时显示的毫秒数。 |
+| `hide-after` | `number` | `200` | 延时隐藏的毫秒数。 |
+| `auto-close` | `number` | `0` | 显示后自动关闭的毫秒数，0 不自动关闭。 |
+| `effect` | `light \| dark` | `Tooltip 为 dark，其余为 light` | 浮层主题。 |
+| `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `visible-change` | `boolean` | 浮层显示或隐藏。 |
+| `before-show` | `—` | 浮层显示或隐藏前后的生命周期。 |
+| `before-enter` | `—` | 浮层显示或隐藏前后的生命周期。 |
+| `after-enter` | `—` | 浮层显示或隐藏前后的生命周期。 |
+| `before-hide` | `—` | 浮层显示或隐藏前后的生命周期。 |
+| `before-leave` | `—` | 浮层显示或隐藏前后的生命周期。 |
+| `after-leave` | `—` | 浮层显示或隐藏前后的生命周期。 |
+| `show` | `—` | 浮层展开。 |
+| `hide` | `—` | 浮层隐藏。 |
+
+| 方法 | 返回值 | 说明 |
+| --- | --- | --- |
+| `hide()` | `void` | 立即隐藏。 |
+| `onOpen()` | `void` | 立即打开。 |
+| `onClose()` | `void` | 立即关闭。 |
+| `updatePopper()` | `void` | 重新定位。 |
+| `isFocusInsideContent()` | `boolean` | 检查内容是否有焦点。 |
+| `popperRef` | `HTMLElement \| null` | 获取浮层元素。 |
+| `contentRef` | `HTMLElement \| null` | 获取浮层内容容器。 |
+
+| 插槽 | 说明 |
+| --- | --- |
+| `默认` | 未指定 reference 时作为触发元素。Popover 指定 reference 后作为正文。 |
+| `reference` | 触发元素。 |
+| `content` | 替代 content 属性的复杂内容。 |

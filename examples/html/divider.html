@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>分割线 Divider · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-divider :content-position="position">项目成员</cv-divider>
+    <span>林澄</span>
+    <cv-divider direction="vertical"></cv-divider>
+    <span>陈可</span>
+    <cv-divider border-style="dashed"></cv-divider>
+    <cv-segmented v-model="position" options='["left","center","right"]'></cv-segmented>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        position: "left",
+      });
+    </script>
+  </body>
+</html>

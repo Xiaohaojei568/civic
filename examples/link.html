@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>链接 Link · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">href 设置跳转地址。用 type 控制颜色，underline 控制下划线，disabled 禁止跳转。</p>
+    <section data-script="link">
+      <h2>文字链接</h2>
+      <template>
+        <cv-link :disabled="locked" href="/">组件目录</cv-link>
+        <cv-link :disabled="locked" type="success" href="/examples/button.html" underline="always">查看按钮</cv-link>
+        <cv-link disabled>暂不可用</cv-link>
+        <cv-switch v-model="locked" active-text="禁用链接"></cv-switch>
+      </template>
+      <script setup src="./scripts/link.js"></script>
+    </section>
+  </main>
+</body>
+</html>

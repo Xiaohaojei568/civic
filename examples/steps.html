@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>步骤条 Steps · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">active 从 0 开始。小于该值的步骤显示为已完成，direction 可切换为 vertical。</p>
+    <section data-script="steps">
+      <h2>切换当前步骤</h2>
+      <template>
+        <cv-steps :active="step">
+          <cv-step title="创建" description="填写信息"></cv-step>
+          <cv-step title="确认" description="核对内容"></cv-step>
+          <cv-step title="完成" description="发布项目"></cv-step>
+        </cv-steps>
+        <cv-button id="next">下一步</cv-button>
+        <label>步骤索引 <cv-input-number v-model="step" min="0" max="3"></cv-input-number></label>
+      </template>
+      <script setup src="./scripts/steps.js"></script>
+    </section>
+  </main>
+</body>
+</html>

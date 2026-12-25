@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>水印 Watermark · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">content 设置水印文字，rotate 控制旋转角度，gap 设置水平与垂直间隔。</p>
+    <section data-script="watermark">
+      <h2>文字水印</h2>
+      <template>
+        <cv-watermark :content="text" :rotate="angle" gap="[50,40]">
+          <div style="height:220px;background:var(--cv-fill-color-light);padding:24px">产品设计稿</div>
+        </cv-watermark>
+        <cv-input v-model="text" label="水印内容" placeholder="水印内容" clearable></cv-input>
+        <label>角度 <cv-input-number v-model="angle" min="-90" max="90"></cv-input-number></label>
+      </template>
+      <script setup src="./scripts/watermark.js"></script>
+    </section>
+  </main>
+</body>
+</html>

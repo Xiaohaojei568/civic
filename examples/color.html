@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>色彩 Color · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">通用色值由 src/styles/theme.css 定义。局部重写 CSS 变量，就能为一组组件换色。</p>
+    <section data-script="color">
+      <h2>主题色</h2>
+      <template>
+        <cv-color color="var(--cv-color-primary)">primary</cv-color>
+        <cv-color color="var(--cv-color-success)">success</cv-color>
+        <cv-color color="var(--cv-color-warning)">warning</cv-color>
+        <cv-color color="var(--cv-color-danger)">danger</cv-color>
+        <cv-color color="var(--cv-color-info)">info</cv-color>
+        <cv-color-picker v-model="accent"></cv-color-picker>
+        <cv-color :color="accent" v-text="accent"></cv-color>
+      </template>
+      <script setup src="./scripts/color.js"></script>
+    </section>
+    <section data-script="color-2">
+      <h2>局部主题</h2>
+      <template>
+        <cv-color-picker v-model="accent"></cv-color-picker>
+        <cv-config-provider :color="accent">
+           <cv-button type="primary">新建</cv-button>
+           <cv-button type="primary" plain>预览</cv-button>
+        </cv-config-provider>
+      </template>
+      <script setup src="./scripts/color-2.js"></script>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>下拉菜单 Dropdown · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">点击打开下拉菜单。command 事件返回选中的命令值，disabled 项无法触发命令。</p>
+    <section data-script="dropdown">
+      <h2>菜单命令</h2>
+      <template>
+        <cv-dropdown v-model="action" v-model:visible="open" label="更多操作">
+          <cv-dropdown-item command="复制">复制</cv-dropdown-item>
+          <cv-dropdown-item command="重命名">重命名</cv-dropdown-item>
+          <cv-dropdown-item disabled>删除</cv-dropdown-item>
+        </cv-dropdown>
+        <output v-text="action"></output>
+      </template>
+      <script setup src="./scripts/dropdown.js"></script>
+    </section>
+  </main>
+</body>
+</html>

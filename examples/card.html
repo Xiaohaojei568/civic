@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>卡片 Card · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">header 和 footer 可用属性或同名插槽。shadow 支持 always、hover 和 never。</p>
+    <section data-script="card">
+      <h2>悬停时显示阴影</h2>
+      <template>
+        <cv-card :header="title" :shadow="shadow" style="max-width:440px">
+          导航页面已完成，等待设计评审。
+          <cv-button slot="footer" type="primary" text>查看详情</cv-button>
+        </cv-card>
+        <cv-input v-model="title" label="卡片标题" placeholder="卡片标题" clearable></cv-input>
+        <cv-segmented v-model="shadow" options='["always","hover","never"]'></cv-segmented>
+      </template>
+      <script setup src="./scripts/card.js"></script>
+    </section>
+  </main>
+</body>
+</html>

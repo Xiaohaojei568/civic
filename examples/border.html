@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>边框 Border · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">通过 type、width、color 和 radius 设置边框。项目可统一覆盖 --cv-border-color 和 --cv-border-radius-base。</p>
+    <section data-script="border">
+      <h2>边框样式</h2>
+      <template>
+        <cv-border :type="style" :color="tone" v-text="style"></cv-border>
+        <cv-border type="dashed" color="var(--cv-color-primary)">虚线</cv-border>
+        <cv-border type="dotted" width="2px" radius="14px">点线</cv-border>
+        <cv-segmented v-model="style" options='["solid","dashed","dotted"]'></cv-segmented>
+        <cv-color-picker v-model="tone"></cv-color-picker>
+      </template>
+      <script setup src="./scripts/border.js"></script>
+    </section>
+  </main>
+</body>
+</html>

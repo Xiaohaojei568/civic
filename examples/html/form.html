@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>表单 Form · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-form id="profile" v-model="profile" :rules="rules" label-width="72px">
+      <cv-form-item label="姓名" prop="name" required>
+        <cv-input placeholder="请输入姓名"></cv-input>
+      </cv-form-item>
+      <cv-form-item label="部门" prop="team" required>
+        <cv-select options='["设计","研发"]'></cv-select>
+      </cv-form-item>
+      <cv-button native-type="submit" type="primary">校验</cv-button>
+      <cv-button native-type="reset">重置</cv-button>
+      <output v-text="feedback"></output>
+    </cv-form>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      const { state } = bindModel(document, {
+        profile: { name: "", team: "" },
+        rules: { name: [{ min: 2, message: "姓名至少两个字" }] },
+        feedback: "",
+      });
+      const form = document.querySelector("#profile");
+      form.addEventListener("submit", (event) => {
+        state.feedback = event.detail.name + "，校验通过";
+      });
+      form.addEventListener("reset", () => {
+        state.feedback = "";
+      });
+    </script>
+  </body>
+</html>

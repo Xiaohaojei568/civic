@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>抽屉 Drawer · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-button id="show">查看详情</cv-button>
+    <cv-drawer v-model="open" id="drawer" title="项目详情" :direction="direction" size="360px">
+      <cv-card header="Civic UI">原生 Web Components 组件库</cv-card>
+    </cv-drawer>
+    <cv-segmented v-model="direction" options='["rtl","ltr","ttb","btt"]'></cv-segmented>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      const { state } = bindModel(document, {
+        open: false,
+        direction: "rtl",
+      });
+      document.querySelector("#show").onclick = () => {
+        state.open = true;
+      };
+    </script>
+  </body>
+</html>

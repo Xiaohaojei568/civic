@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>标签输入框 Input Tag · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">按回车添加标签，点击叉号移除标签。空输入框中按退格可删除末项。</p>
+    <section data-script="input-tag">
+      <h2>标签输入</h2>
+      <template>
+        <cv-input-tag v-model="selected" max="6" placeholder="输入后按回车"></cv-input-tag>
+        <output>当前值 <b v-text="selected"></b></output>
+      </template>
+      <script setup src="./scripts/input-tag.js"></script>
+    </section>
+  </main>
+</body>
+</html>

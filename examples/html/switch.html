@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>开关 Switch · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-switch active-text="自动保存" v-model="autosave"></cv-switch>
+    <cv-switch
+      v-model="access"
+      active-text="公开"
+      inactive-text="私密"
+      active-value="public"
+      inactive-value="private"
+    ></cv-switch>
+    <output>
+      自动保存
+      <b v-text="autosave"></b>
+    </output>
+    <output>
+      权限
+      <b v-text="access"></b>
+    </output>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        autosave: true,
+        access: "private",
+      });
+    </script>
+  </body>
+</html>

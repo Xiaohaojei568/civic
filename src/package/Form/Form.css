@@ -1,0 +1,39 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+:host([size="small"]) {
+  --cv-component-size: var(--cv-component-size-small);
+}
+:host([size="large"]) {
+  --cv-component-size: var(--cv-component-size-large);
+}
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px 20px;
+}
+.inline ::slotted(cv-form-item) {
+  margin: 0;
+  flex: 1 1 230px;
+}
+.inline ::slotted(cv-form-item:not([prop], [name])) {
+  flex: 0 1 auto;
+}
+::slotted(output) {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: var(--accent-ink);
+  margin-top: 12px;
+}
+::slotted(output:empty) {
+  display: none;
+}
+@media (max-width: 600px) {
+  .inline ::slotted(cv-form-item) {
+    flex-basis: 100%;
+  }
+}

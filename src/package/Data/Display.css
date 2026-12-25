@@ -1,0 +1,322 @@
+:host {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+}
+:host(cv-card),
+:host(cv-empty),
+:host(cv-result),
+:host(cv-skeleton),
+:host(cv-descriptions),
+:host(cv-timeline),
+:host(cv-timeline-item),
+:host(cv-progress:not([type="circle"], [type="dashboard"])) {
+  width: 100%;
+  display: block;
+}
+:host(cv-image) {
+  width: 200px;
+  height: 120px;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  background: var(--cv-text-color-disabled);
+  color: white;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.avatar.circle {
+  border-radius: 50%;
+}
+img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+dialog {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+dialog img {
+  max-width: 90vw;
+  max-height: 90vh;
+  object-fit: contain;
+  cursor: zoom-out;
+}
+dialog::backdrop {
+  background: #0b1727c9;
+}
+.badge {
+  display: inline-flex;
+  position: relative;
+}
+sup {
+  position: absolute;
+  right: 0;
+  top: 0;
+  transform: translate(50%, -50%);
+  font-size: 12px;
+  line-height: 18px;
+  padding: 0 6px;
+  color: white;
+  border-radius: 12px;
+  border: 1px solid var(--surface);
+}
+sup:empty {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--cv-radius-panel);
+  transition: box-shadow var(--cv-ease);
+}
+.card.always,
+.card.hover:hover {
+  box-shadow: var(--cv-shadow-panel);
+}
+.card > * {
+  padding: 16px 20px;
+}
+.card header {
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+}
+.card footer {
+  border-top: 1px solid var(--line);
+}
+:host(cv-card:not([header]):not(:has([slot="header"]))) header,
+:host(cv-card:not([footer]):not(:has([slot="footer"]))) footer {
+  display: none;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 9px;
+  min-height: calc(var(--height) - 6px);
+  font-size: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--surface));
+  color: var(--accent-ink);
+  background: var(--soft);
+  border-radius: calc(var(--radius) * 0.8);
+}
+.tag.dark {
+  background: var(--accent);
+  color: white;
+}
+.tag.plain {
+  background: none;
+}
+:host([round]) .tag {
+  border-radius: 30px;
+}
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.track {
+  flex: 1;
+  background: var(--cv-fill-color);
+  border-radius: 50px;
+  overflow: hidden;
+}
+.track div {
+  background: linear-gradient(90deg, var(--bar), color-mix(in srgb, var(--bar) 80%, white));
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.3s;
+}
+:host([striped]) .track div {
+  background: repeating-linear-gradient(45deg, #ffffff44 0 5px, transparent 5px 10px), var(--bar);
+}
+.result {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.result b {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 64px;
+  height: 64px;
+  font-size: 36px;
+  color: white;
+}
+.result strong {
+  font-size: 19px;
+}
+.skeleton i {
+  height: 16px;
+  border-radius: 5px;
+  background: var(--cv-fill-color);
+}
+.skeleton i:first-child {
+  width: 35%;
+}
+.skeleton i:last-child {
+  width: 60%;
+}
+:host([animated]) i {
+  animation: pulse 1.4s infinite alternate;
+}
+@keyframes pulse {
+  to {
+    opacity: 0.35;
+  }
+}
+.stat {
+  font-size: 24px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.descriptions {
+  display: grid;
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+.description {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.description > * {
+  padding: 10px;
+}
+.description b {
+  background: var(--cv-fill-color-light);
+  flex-shrink: 0;
+}
+.event {
+  position: relative;
+  margin-left: 8px;
+  border-left: 2px solid var(--line);
+  padding: 0 0 20px 20px;
+}
+.event:before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 4px;
+  background: var(--dot);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.event small {
+  display: block;
+}
+:host(:last-child) .event {
+  border-color: transparent;
+}
+@media (max-width: 650px) {
+  .descriptions {
+    grid-template-columns: 1fr !important;
+  }
+}
+.stat,
+.progress {
+  font-variant-numeric: tabular-nums;
+}
+sup,
+.event:before {
+  box-shadow: 0 0 0 3px var(--surface);
+}
+.event small {
+  color: var(--muted);
+}
+.descriptions {
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.avatar {
+  box-shadow: inset 0 0 0 1px #1d255016;
+}
+.result b {
+  box-shadow: 0 6px 14px #34365c17;
+}
+:host([direction="vertical"]) ::slotted(cv-descriptions-item) {
+  --cv-desc-dir: column;
+}
+.description {
+  display: flex;
+  flex-direction: var(--cv-desc-dir, row);
+}
+.description span {
+  flex: 1;
+}
+:host([size="small"]) .descriptions {
+  font-size: 12px;
+}
+:host([size="large"]) .descriptions {
+  font-size: 16px;
+}
+:host(cv-timeline[reverse]) {
+  display: flex;
+  flex-direction: column-reverse;
+}
+:host([striped-flow]) .track div {
+  animation: flow var(--duration, 3s) linear infinite;
+  background-size: 28.284px 100%;
+}
+@keyframes flow {
+  to {
+    background-position: 28.284px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :host([striped-flow]) .track div {
+    animation: none;
+  }
+}
+:host([text-inside]) .track > div {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  white-space: nowrap;
+  color: white;
+  font-size: 12px;
+  text-indent: 4px;
+}
+:host([text-inside]) .track > div::after {
+  content: "";
+  width: 9px;
+  flex: none;
+}
+:host(cv-progress[indeterminate]:not([indeterminate="false"])) .track > div {
+  position: relative;
+  animation: running-bar var(--duration) ease-in-out infinite;
+}
+:host(cv-progress[indeterminate]:not([indeterminate="false"])) .progress svg g {
+  transform-origin: 50% 50%;
+  animation: running-ring var(--duration) linear infinite;
+}
+@keyframes running-bar {
+  from {
+    left: 0;
+    transform: translateX(-100%);
+  }
+  to {
+    left: 100%;
+    transform: translateX(0);
+  }
+}
+@keyframes running-ring {
+  to {
+    rotate: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :host(cv-progress[indeterminate]) .progress :is(.track > div, svg g) {
+    animation: none !important;
+  }
+}

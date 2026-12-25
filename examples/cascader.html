@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>级联选择器 Cascader · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">使用带 children 的嵌套数组。选择末级项目后 value 是从根节点到叶子节点的值路径。</p>
+    <section data-script="cascader">
+      <h2>选择部门</h2>
+      <template>
+        <cv-cascader v-model="path" :options="items" filterable clearable></cv-cascader>
+        <output>路径 <span v-text="path"></span></output>
+      </template>
+      <script setup src="./scripts/cascader.js"></script>
+    </section>
+  </main>
+</body>
+</html>

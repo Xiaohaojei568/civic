@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>表单 Form · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">表单将输入框、选择器、单选框和复选框的值收集到同一个对象中。你可以统一校验字段，在通过后提交，或将内容恢复到初始状态。</p>
+    <section data-script="form">
+      <h2>组合示例 · 编辑成员资料</h2>
+      <template>
+        <cv-form id="profile" v-model="profile" :rules="rules" label-width="72px">
+          <cv-form-item label="姓名" prop="name" required><cv-input placeholder="请输入姓名"></cv-input></cv-form-item>
+          <cv-form-item label="部门" prop="team" required><cv-select options='["设计","研发"]'></cv-select></cv-form-item>
+          <cv-button native-type="submit" type="primary">校验</cv-button>
+          <cv-button native-type="reset">重置</cv-button>
+          <output v-text="feedback"></output>
+        </cv-form>
+      </template>
+      <script setup src="./scripts/form.js"></script>
+    </section>
+  </main>
+</body>
+</html>

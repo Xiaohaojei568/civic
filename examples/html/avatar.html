@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>头像 Avatar · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-avatar :shape="shape" size="large" src="/landscape.svg" alt="山景"></cv-avatar>
+    <cv-avatar shape="square">林</cv-avatar>
+    <cv-avatar :shape="shape" size="small">许</cv-avatar>
+    <cv-segmented v-model="shape" options='["circle","square"]'></cv-segmented>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        shape: "circle",
+      });
+    </script>
+  </body>
+</html>

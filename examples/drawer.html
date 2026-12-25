@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>抽屉 Drawer · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">direction 支持 rtl、ltr、ttb 和 btt。size 设置抽屉展开后的宽度或高度。</p>
+    <section data-script="drawer">
+      <h2>右侧抽屉</h2>
+      <template>
+        <cv-button id="show">查看详情</cv-button>
+        <cv-drawer v-model="open" id="drawer" title="项目详情" :direction="direction" size="360px">
+          <cv-card header="Civic UI">原生 Web Components 组件库</cv-card>
+        </cv-drawer>
+        <cv-segmented v-model="direction" options='["rtl","ltr","ttb","btt"]'></cv-segmented>
+      </template>
+      <script setup src="./scripts/drawer.js"></script>
+    </section>
+  </main>
+</body>
+</html>

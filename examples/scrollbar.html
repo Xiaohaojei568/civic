@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>滚动条 Scrollbar · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">用 height 或 max-height 限制滚动区域，可调用 setScrollTop 和 setScrollLeft 调整位置。</p>
+    <section data-script="scrollbar">
+      <h2>滚动区域</h2>
+      <template>
+        <cv-scrollbar id="content" :height="height">
+          <div style="height:360px;background:linear-gradient(var(--cv-fill-color-light),#9cc4ff);padding:16px">滚动查看下方内容</div>
+          已经到底了
+        </cv-scrollbar>
+        <cv-button id="down">滚到底部</cv-button>
+        <cv-segmented v-model="height" options='["120px","200px"]'></cv-segmented>
+      </template>
+      <script setup src="./scripts/scrollbar.js"></script>
+    </section>
+  </main>
+</body>
+</html>

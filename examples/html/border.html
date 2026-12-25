@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>边框 Border · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-border :type="style" :color="tone" v-text="style"></cv-border>
+    <cv-border type="dashed" color="var(--cv-color-primary)">虚线</cv-border>
+    <cv-border type="dotted" width="2px" radius="14px">点线</cv-border>
+    <cv-segmented v-model="style" options='["solid","dashed","dotted"]'></cv-segmented>
+    <cv-color-picker v-model="tone"></cv-color-picker>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        style: "solid",
+        tone: "#5754d9",
+      });
+    </script>
+  </body>
+</html>

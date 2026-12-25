@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>时间线 Timeline · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">用 timestamp 标注事件时间，用 type 或 color 区分事件状态。</p>
+    <section data-script="timeline">
+      <h2>项目时间线</h2>
+      <template>
+        <cv-timeline>
+          <cv-timeline-item timestamp="09:00" type="success">需求已确认</cv-timeline-item>
+          <cv-timeline-item timestamp="11:20">设计已评审</cv-timeline-item>
+          <cv-timeline-item :timestamp="time" type="warning" v-text="status"></cv-timeline-item>
+        </cv-timeline>
+        <cv-time-picker v-model="time"></cv-time-picker>
+        <cv-input v-model="status" label="最后一项内容" placeholder="最后一项内容" clearable></cv-input>
+      </template>
+      <script setup src="./scripts/timeline.js"></script>
+    </section>
+  </main>
+</body>
+</html>

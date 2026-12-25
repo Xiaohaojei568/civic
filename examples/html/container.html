@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>布局容器 Container · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-container :direction="direction">
+      <cv-header style="background: #dbe9ff; line-height: 60px; color: #214375">工作台</cv-header>
+      <cv-container>
+        <cv-aside :width="width" style="background: #edf4ff; padding: 20px; color: #214375">
+          菜单
+        </cv-aside>
+        <cv-main style="height: 140px; background: var(--cv-fill-color-light)">内容面板</cv-main>
+      </cv-container>
+    </cv-container>
+    <cv-segmented v-model="direction" options='["vertical","horizontal"]'></cv-segmented>
+    <cv-segmented v-model="width" options='["28%","45%"]'></cv-segmented>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        direction: "vertical",
+        width: "28%",
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,135 @@
+.manual {
+  max-width: 1200px;
+  display: grid;
+  margin: auto;
+  padding: 40px 32px 100px;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 84px);
+  align-items: start;
+}
+.manual aside {
+  position: sticky;
+  top: 96px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+}
+.manual aside strong {
+  display: block;
+  padding: 20px 10px 10px;
+}
+.manual aside a {
+  display: block;
+  color: var(--muted);
+  padding: 7px 10px;
+  border-radius: 7px;
+}
+.manual aside a:hover,
+.manual aside [aria-current] {
+  background: var(--wash);
+  color: var(--blue);
+}
+.manual article {
+  line-height: 1.9;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.manual article h1 {
+  font-size: clamp(26px, 3vw, 34px);
+}
+.manual article h2 {
+  padding-top: 22px;
+  margin-top: 40px;
+  border-top: 1px solid var(--line);
+  font-size: 22px;
+  scroll-margin-top: 102px;
+}
+.manual article h3 {
+  font-size: 17px;
+  margin: 26px 0 10px;
+}
+.manual article p,
+.manual article pre,
+.manual article table {
+  margin: 14px 0;
+}
+.manual article a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.manual article code {
+  background: var(--tint);
+  padding: 2px 5px;
+  border-radius: 4px;
+  font:
+    0.92em/1.7 Consolas,
+    monospace;
+}
+.manual article pre {
+  overflow-x: auto;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--tint);
+  line-height: 1.55;
+  tab-size: 2;
+}
+.manual pre code {
+  padding: 0;
+}
+.manual table {
+  border-spacing: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  width: 100%;
+  overflow: hidden;
+  font-size: 14px;
+}
+.manual th,
+.manual td {
+  padding: 9px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+.manual td {
+  border-top: 1px solid var(--line);
+}
+.manual th {
+  background: var(--tint);
+}
+.manual article :is(ul, ol) {
+  padding-left: 1.5em;
+}
+@media (max-width: 780px) {
+  .manual {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 16px 72px;
+    gap: 24px;
+  }
+  .manual aside {
+    position: static;
+    max-height: none;
+  }
+  .manual aside strong,
+  .manual aside > a {
+    display: none;
+  }
+  #chapters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    font-size: 13px;
+  }
+  .manual aside a {
+    padding: 5px;
+  }
+  .manual table {
+    display: block;
+    overflow-x: auto;
+  }
+  .manual :is(th, td) {
+    min-width: 110px;
+  }
+  .manual td:last-child {
+    min-width: 190px;
+  }
+}

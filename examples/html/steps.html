@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>步骤条 Steps · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-steps :active="step">
+      <cv-step title="创建" description="填写信息"></cv-step>
+      <cv-step title="确认" description="核对内容"></cv-step>
+      <cv-step title="完成" description="发布项目"></cv-step>
+    </cv-steps>
+    <cv-button id="next">下一步</cv-button>
+    <label>
+      步骤索引
+      <cv-input-number v-model="step" min="0" max="3"></cv-input-number>
+    </label>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      const { state } = bindModel(document, {
+        step: 1,
+      });
+      document.querySelector("#next").onclick = () => {
+        state.step = (state.step + 1) % 4;
+      };
+    </script>
+  </body>
+</html>

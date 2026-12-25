@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>数字输入框 Input Number · Civic UI</title>
+    <link rel="stylesheet" href="/civic-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <cv-input-number min="1" max="10" v-model="qty"></cv-input-number>
+    <cv-input-number v-model="price" step="0.25" precision="2"></cv-input-number>
+    <output>
+      数量
+      <b v-text="qty"></b>
+    </output>
+    <output>
+      单价
+      <b v-text="price"></b>
+    </output>
+    <script type="module">
+      import { bindModel } from "/civic-ui/index.js";
+      bindModel(document, {
+        qty: 3,
+        price: 1.5,
+      });
+    </script>
+  </body>
+</html>

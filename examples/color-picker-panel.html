@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>颜色选择器面板 Color Picker Panel · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">在面板拖动 RGB 滑块，或输入六位十六进制颜色。predefine 接收预设颜色数组。</p>
+    <section data-script="color-picker-panel">
+      <h2>调色面板</h2>
+      <template>
+        <cv-color-picker-panel v-model="color" :predefine="colors"></cv-color-picker-panel>
+        <output>颜色 <b v-text="color"></b></output>
+      </template>
+      <script setup src="./scripts/color-picker-panel.js"></script>
+    </section>
+  </main>
+</body>
+</html>

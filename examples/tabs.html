@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>标签页 Tabs · Civic UI</title>
+  <link rel="icon" href="/civic.svg" />
+  <script type="module" src="/src/docs/example.ts"></script>
+</head>
+<body>
+  <main class="detail">
+    <p class="intro">每个 cv-tab-pane 设置 name 和 label。切换时 change 事件返回面板的 name。</p>
+    <section data-script="tabs">
+      <h2>切换面板</h2>
+      <template>
+        <cv-tabs v-model="selected">
+          <cv-tab-pane name="profile" label="个人资料">管理头像、姓名和签名。</cv-tab-pane>
+          <cv-tab-pane name="security" label="安全设置">管理登录方式。</cv-tab-pane>
+          <cv-tab-pane name="notice" label="消息通知">管理提醒频率。</cv-tab-pane>
+        </cv-tabs>
+        <output>当前值 <b v-text="selected"></b></output>
+      </template>
+      <script setup src="./scripts/tabs.js"></script>
+    </section>
+  </main>
+</body>
+</html>

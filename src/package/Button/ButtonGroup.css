@@ -1,0 +1,56 @@
+:host {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+div {
+  display: flex;
+}
+
+.vertical {
+  flex-direction: column;
+}
+
+::slotted(cv-button) {
+  position: relative;
+  --cv-button-group-radius: 0;
+}
+
+::slotted(cv-button:hover),
+::slotted(cv-button:focus-within) {
+  z-index: 1;
+}
+
+.horizontal ::slotted(cv-button:not(:first-child)) {
+  margin-inline-start: -1px;
+  --cv-button-divider-left: inset 1px 0 rgb(255 255 255 / 45%);
+}
+
+.vertical ::slotted(cv-button:not(:first-child)) {
+  margin-block-start: -1px;
+  --cv-button-divider-top: inset 0 1px rgb(255 255 255 / 45%);
+}
+
+.horizontal ::slotted(cv-button:first-child:not(:only-child)) {
+  --cv-button-group-radius: var(--cv-border-radius-base) 0 0 var(--cv-border-radius-base);
+}
+
+.horizontal ::slotted(cv-button:last-child:not(:only-child)) {
+  --cv-button-group-radius: 0 var(--cv-border-radius-base) var(--cv-border-radius-base) 0;
+}
+
+.vertical ::slotted(cv-button:first-child:not(:only-child)) {
+  --cv-button-group-radius: var(--cv-border-radius-base) var(--cv-border-radius-base) 0 0;
+}
+
+.vertical ::slotted(cv-button:last-child:not(:only-child)) {
+  --cv-button-group-radius: 0 0 var(--cv-border-radius-base) var(--cv-border-radius-base);
+}
+
+::slotted(cv-button:only-child) {
+  --cv-button-group-radius: var(--cv-border-radius-base);
+}

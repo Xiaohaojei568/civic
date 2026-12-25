@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>独立包测试</title>
+  </head>
+  <body>
+    <div class="stage" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center"></div>
+    <script type="module">
+      const params = new URLSearchParams(location.search);
+      const adapter =
+        params.get("framework") === "vue"
+          ? await import("../src/docs/mount-vue")
+          : await import("../src/docs/mount-react");
+      await adapter.mount(params.get("slug"), document.querySelector(".stage"));
+      document.documentElement.dataset.ready = "true";
+    </script>
+  </body>
+</html>
