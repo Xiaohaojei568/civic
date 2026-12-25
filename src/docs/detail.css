@@ -250,30 +250,6 @@ body:has(.doc-side) .bar {
 .doc-extra details[open] summary {
   margin-bottom: 8px;
 }
-.doc-extra .compare {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
-  gap: 0 25px;
-}
-.compare > div {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--line);
-  padding: 11px 0;
-  font-size: 13px;
-}
-.compare a:hover {
-  color: var(--blue);
-}
-.compare a + a {
-  color: var(--blue);
-}
-.compare span {
-  color: var(--muted);
-  white-space: nowrap;
-}
 @media (max-width: 1199px) {
   .detail:has(.doc-side) {
     grid-template-columns: 210px minmax(0, 1fr);

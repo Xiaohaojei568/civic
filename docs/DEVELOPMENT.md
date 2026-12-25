@@ -22,7 +22,7 @@ pnpm dev
 | 任务 | 执行命令 | 检查结果 |
 | --- | --- | --- |
 | 只做类型检查 | `pnpm exec tsc` | 检查组件源码及 `vite.config.ts`，正常时无输出 |
-| 生成离线参考表 | `pnpm run docs` | 更新 `docs/api` 的总索引和各分类文件 |
+| 生成组件文档 | `pnpm run docs` | 更新 `docs/api` 中的 API 表和 `docs/EXAMPLES.md` 示例索引 |
 | 比较文档与实现清单 | `pnpm run docs:check` | 不写文件，发现缺项、重复或内容过期时退出 |
 | 复制示例做回归 | `pnpm test:snippets` | 生成 `tests/.snippets`。还需打开测试页运行 |
 | 只构建组件包 | `pnpm run build:lib` | `dist` 下的组件入口、两个适配器、共享模块、样式和声明 |
@@ -48,7 +48,7 @@ pnpm dev
 
 ## 02 选择接入方式
 
-核心使用浏览器自定义元素、Shadow DOM、`lit-html` 和 `@vue/reactivity`。应用可以只使用原生入口。Vue 和 React 的包装组件把属性与回调传给相同的自定义元素。组件目录按 Element Plus 的分类组织，具体能力以 Civic UI 的示例、参数表和实现为准。
+核心使用浏览器自定义元素、Shadow DOM、`lit-html` 和 `@vue/reactivity`。应用可以只使用原生入口。Vue 和 React 的包装组件把属性与回调传给相同的自定义元素。在组件目录中选择主题，即可查看 Civic UI 的交互示例、API、类型声明和源码。
 
 | 环境 | 应用导入 | 推荐状态写法 | 可直接运行的代码位置 |
 | --- | --- | --- | --- |
@@ -674,20 +674,20 @@ examples/react/pagination.jsx        React 默认导出组件
 
 `src/docs/example.ts` 根据 URL 确定主题。HTML 模式把模板挂到预览区，加载对应脚本的原文并组合为可复制的代码。分项示例和第一个组合示例都可以切换到原生完整 HTML。Vue 和 React 模式按路径动态导入对应组件和挂载器。框架切换用 `?framework=vue` 或 `?framework=react`，跳转接口区时把 `#api` 放在查询参数之后。
 
-### 对照官网维护分项示例
+### 维护组件示例和使用说明
 
-每个主题页共用左侧组件导航和右侧分级目录。左栏按中文名、英文名或 slug 搜索，右栏对应示例、主组件和子组件的接口组、类型、源码及参考小节。窄屏使用“组件目录”和跳转选择框。切换框架会保留当前锚点。
+每个主题页共用左侧组件导航和右侧分级目录。左栏按中文名、英文名或 slug 搜索，右栏对应示例、主组件和子组件的接口组、类型声明及源码。窄屏使用“组件目录”和跳转选择框。切换框架会保留当前锚点。
 
 1. 在 `examples/variants.mjs` 写已有的基础形态，在 `examples/usage.mjs` 为同名小节补充操作说明。说明中用反引号标记参数名。
-2. 需要对照的章节使用 `examples/reference.json` 中的官方锚点。`examples/guides/complete.mjs` 的 existing 把锚点映射到原有示例名。新增用法通过 add 同时记录标题、说明、关联锚点和演示节点。没有等价示例的章节只提供官方链接。
+2. 在 `examples/guides/complete.mjs` 中使用 `add(slug, name, description, ...nodes)` 补充使用场景。单个组件可以用 `preview`，带触发按钮的弹层可以用 `scope`。同一组件内的示例标题必须唯一。
 3. 节点由 `c(tag, props, children, model)` 描述。tag 去掉 cv- 前缀。对象和数组由生成器声明为变量，model 是双向绑定初值。一个示例内部可以在后续节点的属性名前加冒号以引用前一节点的状态。例如进度条把 `:percentage` 绑定到滑块的 amount。添加字段时核对 `scripts/variants.mjs` 中的变量名。
 4. 表单的配置在 `examples/guides/form.mjs`，字段、规则和按钮由 `scripts/form-examples.mjs` 输出为各框架的原生写法。一个表单项的 prop 对应模型中一个键。使用数字边界时显式声明 number 或 integer。跨字段规则用 validator(value, model)，动态字段要给每行独立稳定的键。首次绑定的模型值用于重置。
 5. Vite 启动时在 `examples/.variants` 生成 Vue、React 的源文件和两种 HTML 字符串。这个目录属于构建缓存。修改生成器或配置后重启开发服务即可更新。将新用法追加在末尾，可以保留已有的 example-N 页面链接。
-6. 运行 `pnpm run docs` 刷新接口文档和 `docs/EXAMPLES.md`。执行 `pnpm run docs:check` 校验示例标题、说明和参考链接。再按第 12 章执行浏览器测试。原生 HTML 的逐段回放入口为 `/tests/catalog.html?native=1`，需要先构建独立库。实际交互断言集中在 `tests/usage.js`。
+6. 运行 `pnpm run docs` 刷新接口文档和 `docs/EXAMPLES.md`。执行 `pnpm run docs:check` 校验示例标题、说明、组件导出和文档内容。再按第 12 章执行浏览器测试。原生 HTML 的逐段回放入口为 `/tests/catalog.html?native=1`，需要先构建独立库。实际交互断言集中在 `tests/usage.js`。
 
 ### API 数据结构
 
-维护组件时可查阅仓库中的 `docs/COMPATIBILITY.md`。`scripts/element-plus-api.json` 记录对照版本的公开接口名称，`pnpm run docs` 生成按组件归类的差异清单。接口同名只用于定位，功能验收还要核对默认值、状态回写及用户操作结果。
+从[组件总览](../index.html)进入组件页，或在仓库的 `docs/api/README.md` 中按分类查阅 API。修改公开接口时，同步更新参数表、示例与测试，核对默认值、状态回写和交互结果。
 
 `src/docs/api/shared.ts` 定义 `Api` 和 `Row`。`basic.ts`、`form.ts`、`data.ts`、`navigation.ts`、`feedback.ts` 分别维护各组数据。`registry.ts` 合并为按 slug 查询的字典，网页表格和离线表都使用这份字典。
 

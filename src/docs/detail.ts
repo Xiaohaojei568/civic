@@ -157,6 +157,4 @@ export function supplement(main: HTMLElement, slug: string) {
     source,
   );
   main.querySelector("#api")!.after(source);
-  const reference = main.querySelector("#reference");
-  if (reference) source.append(reference);
 }

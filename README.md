@@ -230,7 +230,6 @@ const notice = notify({
 | 各组件的属性、默认值、事件、方法与插槽 | [组件 API 索引](docs/api/README.md) |
 | 各组件的实际用法 | [示例索引](docs/EXAMPLES.md) · [HTML](examples/html/start.html) · [Vue](examples/vue/start.vue) · [React](examples/react/start.jsx) |
 | 本地示例中的脚本简写、开发规范、回归测试和打包 | [开发手册](docs/DEVELOPMENT.md) |
-| 从 Element Plus 迁移前的接口核对 | [逐组件差异清单](docs/COMPATIBILITY.md) |
 
 在仓库根目录依次运行 `pnpm install --frozen-lockfile` 和 `pnpm dev`，访问终端显示的地址。组件导航支持名称搜索，示例页可切换 HTML、Vue 和 React。在原生 HTML 选项中，可以复制无需项目编译插件的完整页面。
 

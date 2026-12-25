@@ -1,5 +1,4 @@
 import { usage } from "./usage.mjs";
-import topics from "./reference.json" with { type: "json" };
 import { completeExamples } from "./guides/complete.mjs";
 import { formExamples } from "./guides/form.mjs";
 // 一份形态清单，三个框架均由真实的组件入口渲染。name 是形态说明，model 是可编辑初值。
@@ -663,4 +662,4 @@ export const variants = {
     ["横向水印", { content: "内部资料", rotate: 0, color: blue, gap: [12, 10] }, [area]],
   ]),
 };
-completeExamples(variants, usage, topics, c);
+completeExamples(variants, usage, c);

@@ -1,7 +1,6 @@
 import { formSource } from "./form-examples.mjs";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { variants } from "../examples/variants.mjs";
-import topics from "../examples/reference.json" with { type: "json" };
 import { usage } from "../examples/usage.mjs";
 
 const upper = (name) => name[0].toUpperCase() + name.slice(1);
@@ -300,13 +299,7 @@ export function variantExamples() {
         <div class="demo"><div class="variant-preview">${code}</div></div>
       </section>`;
     });
-    const links = topics[slug].map((id, i) => {
-      const sample = samples.findIndex((entry) => entry.topics?.includes(id));
-      const name = id.replaceAll("-", " ").replace(/ 1$/, "");
-      return `<div><a href="https://element-plus.org/zh-CN/component/${slug}.html#${id}" target="_blank" rel="noopener">${escape(name)} ↗</a>${sample < 0 ? "<span>官网参考</span>" : `<a href="#example-${sample + 1}">本页示例</a>`}</div>`;
-    });
-    const compare = `<div id="reference"><h2>示例对照</h2><p>以下目录对应 Element Plus 的${topics[slug].length} 个用法与说明。点击标题查阅官方文档，“本页示例”可跳回 Civic UI 的相应用法。标记为“官网参考”的条目尚无独立的本地示例。</p><div class="compare">${links.join("")}</div></div>`;
-    pages.set(slug, sections.join("\n") + compare);
+    pages.set(slug, sections.join("\n"));
     write(root + "/html.js", "export default " + quote(html) + ";\n");
     for (const [mode, ext] of [
       ["vue", "vue"],

@@ -1,4 +1,3 @@
-import { compareApi } from "./compare-api.mjs";
 import { usage } from "../examples/usage.mjs";
 import { variants } from "../examples/variants.mjs";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -14,8 +13,6 @@ const {
   module: { reference },
 } = await runnerImport("./src/docs/api/registry.ts", { configFile: false });
 const slugs = components.map(({ slug }) => slug);
-const topics = JSON.parse(read("examples/reference.json"));
-compare("示例对照", Object.keys(topics), slugs);
 function compare(label, actual, expected) {
   const a = new Set(actual);
   const b = new Set(expected);
@@ -173,64 +170,51 @@ for (const { id, name, items } of groups) {
   chapters.set(id, chapter);
 }
 compare("API 标签与适配器", [...tags], [...exportsByTag.keys()]);
-index.push("## 示例对照", "[逐项查看本地示例和 Element Plus 参考小节](../EXAMPLES.md)");
+index.push("## 组件示例", "[按使用场景浏览 Civic UI 示例](../EXAMPLES.md)");
 chapters.set("README", index);
+
 const total = Object.values(variants).flat().length;
 const examples = [
-  "# 组件示例对照",
-  "以 Element Plus 2.14.10 中文站的用法小节为索引，包含配置与设计说明。对应关系按使用场景记录，不代表接口兼容。运行 pnpm dev 后打开本地链接，可以切换 HTML、Vue 和 React。",
+  "# Civic UI 组件示例",
+  "",
+  "[快速上手](../examples/start.html) · [组件 API](api/README.md) · [开发手册](DEVELOPMENT.md)",
+  "",
+  `共 ${groups.length} 个分类、${slugs.length} 个组件、${total} 个交互示例。每个组件提供 HTML、Vue 和 React 源码。`,
+  "",
+  "运行 `pnpm dev` 后点击示例名称，可在本地预览并切换框架。链接使用默认端口 5173，实际端口以终端输出为准。",
+  "",
+  groups.map(({ id, name }) => `[${name}](#${id})`).join(" · "),
   "",
 ];
-let linked = 0;
-for (const { title, slug, name } of components) {
-  const root = "http://localhost:5173/examples/" + slug + ".html";
-  const list = variants[slug];
-  examples.push(
-    `## [${name} ${title}](${root})`,
-    "",
-    `[HTML](${root}) · [Vue](${root}?framework=vue) · [React](${root}?framework=react) · [接口表](${root}#api) · 本地共 ${list.length} 节`,
-    "",
-    "| 参考小节 | Civic UI 相关示例 |",
-    "| --- | --- |",
-  );
-  for (const id of topics[slug]) {
-    const target = list.flatMap((item, i) =>
-      item.topics?.includes(id) ? [`[${item.name}](${root}#example-${i + 1})`] : [],
-    );
-    if (target.length) linked++;
+for (const { id, name, items } of groups) {
+  examples.push(`<a id="${id}"></a>`, "", "## " + name, "");
+  for (const { title, slug, name: english } of items) {
+    const list = variants[slug];
+    const root = "http://localhost:5173/examples/" + slug + ".html";
     examples.push(
-      `| [${id.replaceAll("-", " ")}](https://element-plus.org/zh-CN/component/${slug}.html#${id}) | ${target.join("、") || "仅官网参考"} |`,
+      `### ${title} ${english}`,
+      "",
+      `[API](api/${id}.md#${slug}) · [HTML](../examples/html/${slug}.html) · [Vue](../examples/vue/${slug}.vue) · [React](../examples/react/${slug}.jsx)`,
+      "",
+      "| 示例 | 使用说明 |",
+      "| --- | --- |",
     );
+    list.forEach(({ name }, i) => {
+      const text = usage[slug][name].replaceAll("|", "\\|").replaceAll("<", "&lt;").replaceAll("\n", "<br>");
+      examples.push(`| [${name}](${root}#example-${i + 1}) | ${text} |`);
+    });
+    examples.push("");
   }
-  examples.push("");
 }
-const auditFile = "docs/COMPATIBILITY.md";
-const audit = compareApi(components, reference);
-if (check) {
-  if (!existsSync(auditFile) || read(auditFile) !== audit)
-    throw Error(auditFile + " 需要更新，请运行 pnpm run docs");
-} else writeFileSync(auditFile, audit);
-const comparison = "docs/EXAMPLES.md";
-examples.splice(
-  1,
-  0,
-  "",
-  `共 ${slugs.length} 页，${total} 个本地分项示例。${Object.values(topics).flat().length} 个参考小节中，${linked} 项有本地相关示例，其他条目可打开官网查阅。`,
-  "",
-);
-if (check) {
-  if (!existsSync(comparison) || read(comparison) !== examples.join("\n"))
-    throw Error(comparison + " 需要更新，请运行 pnpm run docs");
-} else writeFileSync(comparison, examples.join("\n"));
+function writeDoc(file, markdown) {
+  if (!check) writeFileSync(file, markdown);
+  else if (!existsSync(file) || read(file) !== markdown)
+    throw Error(file + " 需要更新，请运行 pnpm run docs");
+}
 if (!check) mkdirSync("docs/api", { recursive: true });
-for (const [id, sections] of chapters) {
-  const file = "docs/api/" + id + ".md";
-  const markdown = sections.join("\n\n") + "\n";
-  if (check) {
-    if (!existsSync(file) || read(file) !== markdown)
-      throw Error(file + " 需要更新，请运行 pnpm run docs");
-  } else writeFileSync(file, markdown);
-}
+writeDoc("docs/EXAMPLES.md", examples.join("\n"));
+for (const [id, sections] of chapters)
+  writeDoc("docs/api/" + id + ".md", sections.join("\n\n") + "\n");
 console.log(
   `${check ? "已校验" : "已生成"} ${slugs.length} 个主题，${tags.size} 个标签，${count} 条 API，${scripts.size} 个示例脚本`,
 );

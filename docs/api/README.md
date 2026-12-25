@@ -125,6 +125,6 @@ HTML 和 Vue 用 `v-model` 双向绑定。React 默认模型使用 `value` 和 `
 | [分割线 Divider](others.md#divider) | `cv-divider` | `CvDivider` | [HTML](../../examples/html/divider.html) | [Vue](../../examples/vue/divider.vue) | [React](../../examples/react/divider.jsx) |
 | [水印 Watermark](others.md#watermark) | `cv-watermark` | `CvWatermark` | [HTML](../../examples/html/watermark.html) | [Vue](../../examples/vue/watermark.vue) | [React](../../examples/react/watermark.jsx) |
 
-## 示例对照
+## 组件示例
 
-[逐项查看本地示例和 Element Plus 参考小节](../EXAMPLES.md)
+[按使用场景浏览 Civic UI 示例](../EXAMPLES.md)

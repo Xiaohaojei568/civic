@@ -7,7 +7,8 @@ export async function checkUsage(doc, slug, mode, assert, tick) {
     "挂载后示例不可见",
   );
   assert(doc.querySelectorAll(".doc-side a").length === 82, "左侧组件导航");
-  assert(doc.querySelectorAll("#reference .compare>div").length > 0, "官方用法对照");
+  assert(doc.querySelectorAll('.page-index a[href^="#example-"]').length === cells.length, "示例目录数量");
+  assert([...doc.querySelectorAll("main a[href]")].every((a) => a.origin === doc.location.origin), "文档链接指向本站");
   for (const a of doc.querySelectorAll(".page-index a"))
     assert(doc.getElementById(a.hash.slice(1)), "失效目录项 " + a.hash);
   assert(cells.length >= 2, "缺少分项示例");

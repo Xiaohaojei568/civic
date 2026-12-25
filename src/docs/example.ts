@@ -298,7 +298,6 @@ function outline() {
   items.push(
     { id: "types", title: "类型声明" },
     { id: "source", title: "组件源码" },
-    { id: "reference", title: "示例对照" },
   );
   const clearFilter = (id: string) => {
     if (!id.startsWith("api")) return;
