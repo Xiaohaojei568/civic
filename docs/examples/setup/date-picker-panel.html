@@ -1,0 +1,9 @@
+<p class="intro">直接显示月视图。选择日期触发 change，切换月份触发 panel-change。</p>
+<section data-script="date-picker-panel">
+  <h2>日期面板</h2>
+  <template>
+    <csdn-date-picker-panel v-model="date"></csdn-date-picker-panel>
+    <output v-text="date"></output>
+  </template>
+  <script setup src="../scripts/date-picker-panel.js"></script>
+</section>

@@ -1,0 +1,12 @@
+<p class="intro">点击单元格选中日期，selectDate 方法可切换月份。可为指定日期提供同名插槽。</p>
+<section data-script="calendar">
+  <h2>日历与事项</h2>
+  <template>
+    <csdn-calendar v-model="selected">
+      <small slot="2026-05-08" style="display:block">评审</small>
+      <small slot="2026-05-15" style="display:block">发布</small>
+    </csdn-calendar>
+    <output>当前值 <b v-text="selected"></b></output>
+  </template>
+  <script setup src="../scripts/calendar.js"></script>
+</section>

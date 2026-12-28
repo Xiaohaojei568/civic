@@ -4,33 +4,34 @@ import { resolve, dirname, join } from "node:path";
 import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import vue from "@vitejs/plugin-vue";
 import { execFileSync } from "node:child_process";
+import { csdnSetup } from "../scripts/csdn-setup.mjs";
+import { prepareSnippets } from "./prepare-snippets.mjs";
 
-// 导出表正确也可能多发其他框架的代码，同时核对包描述和文件清单。
+// 三种用法由同一份包提供。框架为可选依赖，静态页面无需安装框架。
 const modes = ["html", "vue", "react"];
 const project = JSON.parse(readFileSync("package.json", "utf8"));
-for (const mode of modes) {
-  const dir = "dist/" + mode;
-  const pkg = JSON.parse(readFileSync(dir + "/package.json", "utf8"));
-  const native = mode === "html";
-  assert.equal(pkg.name, "civicui");
-  assert.equal(pkg.publishConfig.tag, native ? "latest" : mode);
-  if (native) assert.equal(pkg.version, project.version);
-  else assert.match(pkg.version, new RegExp("^" + project.version.replaceAll(".", "\\.") + "-" + mode + "\\.\\d+$"));
-  const target = native ? "civicui" : "civicui@" + mode;
-  assert(readFileSync(dir + "/README.md", "utf8").includes("npm install " + target + "\n"));
-  assert.deepEqual(Object.keys(pkg.peerDependencies ?? {}), native ? [] : [mode]);
-  assert.deepEqual(Object.keys(pkg.dependencies), ["lit-html"]);
-  assert.equal(readFileSync(dir + "/style.css", "utf8"), readFileSync("dist/html/style.css", "utf8"));
-  const files = readdirSync(dir, { recursive: true }).map(file => file.replaceAll("\\", "/"));
-  for (const other of modes.filter(id => id !== mode)) {
-    const tag = other === "html" ? "main" : other;
-    const path = other === "html" ? "./components/*" : "./" + other;
-    assert(!Object.hasOwn(pkg.exports, path), mode + " 额外导出 " + path);
-    assert(!files.some(file => file === "types/" + tag + ".d.ts" ||
-      file.startsWith("types/adapters/" + tag) || file.startsWith(tag + "-") || file.startsWith(tag + "/")),
-      mode + " 混入 " + other + " 文件");
-  }
+const pkg = JSON.parse(readFileSync("dist/npm/package.json", "utf8"));
+const guide = readFileSync("dist/npm/README.md", "utf8");
+assert.equal(pkg.name, "csdn-ui");
+assert.equal(pkg.version, project.version);
+assert.equal(pkg.publishConfig.tag, "latest");
+assert.equal(pkg.publishConfig.access, "public");
+assert.deepEqual(Object.keys(pkg.dependencies), ["lit-html"]);
+assert.deepEqual(Object.keys(pkg.peerDependencies).sort(), ["react", "react-dom", "vue"]);
+assert.equal(pkg.peerDependenciesMeta["react-dom"].optional, true);
+assert(!Object.hasOwn(pkg.exports, "./react-dom"));
+for (const framework of ["vue", "react"]) {
+  assert.equal(pkg.peerDependenciesMeta[framework].optional, true);
+  assert(guide.includes('from "csdn-ui/' + framework + '"'));
 }
+for (const entry of [".", "./components/*", "./vue", "./vue/*", "./react", "./react/*", "./style.css"])
+  assert(Object.hasOwn(pkg.exports, entry), "缺少导出 " + entry);
+assert(guide.includes("npm install csdn-ui"));
+assert(guide.includes("csdn-ui/style.css"));
+assert(guide.includes('import "csdn-ui"'));
+const files = readdirSync("dist/npm", { recursive: true }).map(file => file.replaceAll("\\", "/"));
+assert.deepEqual(files.filter(file => file.endsWith(".css")), ["style.css"]);
+assert.deepEqual(files.filter(file => file.endsWith("package.json")), ["package.json"]);
 
 // 只从成品包加载，避免测试误用文档站的源码别名。
 await build({
@@ -39,34 +40,86 @@ await build({
   publicDir: false,
   oxc: { jsx: { runtime: "automatic" } },
   resolve: { alias: {
-    "civicui/vue": resolve("dist/vue/index.js"),
-    "civicui/react": resolve("dist/react/index.js"),
-    "civicui/style.css": resolve("dist/html/style.css"),
+    "csdn-ui/vue": resolve("dist/npm/vue/index.js"),
+    "csdn-ui/react": resolve("dist/npm/react/index.js"),
+    "csdn-ui/style.css": resolve("dist/npm/style.css"),
   } },
   build: {
-    outDir: "site-dist",
+    outDir: "dist/site",
     emptyOutDir: false,
     rolldownOptions: { input: resolve("tests/consumer.html") },
   },
 });
 for (const file of ["catalog.html", "frameworks.html", "usage.js"])
-  copyFileSync("tests/" + file, "site-dist/tests/" + file);
+  copyFileSync("tests/" + file, "dist/site/tests/" + file);
+
+// 预览服务只发送静态文件并忽略点目录。独立编译项目简写，与成品包测试隔离。
+await build({
+  root: resolve("tests/.snippets"),
+  configFile: false,
+  base: "./",
+  plugins: [csdnSetup()],
+  publicDir: false,
+  logLevel: "warn",
+  resolve: { alias: { "/src/main.ts": resolve("src/main.ts") } },
+  build: {
+    outDir: resolve("dist/site/tests/snippets"),
+    emptyOutDir: true,
+    rolldownOptions: { input: prepareSnippets() },
+  },
+});
 
 // 将快速上手中可复制的代码交给真实的包解析器，避免别名掩盖 exports 错误。
-const { module: { sample, vueInstall } } = await runnerImport("./src/docs/start-source.ts", { configFile: false });
+const { module: { sample, vueInstall } } = await runnerImport("./docs/.vitepress/theme/reference/start-source.ts", { configFile: false });
 const root = mkdtempSync(resolve("tests/start-app-"));
-const outDir = resolve("site-dist/tests/start");
+const outDir = resolve("dist/site/tests/start");
 try {
   mkdirSync(outDir, { recursive: true });
   for (const mode of modes)
-    cpSync("dist/" + mode, join(root, mode, "node_modules/civicui"), { recursive: true });
+    cpSync("dist/npm", join(root, mode, "node_modules/csdn-ui"), { recursive: true });
   // 让发布包的声明直接检查网页中展示的 TypeScript 提交示例。
-  const formScript = readFileSync("examples/vue/form.vue", "utf8")
-    .split('<script setup lang="ts">')[1].split('</script>')[0].replace('import "civicui/style.css";', "");
+  const htmlFixture = join(root, "html/elements.ts");
+  writeFileSync(htmlFixture, `
+    import "csdn-ui/style.css";
+    import "csdn-ui/components/input";
+    import "csdn-ui/components/table";
+    import type { InputInstance } from "csdn-ui";
+    const input: InputInstance = document.createElement("csdn-input");
+    input.focus();
+    const column = document.createElement("csdn-table-column");
+    column.cellRenderer = ({ row, $index }) => row.date + $index;
+    column.renderHeader = ({ column }) => column.label;
+  `);
+  const formScript = readFileSync("docs/examples/vue/form.vue", "utf8")
+    .split('<script setup lang="ts">')[1].split('</script>')[0];
   const fixture = join(root, "vue/form.mts");
   writeFileSync(fixture, formScript + `
-    import type { InputInstance, TreeInstance, TableInstance, ValidateFieldsError } from "civicui/vue";
-    declare const mounted: InstanceType<typeof CvForm>;
+    import type { InputInstance, TreeInstance, TableInstance, ValidateFieldsError } from "csdn-ui/vue";
+    import { CsdnButton as Button } from "csdn-ui/vue/button";
+    import { CsdnTableColumn, genFileId, setLocale, en, type Language, type UploadUserFile, type UploadRawFile } from "csdn-ui/vue";
+    const custom: Language = { name: "en", csdn: { table: { emptyText: "No orders" } } };
+    setLocale(custom);
+    setLocale(en);
+    const stored: UploadUserFile = { uid: genFileId(), name: "photo.png", url: "/photo.png" };
+    declare const localFile: UploadRawFile;
+    const uid: number = localFile.uid;
+    import { CsdnTableColumn as Column } from "csdn-ui/vue/table";
+    import type { GlobalComponents } from "vue";
+    const column: typeof CsdnTableColumn = Column;
+    const globalColumn: GlobalComponents["CsdnTableColumn"] = column;
+    interface User { date: string; name: string; address: string }
+    type Slots = NonNullable<ReturnType<typeof globalColumn<User>>["__ctx"]>["slots"];
+    declare const scope: Parameters<NonNullable<Slots["default"]>>[0];
+    const date: string = scope.row.date;
+    const index: number = scope.$index;
+    // @ts-expect-error User 未声明该字段，防止插槽类型退化为 any
+    scope.row.unknownField;
+    // @ts-expect-error 行号是数字
+    const badIndex: string = scope.$index;
+    declare const header: Parameters<NonNullable<Slots["header"]>>[0];
+    const columnIndex: number = header.$index;
+    const button: typeof CsdnButton = Button;
+    declare const mounted: InstanceType<typeof CsdnForm>;
     const form: FormInstance = mounted;
     submitForm(formRef.value);
     await form.validateField("name", (valid, fields) => {
@@ -80,8 +133,10 @@ try {
   const reactFixture = join(root, "react/form.ts");
   writeFileSync(reactFixture, `
     import { createRef, type ComponentProps, type ComponentRef } from "react";
-    import { CvForm, CvUpload, type FormInstance } from "civicui/react";
-    const formRef = createRef<ComponentRef<typeof CvForm>>();
+    import { CsdnForm, CsdnUpload, CsdnTableColumn, type FormInstance } from "csdn-ui/react";
+    import { CsdnForm as Form } from "csdn-ui/react/form";
+    const form: typeof CsdnForm = Form;
+    const formRef = createRef<ComponentRef<typeof CsdnForm>>();
     async function submitForm(form: FormInstance | undefined) {
       if (!form) return;
       await form.validate((valid, fields) => {
@@ -89,29 +144,39 @@ try {
       });
     }
     submitForm(formRef.current ?? undefined);
-    const upload: ComponentProps<typeof CvUpload> = {
+    const upload: ComponentProps<typeof CsdnUpload> = {
+      fileList: [{ name: "doc.txt", url: "/docs/doc.txt" }],
+      onFileListChange(files) { console.log(files[0].percentage, files[0].raw?.uid); },
+      renderFile: ({ file, index }) => index + file.name + file.status,
       onChange(file, files) { console.log(file.name, files.length); }
     };
+    const column: ComponentProps<typeof CsdnTableColumn> = {
+      renderHeader: ({ column, $index }) => column.label + $index,
+      renderCell: ({ row, $index }) => row.date + $index
+    };
   `);
-  for (const file of [fixture, reactFixture]) execFileSync(process.execPath, ["node_modules/typescript/bin/tsc", "--ignoreConfig",
-    "--noEmit", "--strict", "--target", "es2023", "--module", "esnext", "--moduleResolution",
+  for (const file of [htmlFixture, fixture, reactFixture]) execFileSync(process.execPath, ["node_modules/typescript/bin/tsc", "--ignoreConfig",
+    "--noEmit", "--strict", "--noUncheckedSideEffectImports", "--target", "es2023", "--module", "esnext", "--moduleResolution",
     "bundler", file], { stdio: "inherit" });
   // 单独打包，避免多页面共用分块掩盖未使用的组件实现。
-  for (const mode of ["vue", "react"]) {
+  for (const mode of modes) {
     const entry = join(root, mode, "button.js");
-    writeFileSync(entry, `import { CvButton } from "civicui/${mode}"; export default CvButton;`);
+    writeFileSync(entry, mode === "html" ? 'import "csdn-ui/components/button";'
+      : `import { CsdnButton } from "csdn-ui/${mode}"; export default CsdnButton;`);
     const result = await build({
       root, configFile: false, logLevel: "error", publicDir: false,
       build: {
         write: false,
         lib: { entry, formats: ["es"] },
-        rolldownOptions: { external: ["vue", "react"] },
+        rolldownOptions: { external: Object.keys(pkg.peerDependencies) },
       },
     });
-    const modules = [result].flat().flatMap(bundle => bundle.output.flatMap(chunk =>
-      chunk.type === "chunk" ? Object.keys(chunk.modules).map(file => file.replaceAll("\\", "/")) : []));
-    if (!modules.some(file => /\/civicui\/Button-/.test(file)) ||
-        modules.some(file => /\/civicui\/(?:full\.js|(?:Table|Tree|Inputs|Modal|elements)-)/.test(file)))
+    const chunks = [result].flat().flatMap(bundle => bundle.output.filter(chunk => chunk.type === "chunk"));
+    const modules = chunks.flatMap(chunk => Object.keys(chunk.modules).map(file => file.replaceAll("\\", "/")));
+    const frameworkImports = chunks.flatMap(chunk => chunk.imports).filter(id => /^(vue|react|react-dom)(\/|$)/.test(id));
+    assert.deepEqual([...new Set(frameworkImports)], mode === "html" ? [] : [mode], mode + " 引入了错误的框架");
+    if (!modules.some(file => /\/csdn-ui\/core\/Button-/i.test(file)) ||
+        modules.some(file => /\/csdn-ui\/(?:(?:vue|react)\/full\.js|core\/(?:Table|Tree|Inputs|Modal|elements)-)/i.test(file)))
       throw Error(mode + " 按需构建的模块与预期不符\n" + modules.join("\n"));
   }
   for (const partial of [false, true]) {
@@ -153,5 +218,5 @@ try {
   }
 } finally {
   if (dirname(root) === resolve("tests") && root.startsWith(resolve("tests/start-app-")))
-    rmSync(root, { recursive: true, force: true });
+    rmSync(root, { recursive: true, force: true, maxRetries: 3 });
 }

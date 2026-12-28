@@ -1,0 +1,9 @@
+<p class="intro">height 限制视口，default-expand-all 展开子项。只为可见节点和缓冲区创建 DOM。</p>
+<section data-script="tree-v2">
+  <h2>虚拟树</h2>
+  <template>
+    <csdn-tree-v2 :data="nodes" v-model="keys" height="248" default-expand-all show-checkbox></csdn-tree-v2>
+    <output>已勾选 <b v-text="keys.length"></b></output>
+  </template>
+  <script setup src="../scripts/tree-v2.js"></script>
+</section>

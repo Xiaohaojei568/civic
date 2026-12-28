@@ -2,7 +2,7 @@ import { iconSvg } from "./glyphs";
 export * from "./glyphs";
 
 // 独立入口，同时允许在 Node 构建阶段导出 SVG。
-export class CvIcon extends (globalThis.HTMLElement ?? (class {} as typeof HTMLElement)) {
+export class CsdnIcon extends (globalThis.HTMLElement ?? (class {} as typeof HTMLElement)) {
   static observedAttributes = [
     "name",
     "size",
@@ -54,6 +54,6 @@ export class CvIcon extends (globalThis.HTMLElement ?? (class {} as typeof HTMLE
 }
 declare global {
   interface HTMLElementTagNameMap {
-    "cv-icon": CvIcon;
+    "csdn-icon": CsdnIcon;
   }
 }

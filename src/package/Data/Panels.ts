@@ -1,9 +1,10 @@
 import { render } from "lit-html";
+import { keyed } from "lit-html/directives/keyed.js";
 import { styleMap } from "lit-html/directives/style-map.js";
 import { renderIcon } from "../../icons/lit";
-import { CvElement, html, define, type Row } from "../../utils/CvElement";
+import { CsdnElement, html, define, type Row } from "../../utils/CsdnElement";
 import css from "./Panels.css?inline";
-class Panels extends CvElement {
+class Panels extends CsdnElement {
   protected styles = this.css(css);
   private observer = new MutationObserver(() => this.refresh());
   private timer?: number;
@@ -42,16 +43,28 @@ class Panels extends CvElement {
   private activate(id: string) {
     this.emit("tab-click", id);
     const current = this.currentName;
-    if (id === String(current)) return;
+    if (id === String(current)) {
+      this.attempt++;
+      return;
+    }
     this.guard(() => this.beforeLeave?.(id, current), () => {
+      if (this.disabled || current !== this.currentName || !this.childrenList.some((el, i) =>
+        (el.getAttribute("name") ?? String(i)) === id && (!el.hasAttribute("disabled") || el.getAttribute("disabled") === "false")
+      )) return;
       this.commit(id);
       this.emit("tab-change", id);
       this.scrollToActiveTab();
     });
   }
-  private tabKey(event: KeyboardEvent, index: number) {
+  private tabKey(event: KeyboardEvent, index: number, close?: () => void) {
     const tabs = Array.from(this.tabListRef?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? []);
     const key = event.key;
+    if (close && (key === "Delete" || key === "Backspace")) {
+      event.preventDefault();
+      close();
+      this.tabBarRef.ref?.focus();
+      return;
+    }
     if (!["Home","End","ArrowRight","ArrowDown","ArrowLeft","ArrowUp"].includes(key)) return;
     event.preventDefault();
     const delta = ["End","ArrowLeft","ArrowUp"].includes(key) ? -1 : 1;
@@ -68,7 +81,7 @@ class Panels extends CvElement {
   get tabNavRef() { return this; }
   get tabListRef() { return this.shadowRoot?.querySelector<HTMLElement>("[role=tablist]"); }
   get tabBarRef() { return { ref: this.shadowRoot?.querySelector<HTMLElement>("[aria-selected=true]"), update: () => this.update() }; }
-  scrollToActiveTab() { this.tabBarRef.ref?.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+  scrollToActiveTab() { this.tabBarRef.ref?.scrollIntoView?.({ block: "nearest", inline: "nearest" }); }
   removeFocus() {
     const active = this.shadowRoot?.activeElement;
     if (active instanceof HTMLElement) active.blur();
@@ -92,8 +105,8 @@ class Panels extends CvElement {
     if ((name === "autoplay" || name === "interval") && this.isConnected) this.play();
   }
   private play() {
-    clearInterval(this.timer);
-    if (this.localName === "cv-carousel" && this.str("autoplay") !== "false")
+    window.clearInterval(this.timer);
+    if (this.localName === "csdn-carousel" && this.str("autoplay") !== "false")
       this.timer = window.setInterval(
         () => {
           if ((!this.paused || this.str("pause-on-hover") === "false") && !document.hidden) this.next();
@@ -107,27 +120,32 @@ class Panels extends CvElement {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["name", "label", "title", "disabled"],
+      characterData: this.localName === "csdn-tabs",
+      attributeFilter: ["name", "label", "title", "disabled", "closable", "lazy"],
     });
     this.addEventListener("mouseenter", () => (this.paused = true), { signal: this.signal });
     this.addEventListener("mouseleave", () => (this.paused = false), { signal: this.signal });
     this.play();
   }
   disconnectedCallback() {
-    clearInterval(this.timer);
+    this.attempt++;
+    window.clearInterval(this.timer);
     this.observer.disconnect();
     super.disconnectedCallback();
   }
   setActiveItem(n: number | string) {
-    if (typeof n === "string") {
-      const index = this.childrenList.findIndex((child) => child.getAttribute("name") === n);
-      if (index >= 0) this.commit(index);
-      return;
-    }
-    const count = this.children.length;
-    if (!count) return;
-    if (this.str("loop") === "false" && (n < 0 || n >= count)) return;
-    this.commit(((n % count) + count) % count);
+    const items = this.childrenList;
+    const count = items.length;
+    if (!count || this.disabled) return;
+    const named = typeof n === "string" ? items.findIndex(child => child.getAttribute("name") === n) : -1;
+    const index = named >= 0 ? named : Number(n);
+    if (!Number.isInteger(index)) return;
+    const next = this.str("loop") === "false" ? Math.min(count - 1, Math.max(0, index)) :
+      index < 0 ? count - 1 : index >= count ? 0 : index;
+    const previous = this.index;
+    if (next === previous) return;
+    this.commit(next, false);
+    this.dispatchEvent(Object.assign(new CustomEvent("change", { detail: next, bubbles: true, composed: true }), { previous }));
   }
   next() {
     this.setActiveItem(this.index + 1);
@@ -142,11 +160,11 @@ class Panels extends CvElement {
       return {
         id: node.getAttribute("name") ?? String(i),
         name: node.getAttribute("label") ?? node.getAttribute("title") ?? String(i + 1),
-        disabled: node.hasAttribute("disabled"),
+        disabled: node.hasAttribute("disabled") && node.getAttribute("disabled") !== "false",
         slot: html`<slot name="item${i}"></slot>`,
       };
     });
-    if (this.localName === "cv-carousel") {
+    if (this.localName === "csdn-carousel") {
       const side = (delta: number) => {
         const i = this.index + delta;
         if (children.length < 2 || this.str("type") !== "card" ||
@@ -160,11 +178,11 @@ class Panels extends CvElement {
       return html`<div class="carousel" style="height:${/^\d+$/.test(h) ? h + "px" : h};--card-scale:${this.num("card-scale", 0.83)}">
         ${side(-1)}<div class="slide">${children[this.index]?.slot}</div>${side(1)}<button
           class="prev"
-          aria-label="上一张"
+          aria-label=${this.t("carousel.prev", "上一张")}
           @click=${() => this.prev()}
         >
           ${renderIcon("arrow-left")}</button
-        ><button class="next" aria-label="下一张" @click=${() => this.next()}>
+        ><button class="next" aria-label=${this.t("carousel.next", "下一张")} @click=${() => this.next()}>
           ${renderIcon("arrow-right")}
         </button>
         <div class="dots">
@@ -172,7 +190,7 @@ class Panels extends CvElement {
             (item, i) =>
               html`<button
                 class=${this.index === i ? "on" : ""}
-                aria-label="切换至第 ${i + 1} 张"
+                aria-label=${this.t("carousel.switch", "切换至第 {index} 张", { index: i + 1 })}
                 @mouseenter=${() => { if (this.str("trigger", "hover") === "hover") this.setActiveItem(i); }}
                 @click=${() => this.setActiveItem(i)}
               >${nodes[i].hasAttribute("label") ? item.name : null}</button>`,
@@ -180,53 +198,70 @@ class Panels extends CvElement {
         </div>
       </div>`;
     }
-    if (this.localName === "cv-tabs") {
+    if (this.localName === "csdn-tabs") {
       const active = Math.max(
         0,
         children.findIndex((c) => c.id === String(this.currentName)),
       );
       if (nodes[active]) this.visited.add(nodes[active]);
-      return html`<div role="tablist" class="tabs">
+      const vertical = ["left", "right"].includes(this.str("tab-position"));
+      return html`<div role="tablist" class="tabs" aria-orientation=${vertical ? "vertical" : "horizontal"}>
           ${children.map(
-            (c, i) =>
-              html`<button
+            (c, i) => {
+              const pane = nodes[i];
+              const canClose = !this.disabled && !c.disabled && (this.has("closable") || this.has("editable") ||
+                (pane.hasAttribute("closable") && pane.getAttribute("closable") !== "false"));
+              const close = () => {
+                this.emit("edit", { name: c.id, action: "remove" });
+                if (!this.emit("tab-remove", c.id)) return;
+                this.attempt++;
+                pane.remove();
+                if (i === active) {
+                  const next = children.slice(i + 1).find(item => !item.disabled) ??
+                    children.slice(0, i).reverse().find(item => !item.disabled);
+                  this.commit(next?.id ?? "");
+                } else this.refresh();
+              };
+              return html`<button
                   role="tab"
+                  id="tab-${i}" aria-controls="panel-${i}"
                   aria-selected=${i === active}
-                  ?disabled=${c.disabled}
+                  ?disabled=${this.disabled || c.disabled}
                   tabindex=${i === active ? this.num("tabindex", 0) : -1}
-                  @keydown=${(e: KeyboardEvent) => this.tabKey(e, i)}
+                  @keydown=${(e: KeyboardEvent) => this.tabKey(e, i, canClose ? close : undefined)}
                   @click=${() => this.activate(c.id)}
                 >
-                  ${c.name}</button
+                  ${pane instanceof TabPane ? pane.heading(c.name) : c.name}</button
                 >${
-                  this.has("closable") || this.has("editable") || nodes[i].hasAttribute("closable")
+                  canClose
                     ? html`<button
-                      aria-label="关闭 ${c.name}"
-                      @click=${() => {
-                        this.emit("edit", { name: c.id, action: "remove" });
-                        if (this.emit("tab-remove", c.id)) {
-                          nodes[i].remove();
-                          if (i === active) this.commit(children[i + 1]?.id ?? children[i - 1]?.id ?? "");
-                        }
-                      }}
+                      aria-label="${this.t("tabs.close", "关闭")} ${c.name}"
+                      @click=${close}
                     >
                       ${renderIcon("close")}
                     </button>`
                     : null
-                }`,
+                }`;
+            },
           )}
-          ${this.has("editable") || this.has("addable") ? html`<button aria-label="添加标签页"
-            @click=${() => { this.emit("tab-add", null); this.emit("edit", { action: "add" }); }}>
+          ${this.has("editable") || this.has("addable") ? html`<button aria-label=${this.t("tabs.add", "添加标签页")}
+            ?disabled=${this.disabled}
+            @click=${() => { this.emit("edit", { action: "add" }); this.emit("tab-add", null); }}>
             <slot name="add-icon"><slot name="addIcon">+</slot></slot></button>` : null}
         </div>
         ${children.map((c, i) => nodes[i].hasAttribute("lazy") && !this.visited.has(nodes[i])
-          ? null : html`<div role="tabpanel" ?hidden=${active !== i}>${c.slot}</div>`)}`;
+          ? null : html`<div role="tabpanel" id="panel-${i}" aria-labelledby="tab-${i}" ?hidden=${active !== i}>${c.slot}</div>`)}`;
     }
     const ids: string[] = Array.isArray(this.value) ? this.value.map(String) : [String(this.value)];
     return html`<div class="collapse">
-      ${children.map((c) => {
+      ${children.map((c, i) => {
         const expanded = ids.includes(c.id);
+        const item = nodes[i];
+        const content = (slot: string, fallback: unknown) => item instanceof CollapseItem
+          ? item.heading(slot, expanded, fallback) : fallback;
+        const icon = this.str(expanded ? "collapse-icon" : "expand-icon", this.str("icon"));
         return html`<button
+            type="button" id="heading-${i}" aria-controls="panel-${i}"
             aria-expanded=${expanded}
             ?disabled=${c.disabled}
             @click=${() => {
@@ -240,9 +275,9 @@ class Panels extends CvElement {
               this.guard(() => this.beforeCollapse?.(c.id), () => this.commit(next));
             }}
           >
-            ${c.name}<span>${this.str(expanded ? "collapse-icon" : "expand-icon", this.str("icon")) ? renderIcon(this.str(expanded ? "collapse-icon" : "expand-icon", this.str("icon"))) : expanded ? "−" : "+"}</span>
+            ${content("title", c.name)}<span>${content("icon", icon ? renderIcon(icon) : expanded ? "−" : "+")}</span>
           </button>
-          <div ?hidden=${!expanded}>${c.slot}</div>`;
+          <div role="region" id="panel-${i}" aria-labelledby="heading-${i}" ?hidden=${!expanded}>${c.slot}</div>`;
       })}
     </div>`;
   }
@@ -253,44 +288,132 @@ for (const name of ["carousel", "collapse", "tabs"])
     class extends Panels {},
     "icon initial-index trigger indicator-position arrow card-scale pause-on-hover motion-blur default-value addable editable tab-position stretch tabindex expand-icon-position interval autoplay accordion loop active-name expand-icon collapse-icon icon-position show-arrow show-indicators",
   );
-class CollapseItem extends HTMLElement {
-  constructor() {
-    super();
-    this.attachShadow({ mode: "open" }).append(document.createElement("slot"));
+class TabPane extends CsdnElement {
+  private labels = new WeakMap<Node, Element>();
+  protected view() { return html`<slot></slot>`; }
+  setScopeHandlers(handlers: Parameters<CsdnElement["setScopeHandlers"]>[0]) {
+    super.setScopeHandlers(handlers);
+    this.closest("csdn-tabs")?.update();
+  }
+  heading(fallback: string) {
+    if (this.hasScope("label")) return this.scopedSlot("label", {}, fallback);
+    // 标题位于父组件的 Shadow DOM。保留原节点及其监听器，用占位符记录原始位置。
+    const labels = [];
+    for (const child of Array.from(this.childNodes)) {
+      const projected = this.labels.get(child);
+      if (projected) labels.push(keyed(child, projected));
+      else if (child instanceof Element && child.slot === "label") {
+        const marker = document.createComment("csdn-tab-label");
+        this.labels.set(marker, child);
+        child.replaceWith(marker);
+        labels.push(keyed(marker, child));
+      }
+    }
+    return labels.length ? labels : fallback;
+  }
+  disconnectedCallback() {
+    for (const marker of Array.from(this.childNodes)) {
+      const label = this.labels.get(marker);
+      if (label) marker.replaceWith(label);
+    }
+    super.disconnectedCallback();
+  }
+}
+define("tab-pane", TabPane);
+
+class CollapseItem extends CsdnElement {
+  protected view() { return html`<slot></slot>`; }
+  setScopeHandlers(handlers: Parameters<CsdnElement["setScopeHandlers"]>[0]) {
+    super.setScopeHandlers(handlers);
+    this.closest("csdn-collapse")?.update();
+  }
+  heading(name: string, isActive: boolean, fallback: unknown) {
+    return this.scopedSlot(name, { isActive }, this.querySelector(`[slot="${name}"]`)?.textContent ?? fallback);
   }
   get isActive(): boolean {
-    const parent = this.closest("cv-collapse");
+    const parent = this.closest("csdn-collapse");
     return parent?.isActive(this.getAttribute("name") ?? Array.from(parent.children).indexOf(this)) ?? false;
   }
 }
 define("collapse-item", CollapseItem);
 
-class Infinite extends CvElement {
+class Infinite extends CsdnElement {
   protected styles = this.css(css);
-  private busy = false;
+  private resize?: ResizeObserver;
+  private timer?: number;
+  private requestedHeight?: number;
+  private lastTop = 0;
+  private load() {
+    if (!this.isConnected || this.disabled || this.timer !== undefined) return;
+    this.timer = window.setTimeout(() => {
+      this.timer = undefined;
+      this.fill();
+    }, Math.max(0, this.num("delay", 200)));
+    this.emit("load");
+  }
+  private fill = () => {
+    if (!this.isConnected || this.disabled || this.str("immediate") === "false" || this.timer !== undefined) return;
+    const area = this.shadowRoot?.querySelector<HTMLElement>(".infinite");
+    if (!area?.clientHeight) return;
+    if (area.scrollHeight > area.clientHeight) {
+      this.requestedHeight = undefined;
+      return;
+    }
+    // 未出现滚动条时 scrollHeight 等于容器高度，用内容实际高度判断是否追加了数据。
+    const height = area.firstElementChild!.getBoundingClientRect().height;
+    if (height === this.requestedHeight) return;
+    this.requestedHeight = height;
+    this.load();
+  };
+  private observe() {
+    this.resize?.disconnect();
+    const area = this.shadowRoot?.querySelector<HTMLElement>(".infinite");
+    if (!area || this.disabled || this.str("immediate") === "false") return;
+    if (typeof ResizeObserver !== "undefined") {
+      this.resize ??= new ResizeObserver(this.fill);
+      this.resize.observe(area);
+      this.resize.observe(area.firstElementChild!);
+    }
+    queueMicrotask(this.fill);
+  }
+  private stopLoading() {
+    window.clearTimeout(this.timer);
+    this.timer = undefined;
+    this.resize?.disconnect();
+  }
+  protected changed(key: string) {
+    if (!this.isConnected || (key !== "disabled" && key !== "immediate")) return;
+    if (this.disabled) this.stopLoading();
+    else this.observe();
+  }
+  connectedCallback() {
+    super.connectedCallback();
+    this.observe();
+  }
+  disconnectedCallback() {
+    this.stopLoading();
+    this.requestedHeight = undefined;
+    this.lastTop = 0;
+    super.disconnectedCallback();
+  }
   protected view() {
     return html`<div
       class="infinite"
       style="height:${this.str("height", "200px")}"
       @scroll=${(e: Event) => {
         const el = e.currentTarget as HTMLElement;
-        if (
-          !this.disabled &&
-          !this.busy &&
-          el.scrollHeight - el.scrollTop - el.clientHeight <= this.num("distance", 12)
-        ) {
-          this.busy = true;
-          this.emit("load");
-          setTimeout(() => (this.busy = false), this.num("delay", 180));
-        }
+        const down = el.scrollTop > this.lastTop;
+        this.lastTop = el.scrollTop;
+        if (down && el.scrollHeight - el.scrollTop - el.clientHeight <= this.num("distance", 0))
+          this.load();
       }}
     >
-      <slot></slot>
+      <div style="display:flow-root"><slot @slotchange=${this.fill}></slot></div>
     </div>`;
   }
 }
-define("infinite-scroll", Infinite, "distance delay");
-class Tour extends CvElement {
+define("infinite-scroll", Infinite, "distance delay immediate");
+class Tour extends CsdnElement {
   protected styles = this.css(css);
   private index = 0;
   private portal?: HTMLElement;
@@ -362,7 +485,7 @@ class Tour extends CvElement {
       "steps",
       this.data.length
         ? this.data
-        : Array.from(this.children).filter(el => el.localName === "cv-tour-step").map((el) => ({
+        : Array.from(this.children).filter(el => el.localName === "csdn-tour-step").map((el) => ({
             title: el.getAttribute("title"),
             target: (el as Row).target ?? el.getAttribute("target"),
             contentStyle: (el as Row).contentStyle,
@@ -425,12 +548,13 @@ class Tour extends CvElement {
       <section role="dialog" class="tour" data-placement=${side} style=${styleMap({
         left: left+"px", top: top+"px", zIndex: zIndex+1, ...this.contentStyle, ...step.contentStyle })}>
         ${arrow ? html`<i class="tour-arrow" aria-hidden="true"></i>` : null}
-        ${step.showClose === false || this.str("show-close") === "false" ? null : html`<button aria-label="关闭引导" class="tour-close" @click=${() => this.close()}>${renderIcon(step.closeIcon ?? this.str("close-icon","close"))}</button>`}
+        ${step.showClose === false || this.str("show-close") === "false" ? null : html`<button aria-label=${this.t("tour.close", "关闭引导")} class="tour-close" @click=${() => this.close()}>${renderIcon(step.closeIcon ?? this.str("close-icon","close"))}</button>`}
         <slot name="header"><b>${step.title}</b></slot>
         <p>${step.description}</p>
         <div class="row">
-          <small><slot name="indicators">${this.index + 1} / ${list.length}</slot></small
-          ><button @click=${() => this.close()}>跳过</button
+          <small>${this.scopedSlot("indicators", { current: this.index, total: list.length },
+            html`<slot name="indicators">${this.index + 1} / ${list.length}</slot>`)}</small
+          ><button @click=${() => this.close()}>${this.t("tour.skip", "跳过")}</button
           ><button
             class="btn"
             ?disabled=${this.index === 0 || !!step.prevButtonProps?.disabled}
@@ -439,7 +563,7 @@ class Tour extends CvElement {
               if (!event.defaultPrevented) this.go(this.index - 1);
             }}
           >
-            ${step.prevButtonProps?.children ?? "上一步"}</button
+            ${step.prevButtonProps?.children ?? this.t("tour.previous", "上一步")}</button
           ><button
             class="btn primary"
             ?disabled=${!!step.nextButtonProps?.disabled}
@@ -454,7 +578,7 @@ class Tour extends CvElement {
               }
             }}
           >
-            ${step.nextButtonProps?.children ?? (this.index === list.length - 1 ? "完成" : "下一步")}
+            ${step.nextButtonProps?.children ?? (this.index === list.length - 1 ? this.t("tour.finish", "完成") : this.t("tour.next", "下一步"))}
           </button>
         </div>
       </section>`;
@@ -465,7 +589,7 @@ class Tour extends CvElement {
     }
     if (!this.portal) {
       this.portal = document.createElement("div");
-      this.portal.className = "cv-tour-layer";
+      this.portal.className = "csdn-tour-layer";
       this.portal.attachShadow({ mode: "open" });
     }
     if (parent !== this.portal.parentElement) parent.append(this.portal);
@@ -477,11 +601,12 @@ define("tour", Tour, "append-to target-area-clickable show-arrow content-style s
 
 declare global {
   interface HTMLElementTagNameMap {
-    "cv-carousel": Panels;
-    "cv-collapse": Panels;
-    "cv-collapse-item": CollapseItem;
-    "cv-tabs": Panels;
-    "cv-infinite-scroll": Infinite;
-    "cv-tour": Tour;
+    "csdn-carousel": Panels;
+    "csdn-collapse": Panels;
+    "csdn-collapse-item": CollapseItem;
+    "csdn-tabs": Panels;
+    "csdn-tab-pane": TabPane;
+    "csdn-infinite-scroll": Infinite;
+    "csdn-tour": Tour;
   }
 }

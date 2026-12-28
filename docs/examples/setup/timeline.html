@@ -1,0 +1,14 @@
+<p class="intro">用 timestamp 标注事件时间，用 type 或 color 区分事件状态。</p>
+<section data-script="timeline">
+  <h2>项目时间线</h2>
+  <template>
+    <csdn-timeline>
+      <csdn-timeline-item timestamp="09:00" type="success">需求已确认</csdn-timeline-item>
+      <csdn-timeline-item timestamp="11:20">设计已评审</csdn-timeline-item>
+      <csdn-timeline-item :timestamp="time" type="warning" v-text="status"></csdn-timeline-item>
+    </csdn-timeline>
+    <csdn-time-picker v-model="time"></csdn-time-picker>
+    <csdn-input v-model="status" label="最后一项内容" placeholder="最后一项内容" clearable></csdn-input>
+  </template>
+  <script setup src="../scripts/timeline.js"></script>
+</section>

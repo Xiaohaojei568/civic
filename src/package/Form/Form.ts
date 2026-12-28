@@ -1,5 +1,5 @@
 import { renderIcon } from "../../icons/lit";
-import { CvElement, html, define, type Row, nothing } from "../../utils/CvElement";
+import { CsdnElement, html, define, type Row, nothing } from "../../utils/CsdnElement";
 import itemStyles from "./FormItem.css?inline";
 import formStyles from "./Form.css?inline";
 
@@ -11,9 +11,9 @@ export type * from "./validation";
 
 type Keys = FormItemProp | FormItemProp[];
 type Rules = FormRule | FormRule[];
-type Field = CvElement & { checked?: boolean };
+type Field = CsdnElement & { checked?: boolean };
 const controls =
-  "input,textarea,select,cv-input,cv-input-number,cv-input-otp,cv-input-tag,cv-select,cv-select-v2,cv-autocomplete,cv-mention,cv-cascader,cv-tree-select,cv-switch,cv-date-picker,cv-time-picker,cv-time-select,cv-datetime-picker,cv-checkbox-group,cv-radio-group,cv-slider,cv-rate,cv-color-picker,cv-segmented,cv-checkbox,cv-radio,cv-transfer";
+  "input,textarea,select,csdn-input,csdn-input-number,csdn-input-otp,csdn-input-tag,csdn-select,csdn-select-v2,csdn-autocomplete,csdn-mention,csdn-cascader,csdn-tree-select,csdn-switch,csdn-date-picker,csdn-time-picker,csdn-time-select,csdn-datetime-picker,csdn-checkbox-group,csdn-radio-group,csdn-slider,csdn-rate,csdn-color-picker,csdn-segmented,csdn-checkbox,csdn-radio,csdn-transfer";
 const focusable =
   "input:not([type=hidden]),textarea,select,[role=combobox],[role=switch],[role=radiogroup],[role=group],button";
 const asList = (rules?: Rules) => (rules ? (Array.isArray(rules) ? rules : [rules]) : []);
@@ -23,14 +23,15 @@ const clone = (v: any): any => Array.isArray(v) ? v.map(clone)
   : v && Object.getPrototypeOf(v) === Object.prototype
     ? Object.fromEntries(Object.entries(v).map(([k, value]) => [k, clone(value)])) : v;
 
-class FormItem extends CvElement {
+class FormItem extends CsdnElement {
   protected styles = this.css(itemStyles);
   private version = 0;
   private initial: any;
+  private initialKey = "";
   private captured = false;
   private problem = "";
   private get form() {
-    return this.closest<Form>("cv-form");
+    return this.closest<Form>("csdn-form");
   }
   get prop(): FormItemProp {
     return this.read("prop", this.str("name"));
@@ -55,7 +56,7 @@ class FormItem extends CvElement {
     return this.querySelector<Field>(controls) ?? this.querySelector<Field>(":scope > :not([slot])");
   }
   private get check() {
-    return this.control?.matches('cv-checkbox,cv-radio,input[type="checkbox"]');
+    return this.control?.matches('csdn-checkbox,csdn-radio,input[type="checkbox"]');
   }
   get fieldValue() {
     if (!this.control || !("value" in this.control)) return this.form?.readValue(this.key);
@@ -89,6 +90,7 @@ class FormItem extends CvElement {
   }
   setInitialValue(value: any) {
     this.initial = clone(value);
+    this.initialKey = this.key;
     this.captured = true;
   }
   get validateState() {
@@ -113,13 +115,18 @@ class FormItem extends CvElement {
         this.accessibility();
       }
     });
-    this.addEventListener("cv-config", () => this.accessibility(), { signal: this.signal });
+    this.addEventListener("csdn-config", () => this.accessibility(), { signal: this.signal });
   }
   disconnectedCallback() {
     this.version++;
     super.disconnectedCallback();
   }
   protected changed(name: string) {
+    if (this.isConnected && this.captured && (name === "prop" || name === "name") && this.key !== this.initialKey) {
+      // 复用表单项时，旧字段的重置值和异步校验结果都不能进入新字段。
+      this.clearValidate();
+      this.form?.initializeField(this);
+    }
     if (
       this.isConnected &&
       ["label", "required", "error", "rules", "for", "validate-status"].includes(name)
@@ -139,7 +146,7 @@ class FormItem extends CvElement {
     const target = this.target;
     if (!el || !target || !this.key) return;
     const label = el.getAttribute("label") || el.getAttribute("aria-label") || this.str("label");
-    if (label && !el.matches("cv-input-otp,[is-range],[type$=range]"))
+    if (label && !el.matches("csdn-input-otp,[is-range],[type$=range]"))
       target.setAttribute("aria-label", label);
     target.setAttribute("aria-required", String(this.required));
     const invalid = this.validateState === "error";
@@ -159,6 +166,12 @@ class FormItem extends CvElement {
     this.error = "";
   }
   resetField() {
+    // 经表单统一回写绑定模型，避免下一次渲染把旧值写回已重置的控件。
+    const form = this.form;
+    if (form && this.key) form.resetFields(this.key);
+    else this.restoreInitialValue();
+  }
+  restoreInitialValue() {
     if (this.captured) {
       this.fieldValue = clone(this.initial);
       this.form?.writeValue(this.key, this.fieldValue);
@@ -178,11 +191,11 @@ class FormItem extends CvElement {
     const value = this.fieldValue;
     this.status = "validating";
     this.error = "";
-    const errors = await validateRules(this.key, this.str("label", this.key), value, this.form?.model ?? {}, rules);
+    const errors = await validateRules(this.key, this.str("label", this.key), value, this.form?.model ?? {}, rules, this.t.bind(this));
     if (version !== this.version || !Object.is(value, this.fieldValue)) {
       if (version === this.version) this.clearValidate();
       // 过期结果不能覆盖当前错误，也不能让较早的提交继续执行。
-      return [{ field: this.key, fieldValue: value, message: "字段值已变化，请重新校验" }];
+      return [{ field: this.key, fieldValue: value, message: this.t("form.changed", "字段值已变化，请重新校验") }];
     }
     this.status = errors.length ? "" : "success";
     this.error = errors[0]?.message ?? "";
@@ -199,6 +212,7 @@ class FormItem extends CvElement {
     const state = this.validateState;
     const position = prop("label-position", "right");
     const label = this.str("label");
+    const caption = label ? label + prop("label-suffix") : "";
     const error = this.error;
     const show = prop("show-message", "true") !== "false";
     const required = this.required && prop("hide-required-asterisk", "false") === "false";
@@ -206,12 +220,14 @@ class FormItem extends CvElement {
       style="--caption:${length(prop("label-width", "96px"))}">
       <div class="caption" @click=${() => this.focus()}>
         ${required && prop("require-asterisk-position") !== "right" ? html`<b aria-hidden="true">*</b>` : nothing}
-        <slot name="label">${label}${label ? prop("label-suffix") : ""}</slot>
+        <slot name="label">${this.scopedSlot("label", { label: caption }, caption)}</slot>
         ${required && prop("require-asterisk-position") === "right" ? html`<b class="right" aria-hidden="true">*</b>` : nothing}
       </div>
       <div class="body ${inline ? "inline" : ""}">
         <div class="controls"><slot @slotchange=${() => this.accessibility()}></slot>${showIcon && state ? html`<span class="state ${state}" aria-label=${state}>${renderIcon(state === "validating" ? "loading" : state)}</span>` : nothing}</div>
-        ${error && show ? html`<div role="alert" class="error"><slot name="error">${error}</slot></div>` : nothing}
+        ${error && show ? html`<div role="alert" class="error">
+          <slot name="error">${this.scopedSlot("error", { error }, error)}</slot>
+        </div>` : nothing}
       </div>
     </div>`;
   }
@@ -220,7 +236,7 @@ class FormItem extends CvElement {
 const layout =
   "label-width label-position label-suffix hide-required-asterisk show-message rules require-asterisk-position status-icon inline-message";
 define("form-item", FormItem, "prop message error for validate-status " + layout);
-class Form extends CvElement {
+class Form extends CsdnElement {
   protected styles = this.css(formStyles);
   get rules(): Record<string, Rules> {
     return this.read("rules", {});
@@ -246,17 +262,17 @@ class Form extends CvElement {
   }
   private generation = 0;
   private observer = new MutationObserver(() => {
-    for (const f of this.fields) if (!this.known.has(f)) this.initialize(f);
+    for (const f of this.fields) if (!this.known.has(f)) this.initializeField(f);
   });
   private known = new WeakSet<FormItem>();
   private bound = new WeakSet<FormItem>();
-  private initialize(f: FormItem) {
+  initializeField(f: FormItem) {
     const supplied = lookup(this.pending, f.key);
     if (supplied) {
       f.fieldValue = supplied.value;
       this.bound.add(f);
     }
-    f.capture(this.bound.has(f));
+    f.capture(true);
     this.known.add(f);
   }
   protected changed(key: string) {
@@ -268,12 +284,12 @@ class Form extends CvElement {
         });
       this.previousRules = true;
     }
-    const selector = ["size", "disabled"].includes(key) ? "*" : "cv-form-item";
-    this.querySelectorAll(selector).forEach((el) => el.dispatchEvent(new Event("cv-config")));
+    const selector = ["size", "disabled"].includes(key) ? "*" : "csdn-form-item";
+    this.querySelectorAll(selector).forEach((el) => el.dispatchEvent(new Event("csdn-config")));
   }
   get fields() {
-    return Array.from(this.querySelectorAll<FormItem>("cv-form-item")).filter(
-      (f) => f.key && f.closest("cv-form") === this,
+    return Array.from(this.querySelectorAll<FormItem>("csdn-form-item")).filter(
+      (f) => f.key && f.closest("csdn-form") === this,
     );
   }
   getField(prop: FormItemProp) {
@@ -341,7 +357,7 @@ class Form extends CvElement {
   }
   resetFields(keys?: Keys) {
     this.generation++;
-    this.selected(keys).forEach(f => f.resetField());
+    this.selected(keys).forEach(f => f.restoreInitialValue());
     this.emit("reset", this.model);
   }
   connectedCallback() {
@@ -349,15 +365,15 @@ class Form extends CvElement {
     this.previousRules = this.hasAttribute("rules") || Object.keys(this.rules).length > 0;
     this.observer.observe(this, { childList: true, subtree: true });
     queueMicrotask(() => {
-      if (this.isConnected) for (const f of this.fields) if (!this.known.has(f)) this.initialize(f);
+      if (this.isConnected) for (const f of this.fields) if (!this.known.has(f)) this.initializeField(f);
     });
     const signal = this.signal;
     for (const name of ["input", "change", "focusout"] as const)
       this.addEventListener(
         name,
         (event) => {
-          const field = (event.target as HTMLElement).closest<FormItem>("cv-form-item");
-          if (!field?.key || field.closest("cv-form") !== this) return;
+          const field = (event.target as HTMLElement).closest<FormItem>("csdn-form-item");
+          if (!field?.key || field.closest("csdn-form") !== this) return;
           if (field.control?.getAttribute("validate-event") === "false") return;
           if (name === "input") {
             this.generation++;
@@ -390,10 +406,10 @@ class Form extends CvElement {
     this.addEventListener(
       "click",
       async (event) => {
-        const button = (event.target as HTMLElement).closest("cv-button");
+        const button = (event.target as HTMLElement).closest("csdn-button");
         if (
           !button ||
-          button.closest("cv-form") !== this ||
+          button.closest("csdn-form") !== this ||
           event.defaultPrevented ||
           button.disabled ||
           this.disabled
@@ -425,7 +441,7 @@ define(
 );
 declare global {
   interface HTMLElementTagNameMap {
-    "cv-form": Form;
-    "cv-form-item": FormItem;
+    "csdn-form": Form;
+    "csdn-form-item": FormItem;
   }
 }

@@ -1,45 +1,45 @@
 :host {
   font: inherit;
-  font-size: var(--cv-font-size-base);
-  color: var(--cv-text-color-regular);
+  font-size: var(--csdn-font-size-base);
+  color: var(--csdn-text-color-regular);
   line-height: 1.55;
   box-sizing: border-box;
-  --accent: var(--cv-color-primary);
-  --accent-ink: color-mix(in srgb, var(--accent), white var(--cv-contrast-lift, 0%));
-  --soft: color-mix(in srgb, var(--accent) 10%, var(--cv-fill-color-blank));
-  --surface: var(--cv-fill-color-blank);
-  --line: var(--cv-border-color);
-  --muted: var(--cv-text-color-secondary, #8a93a3);
-  --height: var(--cv-component-size);
+  --accent: var(--csdn-color-primary);
+  --accent-ink: color-mix(in srgb, var(--accent), white var(--csdn-contrast-lift, 0%));
+  --soft: color-mix(in srgb, var(--accent) 10%, var(--csdn-fill-color-blank));
+  --surface: var(--csdn-fill-color-blank);
+  --line: var(--csdn-border-color);
+  --muted: var(--csdn-text-color-secondary, #8a93a3);
+  --height: var(--csdn-component-size);
   --halo: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
   --edge: color-mix(in srgb, var(--accent) 38%, var(--line));
-  --radius: var(--cv-border-radius-base);
+  --radius: var(--csdn-border-radius-base);
 }
 :host([hidden]),
 [hidden] {
   display: none !important;
 }
 :host([type="success"]) {
-  --accent: var(--cv-color-success);
+  --accent: var(--csdn-color-success);
 }
 :host([type="warning"]) {
-  --accent: var(--cv-color-warning);
+  --accent: var(--csdn-color-warning);
 }
 :host([type="danger"]),
 :host([type="error"]) {
-  --accent: var(--cv-color-danger);
+  --accent: var(--csdn-color-danger);
 }
 :host([type="info"]) {
-  --accent: var(--cv-color-info);
+  --accent: var(--csdn-color-info);
 }
 :host([size="small"]),
 .small {
-  --height: var(--cv-component-size-small);
+  --height: var(--csdn-component-size-small);
   font-size: 12px;
 }
 :host([size="large"]),
 .large {
-  --height: var(--cv-component-size-large);
+  --height: var(--csdn-component-size-large);
   font-size: 16px;
 }
 * {
@@ -83,11 +83,11 @@ select,
   border-radius: var(--radius);
   min-height: var(--height);
   padding: 4px 11px;
-  box-shadow: var(--cv-shadow-control);
+  box-shadow: var(--csdn-shadow-control);
   transition:
-    border-color var(--cv-ease),
-    box-shadow var(--cv-ease),
-    background-color var(--cv-ease);
+    border-color var(--csdn-ease),
+    box-shadow var(--csdn-ease),
+    background-color var(--csdn-ease);
 }
 input:not([type="checkbox"], [type="radio"], [type="range"]),
 textarea,
@@ -123,7 +123,7 @@ select {
   outline: none;
 }
 .field:has(input:disabled) {
-  background: var(--cv-fill-color-light);
+  background: var(--csdn-fill-color-light);
 }
 .btn {
   display: inline-flex;
@@ -164,9 +164,9 @@ small {
 .popup {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--cv-radius-panel);
-  box-shadow: var(--cv-shadow-panel);
-  animation: cv-enter var(--cv-ease);
+  border-radius: var(--csdn-radius-panel);
+  box-shadow: var(--csdn-shadow-panel);
+  animation: csdn-enter var(--csdn-ease);
   position: absolute;
   top: calc(100% + 7px);
   left: 0;
@@ -191,7 +191,7 @@ small {
 }
 .item:hover:enabled,
 .item.focus {
-  background: var(--cv-fill-color-light);
+  background: var(--csdn-fill-color-light);
 }
 .item.selected {
   color: var(--accent-ink);
@@ -213,13 +213,13 @@ hr {
   border-top: 1px solid var(--line);
 }
 :host([invalid]) :is(input, .field, textarea, select) {
-  border-color: var(--cv-color-danger);
+  border-color: var(--csdn-color-danger);
 }
 button {
   transition:
-    color var(--cv-ease),
-    background-color var(--cv-ease),
-    box-shadow var(--cv-ease);
+    color var(--csdn-ease),
+    background-color var(--csdn-ease),
+    box-shadow var(--csdn-ease);
 }
 button svg,
 .field svg {
@@ -228,7 +228,7 @@ button svg,
   pointer-events: none;
 }
 :is(input, textarea)::placeholder {
-  color: var(--cv-text-color-disabled);
+  color: var(--csdn-text-color-disabled);
 }
 :is(input[type="radio"], input[type="checkbox"], input[type="range"], select):enabled {
   cursor: pointer;
@@ -239,9 +239,9 @@ button svg,
     0 2px 4px color-mix(in srgb, var(--accent) 15%, transparent);
 }
 :host([invalid]) :is(input, .field, textarea, select):focus-within {
-  --accent: var(--cv-color-danger);
+  --accent: var(--csdn-color-danger);
 }
-@keyframes cv-enter {
+@keyframes csdn-enter {
   from {
     opacity: 0;
     translate: 0 4px;
@@ -270,8 +270,8 @@ button svg,
     border-radius: 5px;
     background: var(--surface);
     transition:
-      background var(--cv-ease),
-      border-color var(--cv-ease);
+      background var(--csdn-ease),
+      border-color var(--csdn-ease);
   }
   input[type="checkbox"]:hover:enabled {
     border-color: var(--accent);
@@ -331,4 +331,4 @@ button svg,
 }
 
 .popup[hidden] { display: none !important; }
-.popup[data-local] { z-index: var(--cv-z-index, 2000); }
+.popup[data-local] { z-index: var(--csdn-z-index, 2000); }

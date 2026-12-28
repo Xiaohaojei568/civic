@@ -11,7 +11,7 @@
     const check = (condition,name) => { count++; if(!condition) failures.push(name); };
     const area = document.querySelector("main");
     const make = (tag,attrs={})=>{
-      const el=document.createElement("cv-"+tag);
+      const el=document.createElement("csdn-"+tag);
       for(const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
       area.append(el);
       return el;
@@ -55,6 +55,8 @@
         click(el,".field");
         const box=name=>get(el,'input[aria-label="'+name+'"]');
         check(box("根").indeterminate,"树选择回显");
+        check(!!box("甲"),"树选择自动展开到当前值");
+        click(el,'.tree-item button[aria-label="收起"]');
         click(el,'.tree-item button[aria-label="展开"]');
         check(box("组").indeterminate,"展开半选分支");
         box("组").click();
@@ -95,9 +97,13 @@
         el.value=["2026-05-06","2026-05-20"];
         const day=n=>'[aria-label="2026-05-'+n+'"]';
         click(el,".trigger");
-        check(get(el,day(25)).disabled && get(el,day(31)).disabled,"开始日期上限");
+        check(!get(el,day(25)).disabled && get(el,day(31)).disabled,"重选起点不受旧终点限制，保留 max 上限");
         click(el,day(15));
-        check(el.popupVisible && get(el,day(12)).disabled,"自动切换到结束且限定下限");
+        check(el.popupVisible && !get(el,day(12)).disabled && el.value[0]==="2026-05-06","首个端点尚未提交，允许反向选择");
+        click(el,day(12));
+        check(!el.popupVisible && el.value.join(",")==="2026-05-12,2026-05-15","反向选择区间按时间顺序提交");
+        click(el,".trigger");
+        click(el,day(15));
         click(el,day(27));
         check(!el.popupVisible && el.value.join(",")==="2026-05-15,2026-05-27","区间提交");
         click(el,'[aria-label="清空"]');

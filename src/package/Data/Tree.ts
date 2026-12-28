@@ -1,12 +1,12 @@
 import { TreeRequests, treeNodes, nodePresentation, type TreeRenderer, type TreeLoader, type TreeTarget, type TreeNode } from "../../utils/treeNodes";
 import { treeSelection } from "../../utils/treeSelection";
 import { renderIcon } from "../../icons/lit";
-import { CvElement, html, define, nothing, type Row } from "../../utils/CvElement";
+import { CsdnElement, html, define, nothing, type Row } from "../../utils/CsdnElement";
 type DropType = "before" | "after" | "inner";
 
-class Tree extends CvElement {
+class Tree extends CsdnElement {
   protected styles = this.css(
-    `:host{display:block;min-width:210px}.list{overflow:auto}.node{border-radius:var(--radius);transition:background-color var(--cv-ease);display:flex;gap:7px;align-items:center;white-space:nowrap}.node:hover{background:var(--cv-fill-color-light)}.node.active{background:var(--soft);color:var(--accent)}.node button:last-child{text-align:left;flex:1}.arrow{width:18px;color:var(--muted)}.node.active button:last-child{font-weight:600}
+    `:host{display:block;min-width:210px}.list{overflow:auto}.node{border-radius:var(--radius);transition:background-color var(--csdn-ease);display:flex;gap:7px;align-items:center;white-space:nowrap}.node:hover{background:var(--csdn-fill-color-light)}.node.active{background:var(--soft);color:var(--accent)}.node button:last-child{text-align:left;flex:1}.arrow{width:18px;color:var(--muted)}.node.active button:last-child{font-weight:600}
     .node:focus-visible,.node[data-drop=inner]{outline:2px solid var(--accent);outline-offset:-2px}
     .node[data-drop=before]{box-shadow:inset 0 2px var(--accent)}
     .node[data-drop=after]{box-shadow:inset 0 -2px var(--accent)}
@@ -289,7 +289,9 @@ class Tree extends CvElement {
     this.sync({ id: this.key(node), checked });
     this.selected = this.getCheckedKeys();
     this.refresh();
-    this.emit("check-change", this.getCheckedKeys());
+    this.dispatchEvent(Object.assign(new CustomEvent("check-change", {
+      detail: this.getCheckedKeys(), bubbles: true, composed: true,
+    }), { data: node, checked, indeterminate: this.checks.half.has(this.key(node)) }));
     const nodes = this.indexNodes().all;
     this.emit("check", {
       data: node, checkedKeys: this.getCheckedKeys(), halfCheckedKeys: this.getHalfCheckedKeys(),
@@ -380,7 +382,7 @@ class Tree extends CvElement {
     event.preventDefault();
     if (next < 0 || next >= this.visibleKeys.length) return;
     this.focusedKey = this.visibleKeys[next];
-    if (this.localName === "cv-tree-v2") this.start = Math.max(0, next - 3);
+    if (this.localName === "csdn-tree-v2") this.start = Math.max(0, next - 3);
     this.refresh();
     this.shadowRoot?.querySelector<HTMLElement>('.node[tabindex="0"]')?.focus();
   }
@@ -411,7 +413,7 @@ class Tree extends CvElement {
     visit(this.data, 0);
     this.visibleKeys = flat.map(({node}) => this.key(node));
     if (!this.visibleKeys.includes(this.focusedKey)) this.focusedKey = this.visibleKeys[0];
-    const virtual = this.localName === "cv-tree-v2",
+    const virtual = this.localName === "csdn-tree-v2",
       h = Math.max(1, this.num("item-size", 32)),
       height = this.num("height", 240),
       start = virtual ? Math.min(Math.max(0, flat.length - Math.ceil(height / h)), this.start) : 0;
@@ -463,7 +465,7 @@ class Tree extends CvElement {
             >
               <button
                 class="arrow" tabindex="-1"
-                aria-label=${open ? "收起" : "展开"}
+                aria-label=${open ? this.t("tree.collapse", "收起") : this.t("tree.expand", "展开")}
                 ?disabled=${leaf || this.disabled}
                 @click=${() => this.toggle(node, open)}
               >
@@ -487,11 +489,13 @@ class Tree extends CvElement {
               }
               <button tabindex="-1" part="label"
                 ?disabled=${disabled}
-                @click=${() => {
+                @click=${(event: MouseEvent) => {
                   const changed = this.value !== id;
                   this.commit(id);
                   if (changed) this.emit("current-change", node);
-                  this.emit("node-click", node);
+                  this.dispatchEvent(Object.assign(new CustomEvent("node-click", {
+                    detail: node, bubbles: true, composed: true,
+                  }), { sourceEvent: event }));
                   if (this.has("show-checkbox") && (this.has("check-on-click-node") ||
                       (leaf && this.str("check-on-click-leaf") !== "false")))
                     this.check(node, !this.checks.checked.has(id));
@@ -504,7 +508,7 @@ class Tree extends CvElement {
             </div>`;
           })}
       </div>
-      ${flat.length ? null : this.requests.pending() ? "加载中…" : html`<slot name="empty">${this.str("empty-text", "暂无数据")}</slot>`}
+      ${flat.length ? null : this.requests.pending() ? this.t("tree.loading", "加载中…") : html`<slot name="empty">${this.str("empty-text", this.t("tree.emptyText", "暂无数据"))}</slot>`}
     </div>`;
   }
 }
@@ -517,7 +521,7 @@ for (const name of ["tree", "tree-v2"])
 
 declare global {
   interface HTMLElementTagNameMap {
-    "cv-tree": Tree;
-    "cv-tree-v2": Tree;
+    "csdn-tree": Tree;
+    "csdn-tree-v2": Tree;
   }
 }

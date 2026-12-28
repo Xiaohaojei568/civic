@@ -11,6 +11,7 @@
   display: flex;
   gap: 14px;
   align-items: flex-start;
+  white-space: normal;
 }
 .caption {
   flex: 0 0 var(--caption);
@@ -18,10 +19,10 @@
   overflow-wrap: anywhere;
   text-align: right;
   line-height: var(--height);
-  color: var(--cv-text-color-regular);
+  color: var(--csdn-text-color-regular);
 }
 .caption b {
-  color: var(--cv-color-danger);
+  color: var(--csdn-color-danger);
   margin-right: 4px;
   font-weight: 500;
 }
@@ -37,7 +38,7 @@
   min-height: var(--height);
 }
 .error {
-  color: var(--cv-color-danger);
+  color: var(--csdn-color-danger);
   font-size: 12px;
   line-height: 1.55;
   margin-top: 4px;
@@ -57,8 +58,17 @@
   max-width: 100%;
   min-width: 0;
 }
+:host(:not([prop], [name], [label])) ::slotted(output) {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: var(--accent-ink);
+}
+:host(:not([prop], [name], [label])) ::slotted(output:empty) {
+  display: none;
+}
 ::slotted(
-  :is(cv-input, cv-select, cv-autocomplete, cv-select-v2, cv-input-tag, cv-cascader, cv-tree-select)
+  :is(csdn-input, csdn-select, csdn-autocomplete, csdn-select-v2, csdn-input-tag, csdn-cascader, csdn-tree-select)
 ) {
   flex: 1 1 130px;
   width: 100%;
@@ -72,6 +82,9 @@
     margin-bottom: 6px;
     text-align: left;
   }
+}
+:host(:not([prop], [name], [label])) .caption {
+  margin-bottom: 0;
 }
 .caption b.right {
   margin: 0 0 0 4px;
@@ -95,10 +108,10 @@
   color: var(--accent);
 }
 .state.success {
-  color: var(--cv-color-success);
+  color: var(--csdn-color-success);
 }
 .state.error {
-  color: var(--cv-color-danger);
+  color: var(--csdn-color-danger);
   margin: 0;
   font-size: 17px;
 }

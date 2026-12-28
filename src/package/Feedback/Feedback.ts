@@ -1,9 +1,9 @@
 import { registerElements } from "../../utils/registry";
 import { lockPage } from "./scroll";
 import { renderIcon } from "../../icons/lit";
-import { CvElement, define, html, nothing } from "../../utils/CvElement";
+import { CsdnElement, define, html, nothing } from "../../utils/CsdnElement";
 import styles from "./Feedback.css?inline";
-class Alert extends CvElement {
+class Alert extends CsdnElement {
   protected styles = this.css(styles);
   private dismissed = false;
   protected view() {
@@ -13,7 +13,7 @@ class Alert extends CvElement {
       : html`<section
           role="alert"
           class="alert ${this.str("effect")}"
-          style="--accent:var(--cv-color-${type === "error" ? "danger" : type})"
+          style="--accent:var(--csdn-color-${type === "error" ? "danger" : type})"
         >
           ${
             this.has("show-icon")
@@ -22,14 +22,14 @@ class Alert extends CvElement {
           }
           <div>
             <strong><slot name="title">${this.str("title")}</slot></strong>
-            <div>${this.str("description")}<slot></slot></div>
+            <div><slot>${this.str("description")}</slot></div>
           </div>
           ${
             this.str("closable") !== "false"
               ? html`<button
-                aria-label="关闭"
-                @click=${() => {
-                  if (this.emit("close")) {
+                aria-label=${this.t("alert.close", "关闭")}
+                @click=${(event: MouseEvent) => {
+                  if (this.emit("close", event)) {
                     this.dismissed = true;
                     this.refresh();
                   }
@@ -71,9 +71,20 @@ function spinnerSvg(source: string, viewBox: string) {
   return icon.childElementCount ? icon : undefined;
 }
 
-class Loading extends CvElement {
+class Loading extends CsdnElement {
   protected styles = this.css(styles);
   private unlock?: () => void;
+  private textNode?: Node;
+  setText(value: string | Node) {
+    if (typeof value === "string") {
+      this.textNode = undefined;
+      this.setAttribute("text", value);
+    } else this.textNode = value;
+    this.refresh();
+  }
+  protected changed(key: string) {
+    if (key === "text") this.textNode = undefined;
+  }
   get activeMask() {
     return this.str("loading", "true") !== "false";
   }
@@ -114,7 +125,7 @@ class Loading extends CvElement {
           ? html`<div part="mask" class="mask ${this.str("custom-class")}" role="status"
         popover=${this.has("fullscreen") ? "manual" : nothing} style="background:${this.str("background")}">
           <slot name="spinner">${icon ? html`<b>${icon}</b>` : html`<span></span>`}</slot>
-          ${this.str("text", "加载中")}
+          ${this.textNode ?? this.str("text", this.t("loading.text", "加载中"))}
         </div>`
           : nothing
       }`;
@@ -127,7 +138,7 @@ export type LoadingOptions = {
   fullscreen?: boolean;
   body?: boolean;
   lock?: boolean;
-  text?: string;
+  text?: string | Node;
   background?: string;
   spinner?: string;
   svg?: string;
@@ -149,12 +160,12 @@ export function createLoading(options: LoadingOptions, singleton: boolean) {
       : options.target) ?? document.body;
   const full = target === document.body && options.fullscreen !== false;
   if (full && singleton && fullscreenLoading?.isConnected) return fullscreenLoading;
-  registerElements(["cv-loading"]);
-  const el = document.createElement("cv-loading");
+  registerElements(["csdn-loading"]);
+  const el = document.createElement("csdn-loading");
   if (full && singleton) fullscreenLoading = el;
   el.toggleAttribute("fullscreen", full);
   el.toggleAttribute("lock", !!options.lock);
-  if (options.text !== undefined) el.setAttribute("text", options.text);
+  if (options.text !== undefined) el.setText(options.text);
   if (options.spinner) el.setAttribute("spinner", options.spinner);
   if (options.svg) el.setAttribute("svg", options.svg);
   if (options.svgViewBox) el.setAttribute("svg-view-box", options.svgViewBox);
@@ -216,7 +227,7 @@ export function createLoading(options: LoadingOptions, singleton: boolean) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    "cv-alert": Alert;
-    "cv-loading": Loading;
+    "csdn-alert": Alert;
+    "csdn-loading": Loading;
   }
 }

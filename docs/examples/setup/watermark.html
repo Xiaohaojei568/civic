@@ -1,0 +1,12 @@
+<p class="intro">content 设置水印文字，rotate 控制旋转角度，gap 设置水平与垂直间隔。</p>
+<section data-script="watermark">
+  <h2>文字水印</h2>
+  <template>
+    <csdn-watermark :content="text" :rotate="angle" gap="[50,40]">
+      <div style="height:220px;background:var(--csdn-fill-color-light);padding:24px">产品设计稿</div>
+    </csdn-watermark>
+    <csdn-input v-model="text" label="水印内容" placeholder="水印内容" clearable></csdn-input>
+    <label>角度 <csdn-input-number v-model="angle" min="-90" max="90"></csdn-input-number></label>
+  </template>
+  <script setup src="../scripts/watermark.js"></script>
+</section>

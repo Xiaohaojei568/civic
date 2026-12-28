@@ -1,0 +1,14 @@
+<p class="intro">用一个复选框表示是否同意，也可以把多个选项放进一组，一次选择多个值。</p>
+<section data-script="checkbox">
+  <h2>独立勾选与多选组</h2>
+  <template>
+    <csdn-checkbox v-model="send">发送邮件</csdn-checkbox>
+    <csdn-checkbox-group v-model="teams" max="2">
+      <csdn-checkbox value="设计">设计</csdn-checkbox>
+      <csdn-checkbox value="研发">研发</csdn-checkbox>
+      <csdn-checkbox value="测试">测试</csdn-checkbox>
+    </csdn-checkbox-group>
+    <output>已选 <b v-text="teams"></b></output>
+  </template>
+  <script setup src="../scripts/checkbox.js"></script>
+</section>

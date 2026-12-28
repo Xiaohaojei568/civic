@@ -1,0 +1,14 @@
+<p class="intro">options 可以传入字符串或含 label 和 value 的对象。filterable 开启筛选，multiple 允许多选。</p>
+<section data-script="select">
+  <h2>单选和可筛选多选</h2>
+  <template>
+    <csdn-select v-model="project" placeholder="选择项目" clearable>
+      <csdn-option label="设计系统" value="design"></csdn-option>
+      <csdn-option label="管理后台" value="admin"></csdn-option>
+    </csdn-select>
+    <csdn-select multiple filterable clearable :options="items" v-model="roles"></csdn-select>
+    <output>项目 <b v-text="project"></b></output>
+    <output>角色 <b v-text="roles"></b></output>
+  </template>
+  <script setup src="../scripts/select.js"></script>
+</section>

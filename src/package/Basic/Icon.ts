@@ -1,5 +1,5 @@
-import { CvIcon } from "../../icons/element";
+import { CsdnIcon } from "../../icons/element";
 import { declareElement } from "../../utils/registry";
 
-export type { CvIcon };
-declareElement("cv-icon", CvIcon);
+export * from "../../icons/element";
+declareElement("csdn-icon", CsdnIcon);

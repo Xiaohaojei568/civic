@@ -1,0 +1,14 @@
+<p class="intro">data 接收对象数组，prop 对应字段名。点击可排序列的表头切换升降序，第一列可勾选。</p>
+<section data-script="table">
+  <h2>行选择和列排序</h2>
+  <template>
+    <csdn-table v-model="selected" :data="rows" border stripe>
+      <csdn-table-column type="selection" width="56"></csdn-table-column>
+      <csdn-table-column prop="name" label="成员"></csdn-table-column>
+      <csdn-table-column prop="team" label="部门"></csdn-table-column>
+      <csdn-table-column prop="count" label="任务数" sortable></csdn-table-column>
+    </csdn-table>
+    <output>已选 <span v-text="selected.length"></span> 人</output>
+  </template>
+  <script setup src="../scripts/table.js"></script>
+</section>

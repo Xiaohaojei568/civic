@@ -1,22 +1,24 @@
 # 导航组件
 
-> 由 `pnpm run docs` 从 `src/docs/api` 和组件目录生成。请修改源数据后重新生成。
+> 由 `pnpm run docs` 从 `docs/data/api` 和组件目录生成。请修改源数据后重新生成。
 
-[全部 API](README.md) · [开发手册](../DEVELOPMENT.md)
+[全部 API](README.md) · [开发手册](../developer.md)
 
 <a id="affix"></a>
 
 ## 固钉 Affix
 
-[文档示例](../../examples/affix.html) · [HTML](../../examples/html/affix.html) · [Vue](../../examples/vue/affix.vue) · [React](../../examples/react/affix.jsx)
+[文档示例](http://localhost:5173/examples/affix.html) · [HTML](../examples/html/affix.html) · [Vue](../examples/vue/affix.vue) · [React](../examples/react/affix.jsx)
 
-### `cv-affix` · `CvAffix`
+### `csdn-affix` · `CsdnAffix`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `offset` | `number` | `0` | 与指定边缘的距离，单位 px。 |
 | `target` | `string` | `—` | 限制吸附范围的容器选择器，也可通过 JS 传入元素。 |
-| `z-index` | `number` | `2` | 吸附期间层级。 |
+| `z-index` | `number` | `100` | 吸附期间层级。 |
+| `teleported` | `boolean` | `false` | 吸附时将内容挂到指定容器，解除吸附时还原。 |
+| `append-to` | `string \| Element` | `body` | 开启 teleported 后使用的挂载容器。 |
 | `position` | `top \| bottom` | `top` | 粘附的边缘。 |
 
 | 事件 | 参数 | 说明 |
@@ -37,9 +39,9 @@
 
 ## 锚点 Anchor
 
-[文档示例](../../examples/anchor.html) · [HTML](../../examples/html/anchor.html) · [Vue](../../examples/vue/anchor.vue) · [React](../../examples/react/anchor.jsx)
+[文档示例](http://localhost:5173/examples/anchor.html) · [HTML](../examples/html/anchor.html) · [Vue](../examples/vue/anchor.vue) · [React](../examples/react/anchor.jsx)
 
-### `cv-anchor` · `CvAnchor`
+### `csdn-anchor` · `CsdnAnchor`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -53,7 +55,7 @@
 | `duration` | `number` | `300` | 滚动动画毫秒数，0 表示立即定位。 |
 | `marker` | `boolean` | `true` | 显示当前项边线。 |
 | `type` | `default \| underline` | `default` | 选中项样式。 |
-| `select-scroll-top` | `boolean` | `false` | 滚动到第一节上方时清除高亮。 |
+| `select-scroll-top` | `boolean` | `false` | 滚动到顶部时高亮第一节。关闭时清除高亮。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
@@ -70,7 +72,7 @@
 | --- | --- |
 | `默认` | 放入锚点链接，支持嵌套。 |
 
-### `cv-anchor-link` · `CvAnchorLink`
+### `csdn-anchor-link` · `CsdnAnchorLink`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -86,13 +88,13 @@
 
 ## 回到顶部 Backtop
 
-[文档示例](../../examples/backtop.html) · [HTML](../../examples/html/backtop.html) · [Vue](../../examples/vue/backtop.vue) · [React](../../examples/react/backtop.jsx)
+[文档示例](http://localhost:5173/examples/backtop.html) · [HTML](../examples/html/backtop.html) · [Vue](../examples/vue/backtop.vue) · [React](../examples/react/backtop.jsx)
 
-### `cv-backtop` · `CvBacktop`
+### `csdn-backtop` · `CsdnBacktop`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `target` | `string` | `window` | 滚动容器的 CSS 选择器。 |
+| `target` | `string \| Element` | `window` | 滚动容器或选择器。找不到指定容器时按钮保持隐藏。 |
 | `visibility-height` | `number` | `200` | 显示按钮所需的最小滚动距离，单位 px。 |
 | `right` | `number` | `40` | 距窗口右侧像素数。 |
 | `bottom` | `number` | `40` | 距窗口底部像素数。 |
@@ -109,9 +111,9 @@
 
 ## 面包屑 Breadcrumb
 
-[文档示例](../../examples/breadcrumb.html) · [HTML](../../examples/html/breadcrumb.html) · [Vue](../../examples/vue/breadcrumb.vue) · [React](../../examples/react/breadcrumb.jsx)
+[文档示例](http://localhost:5173/examples/breadcrumb.html) · [HTML](../examples/html/breadcrumb.html) · [Vue](../examples/vue/breadcrumb.vue) · [React](../examples/react/breadcrumb.jsx)
 
-### `cv-breadcrumb` · `CvBreadcrumb`
+### `csdn-breadcrumb` · `CsdnBreadcrumb`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -127,7 +129,7 @@
 | --- | --- |
 | `默认` | 放入面包屑项目。 |
 
-### `cv-breadcrumb-item` · `CvBreadcrumbItem`
+### `csdn-breadcrumb-item` · `CsdnBreadcrumbItem`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -146,9 +148,9 @@
 
 ## 下拉菜单 Dropdown
 
-[文档示例](../../examples/dropdown.html) · [HTML](../../examples/html/dropdown.html) · [Vue](../../examples/vue/dropdown.vue) · [React](../../examples/react/dropdown.jsx)
+[文档示例](http://localhost:5173/examples/dropdown.html) · [HTML](../examples/html/dropdown.html) · [Vue](../examples/vue/dropdown.vue) · [React](../examples/react/dropdown.jsx)
 
-### `cv-dropdown` · `CvDropdown`
+### `csdn-dropdown` · `CsdnDropdown`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -160,11 +162,12 @@
 | `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
 | `hide-on-click` | `boolean` | `true` | 选中后关闭下拉菜单。 |
 | `label` | `string` | `更多操作` | 触发按钮的文字。 |
-| `trigger` | `click \| hover \| contextmenu \| string[]` | `click` | 展开方式，支持组合。 |
+| `trigger` | `click \| hover \| focus \| contextmenu \| string[]` | `click` | 展开方式，支持组合。 |
+| `loop` | `boolean` | `true` | 使用方向键时允许从末项跳到首项，或从首项跳到末项。 |
 | `trigger-keys` | `string[]` | `Enter、Space、上下键` | 键盘展开时可用的按键代码。 |
-| `split-button` | `boolean` | `false` | 拆分主按钮和下拉触发按钮。 |
-| `type` | `string` | `—` | 触发按钮主题。 |
-| `button-props` | `object` | `—` | 按钮的 size、type、icon 和 disabled。 |
+| `split-button` | `boolean` | `false` | 左侧执行主操作，右侧展开菜单。选择菜单命令不会触发主操作。 |
+| `type` | `primary \| success \| warning \| danger \| info` | `—` | 按钮主题，分离按钮两侧使用相同颜色。 |
+| `button-props` | `object` | `—` | type、size 优先于同名属性。支持 color、plain、round、dashed、text、link、bg、dark、icon、loadingIcon、ariaLabel。分离按钮的 nativeType、onClick 只用于主按钮。loading 或 disabled 会停用两侧并收起菜单。 |
 | `max-height` | `number` | `300` | 菜单最大高度，单位 px。 |
 | `placement` | `string` | `bottom-end` | 显示位置，空间不足时自动翻转。 |
 | `effect` | `light \| dark` | `light` | 面板主题。 |
@@ -184,7 +187,7 @@
 | `input` | `string \| number` | 值更新时触发。 |
 | `change` | `string \| number` | 选定或确认修改时触发。 |
 | `visible-change` | `boolean` | 浮层显示或隐藏。 |
-| `click` | `MouseEvent` | 按钮点击事件。 |
+| `click` | `MouseEvent` | 分离模式下仅点击主按钮时触发。 |
 | `command` | `string \| number` | 用户选中的命令。 |
 
 | 方法 | 返回值 | 说明 |
@@ -200,7 +203,7 @@
 | `icon` | 按钮前置图标。 |
 | `arrow` | 展开按钮图标。 |
 
-### `cv-dropdown-item` · `CvDropdownItem`
+### `csdn-dropdown-item` · `CsdnDropdownItem`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -220,9 +223,9 @@
 
 ## 菜单 Menu
 
-[文档示例](../../examples/menu.html) · [HTML](../../examples/html/menu.html) · [Vue](../../examples/vue/menu.vue) · [React](../../examples/react/menu.jsx)
+[文档示例](http://localhost:5173/examples/menu.html) · [HTML](../examples/html/menu.html) · [Vue](../examples/vue/menu.vue) · [React](../examples/react/menu.jsx)
 
-### `cv-menu` · `CvMenu`
+### `csdn-menu` · `CsdnMenu`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -255,7 +258,7 @@
 | `update:modelValue` | `string \| number` | 交互产生新值，v-model 据此回写。 |
 | `input` | `string \| number` | 值更新时触发。 |
 | `change` | `string \| number` | 选定或确认修改时触发。 |
-| `select` | `string \| number` | 选中项的标识。 |
+| `select` | `string \| number` | Vue 回调依次接收 index、indexPath 和包含路由的菜单项。HTML 通过 event.detail、event.indexPath 和 event.item 获取。 |
 | `route-error` | `{ index, route, error }` | 路由跳转抛出异常时触发，保留原有选中项。 |
 | `open` | `Key` | 展开子菜单。 |
 | `close` | `Key` | 收起子菜单。 |
@@ -271,7 +274,7 @@
 | --- | --- |
 | `默认` | 菜单项可嵌套形成子菜单。 |
 
-### `cv-menu-item` · `CvMenuItem`
+### `csdn-menu-item` · `CsdnMenuItem`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -301,13 +304,13 @@
 
 ## 页头 Page Header
 
-[文档示例](../../examples/page-header.html) · [HTML](../../examples/html/page-header.html) · [Vue](../../examples/vue/page-header.vue) · [React](../../examples/react/page-header.jsx)
+[文档示例](http://localhost:5173/examples/page-header.html) · [HTML](../examples/html/page-header.html) · [Vue](../examples/vue/page-header.vue) · [React](../examples/react/page-header.jsx)
 
-### `cv-page-header` · `CvPageHeader`
+### `csdn-page-header` · `CsdnPageHeader`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `icon` | `string` | `back` | 返回图标，none 表示隐藏。 |
+| `icon` | `string` | `back` | 返回图标，传入空字符串或 none 可隐藏图标。 |
 | `title` | `string` | `返回` | 返回按钮的文字。 |
 | `content` | `string` | `—` | 主标题。 |
 
@@ -328,9 +331,9 @@
 
 ## 步骤条 Steps
 
-[文档示例](../../examples/steps.html) · [HTML](../../examples/html/steps.html) · [Vue](../../examples/vue/steps.vue) · [React](../../examples/react/steps.jsx)
+[文档示例](http://localhost:5173/examples/steps.html) · [HTML](../examples/html/steps.html) · [Vue](../examples/vue/steps.vue) · [React](../examples/react/steps.jsx)
 
-### `cv-steps` · `CvSteps`
+### `csdn-steps` · `CsdnSteps`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -339,20 +342,20 @@
 | `options` | `(string \| number \| Option)[]` | `[]` | 候选项。对象使用 label、value，可选 disabled 和嵌套的 children。 |
 | `space` | `number \| string` | `—` | 步骤间距，支持 CSS 长度。 |
 | `process-status` | `wait \| process \| finish \| success \| error` | `process` | 当前步骤状态。 |
-| `finish-status` | `wait \| process \| finish \| success \| error` | `success` | 已完成步骤的状态。 |
+| `finish-status` | `wait \| process \| finish \| success \| error` | `finish` | 已完成步骤的状态。finish 保留序号，success 显示对勾。 |
 | `align-center` | `boolean` | `false` | 水平居中对齐。 |
 | `simple` | `boolean` | `false` | 简洁模式，隐藏描述。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| `change` | `number` | 活动步骤变化时返回新的下标。 |
+| `change` | `number` | 新下标由 event.detail 提供，旧下标由 event.previous 提供。Vue 回调接收新旧下标两个参数。 |
 
 | 插槽 | 说明 |
 | --- | --- |
 | `默认` | 声明步骤。 |
 | `icon-index` | 通过 icon-0、title-0、description-0 等名称覆盖指定步骤。 |
 
-### `cv-step` · `CvStep`
+### `csdn-step` · `CsdnStep`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -373,9 +376,9 @@
 
 ## 标签页 Tabs
 
-[文档示例](../../examples/tabs.html) · [HTML](../../examples/html/tabs.html) · [Vue](../../examples/vue/tabs.vue) · [React](../../examples/react/tabs.jsx)
+[文档示例](http://localhost:5173/examples/tabs.html) · [HTML](../examples/html/tabs.html) · [Vue](../examples/vue/tabs.vue) · [React](../examples/react/tabs.jsx)
 
-### `cv-tabs` · `CvTabs`
+### `csdn-tabs` · `CsdnTabs`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -399,7 +402,7 @@
 | `input` | `string` | 值更新时触发。 |
 | `change` | `string` | 选定或确认修改时触发。 |
 | `tab-click` | `string` | 被点击的面板名称。 |
-| `tab-remove` | `string` | 即将移除的面板名称，可调用 preventDefault() 阻止。 |
+| `tab-remove` | `string` | 点击关闭按钮或按 Delete、Backspace 时触发。可调用 preventDefault() 阻止。禁用面板不可关闭。 |
 | `tab-change` | `Key` | 切换后的名称。 |
 | `tab-add` | `void` | 点击新增。 |
 | `edit` | `object` | 新增或移除标签。 |
@@ -416,20 +419,22 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 放入 cv-tab-pane。 |
+| `默认` | 放入 csdn-tab-pane。 |
 | `add-icon` | 新增按钮内容。 |
 | `addIcon` | 新增按钮内容别名。 |
 
-### `cv-tab-pane` · `CvTabPane`
+### `csdn-tab-pane` · `CsdnTabPane`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `name` | `string` | `下标字符串` | 面板标识。 |
-| `label` | `string` | `—` | 选项卡名称。 |
+| `label` | `string \| ReactElement` | `—` | 选项卡名称。React 也可直接传入 JSX 元素。 |
 | `title` | `string` | `—` | 未提供 label 时的标题。 |
+| `closable` | `boolean` | `false` | 允许单独关闭当前标签页。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
 | `lazy` | `boolean` | `false` | 首次激活时再投影面板内容。 |
 
 | 插槽 | 说明 |
 | --- | --- |
 | `默认` | 主体内容。 |
+| `label` | 自定义标题，可包含图标、动态文字与交互内容。HTML 和 React 使用 slot="label"，Vue 使用 #label。 |

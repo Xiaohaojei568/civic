@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>结果 Result · CSDN UI</title>
+    <link rel="stylesheet" href="/csdn-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <csdn-result :icon="status" :title="title">
+      <csdn-link slot="extra" href="/">回到组件总览</csdn-link>
+    </csdn-result>
+    <csdn-input v-model="title" label="操作结果" placeholder="操作结果" clearable></csdn-input>
+    <csdn-segmented v-model="status" options='["success","warning","error"]'></csdn-segmented>
+    <script type="module">
+      import { bindModel } from "/csdn-ui/index.js";
+      bindModel(document, {
+        status: "success",
+        title: "创建成功",
+      });
+    </script>
+  </body>
+</html>

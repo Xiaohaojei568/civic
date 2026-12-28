@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>加载 Loading · CSDN UI</title>
+    <link rel="stylesheet" href="/csdn-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <csdn-switch id="toggle" active-text="显示加载层" v-model="busy"></csdn-switch>
+    <csdn-loading v-model="busy" id="area" text="正在读取…">
+      <csdn-card><div style="height: 105px">内容已就绪</div></csdn-card>
+    </csdn-loading>
+    <script type="module">
+      import { bindModel } from "/csdn-ui/index.js";
+      bindModel(document, {
+        busy: true,
+      });
+    </script>
+  </body>
+</html>

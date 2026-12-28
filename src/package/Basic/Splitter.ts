@@ -1,12 +1,12 @@
-import { CvElement, define, html, clamp } from "../../utils/CvElement";
+import { CsdnElement, define, html, clamp } from "../../utils/CsdnElement";
 const length = (size: number | string) => Number.isFinite(+size) ? `${size}px` : String(size);
-class Splitter extends CvElement {
+class Splitter extends CsdnElement {
   protected styles = this.css(
-    `:host{display:block;width:100%}.panels{display:flex;overflow:hidden}.vertical{flex-direction:column}::slotted(*){flex:1;overflow:auto;min-height:0;min-width:0}.bar{width:8px;background:var(--cv-fill-color);cursor:col-resize;touch-action:none;flex:none}.vertical .bar{width:100%;height:8px;cursor:row-resize}.bar{display:grid;place-items:center;transition:background var(--cv-ease)}.bar:after{content:"";border-radius:4px;width:3px;height:24px;background:var(--muted)}.vertical .bar:after{height:3px;width:24px}.bar:hover{background:var(--soft)}.bar:hover:after{background:var(--accent)}.panels{border-radius:var(--cv-radius-panel);box-shadow:0 0 0 1px var(--line)}
+    `:host{display:block;width:100%}.panels{display:flex;overflow:hidden}.vertical{flex-direction:column}::slotted(*){flex:1;overflow:auto;min-height:0;min-width:0}.bar{width:8px;background:var(--csdn-fill-color);cursor:col-resize;touch-action:none;flex:none}.vertical .bar{width:100%;height:8px;cursor:row-resize}.bar{display:grid;place-items:center;transition:background var(--csdn-ease)}.bar:after{content:"";border-radius:4px;width:3px;height:24px;background:var(--muted)}.vertical .bar:after{height:3px;width:24px}.bar:hover{background:var(--soft)}.bar:hover:after{background:var(--accent)}.panels{border-radius:var(--csdn-radius-panel);box-shadow:0 0 0 1px var(--line)}
     .bar{position:relative}.bar[aria-disabled=true]{cursor:default}
     .toggle{position:absolute;display:flex;flex-direction:column;gap:30px;align-items:center;justify-content:center;pointer-events:none;z-index:1}
     .vertical .toggle{flex-direction:row}
-    button{cursor:pointer;pointer-events:auto;background:var(--cv-bg-color,#fff);color:var(--muted);padding:0;border:1px solid var(--line);border-radius:4px;min-width:14px;line-height:18px}
+    button{cursor:pointer;pointer-events:auto;background:var(--csdn-bg-color,#fff);color:var(--muted);padding:0;border:1px solid var(--line);border-radius:4px;min-width:14px;line-height:18px}
     button:hover{color:var(--accent)}button:disabled{cursor:not-allowed}`,
   );
   get sizes(): number[] {
@@ -85,7 +85,7 @@ class Splitter extends CvElement {
       const closed = this.saved.has(panel) && !this.sizes[start ? index : index + 1];
       const arrow = start !== closed ? (this.vertical() ? "⌃" : "‹") : (this.vertical() ? "⌄" : "›");
       return html`<button type="button" ?disabled=${this.disabled}
-        aria-label=${(closed ? "展开" : "折叠") + (start ? "前一个面板" : "后一个面板")}
+        aria-label=${(closed ? this.t("splitter.expand", "展开") : this.t("splitter.collapse", "折叠")) + (start ? this.t("splitter.prev", "前一个面板") : this.t("splitter.next", "后一个面板"))}
         aria-expanded=${!closed}
         @pointerdown=${(e: Event) => e.stopPropagation()}
         @click=${() => this.collapse(index, start)}>${content?.cloneNode(true) ?? arrow}</button>`;
@@ -153,7 +153,7 @@ class Splitter extends CvElement {
                 class="bar"
                 role="separator"
                 tabindex=${this.locked(i-1) ? -1 : 0} aria-disabled=${this.locked(i-1)}
-                aria-label="调整面板"
+                aria-label=${this.t("splitter.resize", "调整面板")}
                 aria-orientation=${this.vertical() ? "horizontal" : "vertical"}
                 @pointerdown=${(e: PointerEvent) => this.drag(e, i - 1)}
                 @keydown=${(e: KeyboardEvent) => {
@@ -187,7 +187,7 @@ define("splitter-panel", SplitterPanel);
 
 declare global {
   interface HTMLElementTagNameMap {
-    "cv-splitter": Splitter;
-    "cv-splitter-panel": SplitterPanel;
+    "csdn-splitter": Splitter;
+    "csdn-splitter-panel": SplitterPanel;
   }
 }

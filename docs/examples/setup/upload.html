@@ -1,0 +1,11 @@
+<p class="intro">用 <code>v-model:file-list</code> 维护带状态的文件列表。每项都有名称、标识和状态，本地文件可从 <code>raw</code> 读取。此例只在本地预览图片。接入后端时设置 <code>action</code>，需要手动提交时关闭自动上传并调用 <code>submit()</code>。</p>
+<section data-script="upload">
+  <h2>本地文件列表</h2>
+  <template>
+    <csdn-upload v-model:file-list="files" list-type="picture" drag multiple accept="image/*" limit="3" style="width:100%">
+       拖入图片或点击选择，最多 3 张
+    </csdn-upload>
+    <output>已选文件数 <b v-text="files.length"></b></output>
+  </template>
+  <script setup src="../scripts/upload.js"></script>
+</section>

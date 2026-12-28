@@ -1,0 +1,12 @@
+<p class="intro">用 size 设置面板初始宽度，min 设置最小宽度。拖动分隔条或聚焦后按方向键调整。</p>
+<section data-script="splitter">
+  <h2>可调节宽度</h2>
+  <template>
+    <csdn-splitter v-model="widths" height="145px">
+      <csdn-splitter-panel min="80" style="background:var(--csdn-fill-color-light);padding:18px">文件</csdn-splitter-panel>
+      <csdn-splitter-panel min="100" style="padding:18px">拖动中间的分隔条</csdn-splitter-panel>
+    </csdn-splitter>
+    <output>面板宽度 <b v-text="widths"></b></output>
+  </template>
+  <script setup src="../scripts/splitter.js"></script>
+</section>

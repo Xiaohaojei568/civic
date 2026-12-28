@@ -1,0 +1,11 @@
+<p class="intro">percentage 设置进度。type 可切换圆形或仪表盘，status 控制状态颜色。</p>
+<section data-script="progress">
+  <h2>进度展示</h2>
+  <template>
+    <csdn-progress :percentage="amount" striped stroke-width="14"></csdn-progress>
+    <csdn-progress :percentage="amount" type="circle" status="success"></csdn-progress>
+    <csdn-progress :percentage="amount" type="dashboard" status="warning"></csdn-progress>
+    <csdn-slider v-model="amount" label="完成比例"></csdn-slider>
+  </template>
+  <script setup src="../scripts/progress.js"></script>
+</section>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>描述列表 Descriptions · CSDN UI</title>
+    <link rel="stylesheet" href="/csdn-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <csdn-descriptions title="项目资料" :column="count">
+      <csdn-descriptions-item label="项目">CSDN UI</csdn-descriptions-item>
+      <csdn-descriptions-item label="类型">组件库</csdn-descriptions-item>
+      <csdn-descriptions-item label="状态">
+        <csdn-tag type="success">开发中</csdn-tag>
+      </csdn-descriptions-item>
+      <csdn-descriptions-item label="语言">TypeScript</csdn-descriptions-item>
+    </csdn-descriptions>
+    <label>
+      每行列数
+      <csdn-input-number v-model="count" min="1" max="3"></csdn-input-number>
+    </label>
+    <script type="module">
+      import { bindModel } from "/csdn-ui/index.js";
+      bindModel(document, {
+        count: 2,
+      });
+    </script>
+  </body>
+</html>

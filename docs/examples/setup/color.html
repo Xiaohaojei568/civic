@@ -1,0 +1,25 @@
+<p class="intro">通用色值由 src/styles/theme.css 定义。局部重写 CSS 变量，就能为一组组件换色。</p>
+<section data-script="color">
+  <h2>主题色</h2>
+  <template>
+    <csdn-color color="var(--csdn-color-primary)">primary</csdn-color>
+    <csdn-color color="var(--csdn-color-success)">success</csdn-color>
+    <csdn-color color="var(--csdn-color-warning)">warning</csdn-color>
+    <csdn-color color="var(--csdn-color-danger)">danger</csdn-color>
+    <csdn-color color="var(--csdn-color-info)">info</csdn-color>
+    <csdn-color-picker v-model="accent"></csdn-color-picker>
+    <csdn-color :color="accent" v-text="accent"></csdn-color>
+  </template>
+  <script setup src="../scripts/color.js"></script>
+</section>
+<section data-script="color-2">
+  <h2>局部主题</h2>
+  <template>
+    <csdn-color-picker v-model="accent"></csdn-color-picker>
+    <csdn-config-provider :color="accent">
+       <csdn-button type="primary">新建</csdn-button>
+       <csdn-button type="primary" plain>预览</csdn-button>
+    </csdn-config-provider>
+  </template>
+  <script setup src="../scripts/color-2.js"></script>
+</section>

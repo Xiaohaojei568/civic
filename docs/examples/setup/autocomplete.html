@@ -1,0 +1,9 @@
+<p class="intro">输入关键字后，从 options 的候选项中匹配。选择候选会更新 value 并触发 select。</p>
+<section data-script="autocomplete">
+  <h2>搜索城市</h2>
+  <template>
+    <csdn-autocomplete placeholder="输入「南」试试" v-model="text" :options="items"></csdn-autocomplete>
+    <output>输入内容 <b v-text="text"></b></output>
+  </template>
+  <script setup src="../scripts/autocomplete.js"></script>
+</section>

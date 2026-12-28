@@ -1,0 +1,9 @@
+<p class="intro">日期时间使用本地时间。设置 type 为 datetimerange 可选择起止时间。</p>
+<section data-script="datetime-picker">
+  <h2>日期和时间</h2>
+  <template>
+    <csdn-datetime-picker v-model="selected" clearable></csdn-datetime-picker>
+    <output>当前值 <b v-text="selected"></b></output>
+  </template>
+  <script setup src="../scripts/datetime-picker.js"></script>
+</section>

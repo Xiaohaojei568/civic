@@ -1,6 +1,6 @@
 import Schema from "async-validator";
 import type { RuleItem } from "async-validator";
-import type { Row } from "../../utils/CvElement";
+import type { Row } from "../../utils/CsdnElement";
 
 export type FormItemProp = string | string[];
 export type FormItemValidateState = "" | "validating" | "success" | "error";
@@ -42,10 +42,10 @@ export type FormItemRule = FormRule;
 type ChildPath<T> = T extends readonly (infer U)[] ? `${number}` | `${number}.${ChildPath<U>}`
   : T extends object ? { [K in keyof T & string]: K | `${K}.${ChildPath<T[K]>}` }[keyof T & string] : never;
 export type FormRules<T = string> = Partial<Record<T extends string ? T : ChildPath<T>, FormRule | FormRule[]>>;
-export type FormInstance = Pick<HTMLElementTagNameMap["cv-form"],
+export type FormInstance = Pick<HTMLElementTagNameMap["csdn-form"],
   "validate" | "validateField" | "resetFields" | "clearValidate" | "getField" | "fields" |
   "scrollToField" | "setInitialValues" | "rules" | "model">;
-export type FormItemInstance = Pick<HTMLElementTagNameMap["cv-form-item"],
+export type FormItemInstance = Pick<HTMLElementTagNameMap["csdn-form-item"],
   "validate" | "clearValidate" | "resetField" | "setInitialValue" | "validateState" |
   "validateMessage" | "fieldValue" | "prop" | "size" | "focus">;
 export type FormItemContext = FormItemInstance;
@@ -73,7 +73,7 @@ export function assignField(data: Row, key: string, value: any) {
   data[parts.at(-1)!] = value;
 }
 
-function adapt(rule: FormRule, model: Row): RuleItem {
+function adapt(rule: FormRule, model: Row, invalid: string): RuleItem {
   const { trigger, validator, asyncValidator, ...rest } = rule;
   const custom = asyncValidator ?? validator;
   const result = rest as RuleItem;
@@ -88,7 +88,7 @@ function adapt(rule: FormRule, model: Row): RuleItem {
       (callback as Done)(error);
     };
     const finish = (reason: unknown) => {
-      if (reason === false) done(new Error("校验未通过"));
+      if (reason === false) done(new Error(invalid));
       else if (typeof reason === "string" || reason instanceof Error || Array.isArray(reason)) done(reason);
       else done();
     };
@@ -98,7 +98,7 @@ function adapt(rule: FormRule, model: Row): RuleItem {
         ? (custom as Function)(value, model)
         : custom(context as Parameters<Validator>[0], value, done, model, options);
       if (returned && typeof (returned as Promise<unknown>).then === "function")
-        void Promise.resolve(returned).then(finish, error => done(error || new Error("校验未通过")));
+        void Promise.resolve(returned).then(finish, error => done(error || new Error(invalid)));
       else if (legacy || typeof returned === "boolean" || returned instanceof Error ||
           typeof returned === "string" || Array.isArray(returned)) finish(returned);
     } catch (error) {
@@ -108,19 +108,21 @@ function adapt(rule: FormRule, model: Row): RuleItem {
   return result;
 }
 
-export async function validateRules(key: string, label: string, value: any, model: Row, rules: FormRule[]) {
+export async function validateRules(key: string, label: string, value: any, model: Row, rules: FormRule[],
+  t: (key: string, fallback: string, params?: Record<string, string>) => string) {
+  const invalid = t("form.invalid", "校验未通过");
   if (!rules.length) return [];
-  const schema = new Schema({ [key]: rules.map(rule => adapt(rule, model)) });
+  const schema = new Schema({ [key]: rules.map(rule => adapt(rule, model, invalid)) });
   try {
     await schema.validate({ [key]: value }, {
       firstFields: true, suppressWarning: true, suppressValidatorError: true,
-      messages: { required: "请填写" + label },
+      messages: { required: t("form.required", "请填写{label}", { label }) },
     });
     return [];
   } catch (failure) {
     const errors: ValidateError[] = (failure as { errors?: ValidateError[] })?.errors ?? [];
     if (errors.length) return errors;
-    return [{ field: key, fieldValue: value, message: failure instanceof Error ? failure.message : "校验未通过" }];
+    return [{ field: key, fieldValue: value, message: failure instanceof Error ? failure.message : invalid }];
   }
 }
 

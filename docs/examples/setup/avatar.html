@@ -1,0 +1,11 @@
+<p class="intro">src 可以是本地图片。图片加载失败后显示默认插槽中的文字。</p>
+<section data-script="avatar">
+  <h2>形状和尺寸</h2>
+  <template>
+    <csdn-avatar :shape="shape" size="large" src="/landscape.svg" alt="山景"></csdn-avatar>
+    <csdn-avatar shape="square">林</csdn-avatar>
+    <csdn-avatar :shape="shape" size="small">许</csdn-avatar>
+    <csdn-segmented v-model="shape" options='["circle","square"]'></csdn-segmented>
+  </template>
+  <script setup src="../scripts/avatar.js"></script>
+</section>

@@ -1,7 +1,7 @@
 import { nothing } from "lit-html";
 import { html, literal } from "lit-html/static.js";
 import { styleMap } from "lit-html/directives/style-map.js";
-import { CvComponent } from "../../utils/CvComponent";
+import { CsdnComponent } from "../../utils/CsdnComponent";
 import { useNamespace } from "../../utils/useNamespace";
 import { ButtonGroup } from "./ButtonGroup";
 import { declareElement } from "../../utils/registry";
@@ -17,7 +17,7 @@ const tags = {
   div: literal`div`,
 };
 const flags = {
-  disabled: false,
+  disabled: undefined as boolean | undefined,
   loading: false,
   plain: false,
   round: false,
@@ -40,7 +40,7 @@ const strings = {
   rel: "",
 };
 
-export class Button extends CvComponent {
+export class Button extends CsdnComponent {
   static observedAttributes = [
     "type",
     "size",
@@ -93,11 +93,11 @@ export class Button extends CvComponent {
   }
 
   get disabled() {
-    return this.state.disabled || this.state.inheritedDisabled;
+    return this.state.disabled ?? this.state.inheritedDisabled;
   }
   set disabled(value: boolean) {
-    if (value) this.setAttribute("disabled", "");
-    else this.removeAttribute("disabled");
+    if (value == null) this.removeAttribute("disabled");
+    else this.setAttribute("disabled", value ? "" : "false");
   }
 
   get loading() {
@@ -125,7 +125,9 @@ export class Button extends CvComponent {
   }
 
   attributeChangedCallback(name: string, _old: string | null, value: string | null) {
-    if (Object.hasOwn(flags, name)) {
+    if (name === "disabled") {
+      this.state.disabled = value === null ? undefined : flag(value);
+    } else if (Object.hasOwn(flags, name)) {
       this.state[name as keyof typeof flags] = flag(value);
       if (value === null && this.isConnected && ["plain", "round", "text", "dashed", "auto-insert-space"].includes(name))
         this.syncButtonDefaults();
@@ -151,12 +153,10 @@ export class Button extends CvComponent {
     this.labelObserver?.disconnect();
     if (!this.state["auto-insert-space"]) return;
     const update = () => {
-      const label = Array.from(this.childNodes)
-        .filter((node) => !(node instanceof Element && node.slot))
-        .map((node) => node.textContent)
-        .join("")
-        .trim();
-      this.state.expand = /^\p{Script=Han}{2}$/u.test(label);
+      const content = Array.from(this.childNodes).filter(node =>
+        node instanceof Element ? !node.slot : node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
+      this.state.expand = content.length === 1 && content[0].nodeType === Node.TEXT_NODE &&
+        /^\p{Unified_Ideograph}{2}$/u.test(content[0].textContent!.trim());
     };
     update();
     this.labelObserver = new MutationObserver(update);
@@ -169,7 +169,7 @@ export class Button extends CvComponent {
   }
 
   private syncButtonDefaults() {
-    const config = this.closest("cv-config-provider")?.button ?? {};
+    const config = this.closest("csdn-config-provider")?.button ?? {};
     this.state.inheritedType = option(String(config.type ?? ""), buttonTypes);
     for (const key of ["plain", "round", "text", "dashed", "auto-insert-space"] as const) {
       if (this.hasAttribute(key)) continue;
@@ -181,21 +181,21 @@ export class Button extends CvComponent {
   private syncConfig = () => {
     this.syncButtonDefaults();
     this.observeLabel();
-    const provider = this.closest("cv-form-item[size],cv-form[size],cv-config-provider[size]");
+    const provider = this.closest("csdn-form-item[size],csdn-form[size],csdn-config-provider[size]");
     this.state.inheritedSize = option(provider?.getAttribute("size") ?? "", buttonSizes);
     this.state.inheritedDisabled = !!this.closest(
-      'cv-form[disabled]:not([disabled="false"]), cv-config-provider[disabled]:not([disabled="false"])',
+      'csdn-form[disabled]:not([disabled="false"]), csdn-config-provider[disabled]:not([disabled="false"])',
     );
   };
 
   connectedCallback() {
     this.syncConfig();
-    this.addEventListener("cv-config", this.syncConfig);
+    this.addEventListener("csdn-config", this.syncConfig);
     super.connectedCallback();
   }
 
   disconnectedCallback() {
-    this.removeEventListener("cv-config", this.syncConfig);
+    this.removeEventListener("csdn-config", this.syncConfig);
     this.labelObserver?.disconnect();
     super.disconnectedCallback();
   }
@@ -238,7 +238,7 @@ export class Button extends CvComponent {
           : html`<span class=${ns.e("spinner")} aria-hidden="true"></span>`}
       </slot>`;
     }
-    return html`<slot name="icon">${renderIcon(this.state.icon)}</slot>`;
+    return this.state.icon ? renderIcon(this.state.icon) : html`<slot name="icon"></slot>`;
   }
 
   render() {
@@ -252,7 +252,7 @@ export class Button extends CvComponent {
       ns.b(),
       ns.m(this.type),
       ns.m(this.size === "default" ? "" : this.size),
-      ns.is("colored", !!this.type || !!color),
+      ns.is("colored", (!!this.type && this.type !== "default") || !!color),
       ns.is("dark", s.dark),
       ns.is("disabled", this.disabled),
       ns.is("loading", s.loading),
@@ -262,7 +262,7 @@ export class Button extends CvComponent {
       ns.is("dashed", s.dashed),
       ns.is("text", s.text),
       ns.is("has-bg", s.bg),
-      ns.is("link", s.link),
+      ns.is("link", s.link || this.type === "text"),
     ]
       .filter(Boolean)
       .join(" ");
@@ -270,7 +270,7 @@ export class Button extends CvComponent {
     return html`
       <${tag}
         part="button" class=${classes}
-        style=${styleMap({ "--cv-button-color": color })}
+        style=${styleMap({ "--csdn-button-color": color })}
         type=${isButton ? this.nativeType : nothing}
         ?disabled=${isButton && blocked}
         ?autofocus=${s.autofocus}
@@ -297,6 +297,6 @@ declareElement(ns.b(), Button);
 
 declare global {
   interface HTMLElementTagNameMap {
-    "cv-button": Button;
+    "csdn-button": Button;
   }
 }

@@ -2,21 +2,21 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <title>Civic UI 声明式绑定测试</title>
+    <title>CSDN UI 声明式绑定测试</title>
   </head>
   <body>
     <pre id="result">测试中</pre>
-    <cv-input v-model="a"></cv-input>
+    <csdn-input v-model="a"></csdn-input>
     <output v-text="a"></output>
-    <cv-input-number v-module="qty"></cv-input-number>
-    <cv-switch v-model="enabled" :active-value="on" :inactive-value="off"></cv-switch>
-    <cv-radio-group v-model="selected">
-      <cv-radio :value="choice">动态选项</cv-radio>
-      <cv-radio value="other">其他</cv-radio>
-    </cv-radio-group>
-    <cv-radio id="single" v-model="selected" :value="choice">单项</cv-radio>
-    <cv-checkbox v-model="keys" :value="choice">数字键</cv-checkbox>
-    <cv-input v-model="user.name"></cv-input>
+    <csdn-input-number v-module="qty"></csdn-input-number>
+    <csdn-switch v-model="enabled" :active-value="on" :inactive-value="off"></csdn-switch>
+    <csdn-radio-group v-model="selected">
+      <csdn-radio :value="choice">动态选项</csdn-radio>
+      <csdn-radio value="other">其他</csdn-radio>
+    </csdn-radio-group>
+    <csdn-radio id="single" v-model="selected" :value="choice">单项</csdn-radio>
+    <csdn-checkbox v-model="keys" :value="choice">数字键</csdn-checkbox>
+    <csdn-input v-model="user.name"></csdn-input>
     <b v-text="list[0].label"></b>
     <section id="report" v-loading="waiting" element-loading-text="读取报表"></section>
     <div>
@@ -48,7 +48,7 @@
       const get = (s) => document.querySelector(s);
       const inner = (s, q) => get(s).shadowRoot.querySelector(q);
       try {
-        const input = inner("cv-input", "input");
+        const input = inner("csdn-input", "input");
         input.value = "林";
         input.dispatchEvent(new Event("input"));
         check(a === "林" && get("output").textContent === a, "const 在回写后读到最新值");
@@ -59,32 +59,32 @@
         check(get("span").textContent === "新局部" && a === "林", "嵌套回写");
         const increment = () => qty++;
         increment();
-        check(get("cv-input-number").value === 4, "let 更新");
-        inner("cv-input-number", "button:last-of-type").click();
+        check(get("csdn-input-number").value === 4, "let 更新");
+        inner("csdn-input-number", "button:last-of-type").click();
         check(qty === 5, "回调读值");
         qty = 0;
-        check(get("cv-input-number").value === 0, "脚本赋值");
+        check(get("csdn-input-number").value === 0, "脚本赋值");
         user.name = "王";
         list[0].label = "改名";
         check(
-          get("cv-input:last-of-type").value === "王" && get("b").textContent === "改名",
+          get("csdn-input:last-of-type").value === "王" && get("b").textContent === "改名",
           "对象和数组",
         );
-        inner("cv-switch", "button").click();
+        inner("csdn-switch", "button").click();
         check(enabled === 1, "数字开关打开");
-        inner("cv-switch", "button").click();
+        inner("csdn-switch", "button").click();
         check(enabled === 0, "数字开关关闭");
-        check(get("#single").checked && get("cv-checkbox").checked, "独立选项初始化");
+        check(get("#single").checked && get("csdn-checkbox").checked, "独立选项初始化");
         choice = 3;
-        check(!get("#single").checked && !get("cv-checkbox").checked, "动态选项变化");
-        inner("cv-radio-group", "input").click();
+        check(!get("#single").checked && !get("csdn-checkbox").checked, "动态选项变化");
+        inner("csdn-radio-group", "input").click();
         check(selected === 3 && get("#single").checked, "组内数字值");
-        inner("cv-checkbox", "input").click();
+        inner("csdn-checkbox", "input").click();
         check(keys.length === 2 && keys[1] === 3, "数字选项回写数组");
         waiting = true;
-        check(inner("#report cv-loading", ".mask").textContent.includes("读取报表"), "指令加载文案");
+        check(inner("#report csdn-loading", ".mask").textContent.includes("读取报表"), "指令加载文案");
         waiting = false;
-        check(!get("#report cv-loading") && !get("#report").style.position, "指令回收局部遮罩");
+        check(!get("#report csdn-loading") && !get("#report").style.position, "指令回收局部遮罩");
       } catch (error) {
         failures.push(error.stack);
       }

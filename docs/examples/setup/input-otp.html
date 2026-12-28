@@ -1,0 +1,10 @@
+<p class="intro">length 限制位数，支持粘贴数字和退格。输入完成触发 finish，示例不发送数据。</p>
+<section data-script="input-otp">
+  <h2>验证码输入</h2>
+  <template>
+    <csdn-input-otp length="6" v-model="code" :mask="mask"></csdn-input-otp>
+    <output>已输入 <span v-text="code.length"></span> / 6 位</output>
+    <csdn-switch v-model="mask" active-text="隐藏数字"></csdn-switch>
+  </template>
+  <script setup src="../scripts/input-otp.js"></script>
+</section>

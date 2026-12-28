@@ -1,0 +1,13 @@
+<p class="intro">trigger 指定点击或悬停，placement 设置浮层位置。复杂内容放入 content 插槽。</p>
+<section data-script="popover">
+  <h2>点击弹出</h2>
+  <template>
+    <csdn-popover v-model:visible="open" title="成员信息" trigger="click" placement="bottom">
+      <csdn-button slot="reference">查看成员</csdn-button>
+      <div slot="content"><b v-text="name"></b> · 产品设计师</div>
+    </csdn-popover>
+    <csdn-input v-model="name" label="成员姓名" placeholder="成员姓名" clearable></csdn-input>
+    <output>浮层可见 <b v-text="open"></b></output>
+  </template>
+  <script setup src="../scripts/popover.js"></script>
+</section>

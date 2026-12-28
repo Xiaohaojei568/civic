@@ -1,0 +1,12 @@
+<p class="intro">通过 type、width、color 和 radius 设置边框。项目可统一覆盖 --csdn-border-color 和 --csdn-border-radius-base。</p>
+<section data-script="border">
+  <h2>边框样式</h2>
+  <template>
+    <csdn-border :type="style" :color="tone" v-text="style"></csdn-border>
+    <csdn-border type="dashed" color="var(--csdn-color-primary)">虚线</csdn-border>
+    <csdn-border type="dotted" width="2px" radius="14px">点线</csdn-border>
+    <csdn-segmented v-model="style" options='["solid","dashed","dotted"]'></csdn-segmented>
+    <csdn-color-picker v-model="tone"></csdn-color-picker>
+  </template>
+  <script setup src="../scripts/border.js"></script>
+</section>

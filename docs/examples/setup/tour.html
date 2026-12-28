@@ -1,0 +1,15 @@
+<p class="intro">为步骤指定 target 选择器和说明。调用 start() 进入引导，finish 在最后一步完成时触发。</p>
+<section data-script="tour">
+  <h2>两步引导</h2>
+  <template>
+    <csdn-button id="create">新建项目</csdn-button>
+    <csdn-button id="share">邀请成员</csdn-button>
+    <csdn-button type="primary" id="begin">开始引导</csdn-button>
+    <csdn-tour id="tour" v-model="show">
+      <csdn-tour-step target="#create" title="创建项目">先选择一个模板。</csdn-tour-step>
+      <csdn-tour-step target="#share" title="添加成员">邀请协作者加入项目。</csdn-tour-step>
+    </csdn-tour>
+    <output>引导中 <b v-text="show"></b></output>
+  </template>
+  <script setup src="../scripts/tour.js"></script>
+</section>

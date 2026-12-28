@@ -1,0 +1,19 @@
+<script setup>
+import { ref } from "vue";
+import { CsdnInputNumber } from "csdn-ui/vue";
+
+const qty = ref(3);
+const price = ref(1.5);
+</script>
+<template>
+  <CsdnInputNumber min="1" max="10" v-model="qty" />
+  <CsdnInputNumber v-model="price" step="0.25" precision="2" />
+  <output>
+    数量
+    <b>{{ qty }}</b>
+  </output>
+  <output>
+    单价
+    <b>{{ price }}</b>
+  </output>
+</template>

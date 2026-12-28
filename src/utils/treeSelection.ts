@@ -1,4 +1,4 @@
-import type { Row } from "./CvElement";
+import type { Row } from "./CsdnElement";
 
 // 基于完整数据计算，过滤、折叠和虚拟滚动不会改变父节点状态。
 export function treeSelection(

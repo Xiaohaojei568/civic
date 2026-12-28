@@ -1,6 +1,7 @@
 import { computed } from "@vue/reactivity";
 
-const defaultNamespace = "cv";
+const defaultNamespace = "csdn";
+export const tagPrefix = defaultNamespace + "-";
 
 type CssVars = Record<string, string>;
 
@@ -22,7 +23,7 @@ export function useNamespace(block: string, prefix?: string | { readonly value: 
     () => (typeof prefix === "object" ? prefix?.value : prefix) || defaultNamespace,
   );
 
-  // BEM 结构示例：cv-button-group__icon--small
+  // BEM 结构示例：csdn-button-group__icon--small
   const b = (suffix?: string) =>
     `${namespace.value}-${block}${suffix ? `-${suffix}` : ""}`;
   const e = (element?: string) => (element ? `${b()}__${element}` : "");

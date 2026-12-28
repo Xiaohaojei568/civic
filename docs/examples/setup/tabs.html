@@ -1,0 +1,13 @@
+<p class="intro">每个 csdn-tab-pane 设置 name 和 label。切换时 change 事件返回面板的 name。</p>
+<section data-script="tabs">
+  <h2>切换面板</h2>
+  <template>
+    <csdn-tabs v-model="selected">
+      <csdn-tab-pane name="profile" label="个人资料">管理头像、姓名和签名。</csdn-tab-pane>
+      <csdn-tab-pane name="security" label="安全设置">管理登录方式。</csdn-tab-pane>
+      <csdn-tab-pane name="notice" label="消息通知">管理提醒频率。</csdn-tab-pane>
+    </csdn-tabs>
+    <output>当前值 <b v-text="selected"></b></output>
+  </template>
+  <script setup src="../scripts/tabs.js"></script>
+</section>

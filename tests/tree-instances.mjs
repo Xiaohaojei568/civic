@@ -2,7 +2,7 @@ export async function testTrees(assert) {
   const root = document.createElement("section");
   document.body.append(root);
   function mount(name, attrs = {}) {
-    const el = document.createElement("cv-" + name);
+    const el = document.createElement("csdn-" + name);
     for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
     root.append(el);
     return el;
@@ -84,7 +84,7 @@ export async function testTrees(assert) {
       tree.setCurrentKey(11);
       if (name === "tree-select") tree.popupVisible = true;
       const root = tree.shadowRoot;
-      assert.equal(root.querySelector(".active.leaf strong").textContent, "cv-" + name + " 2 前端");
+      assert.equal(root.querySelector(".active.leaf strong").textContent, "csdn-" + name + " 2 前端");
       assert.equal(root.querySelector(".locked [part=checkbox]").disabled, true);
       tree.removeAttribute("highlight-current");
       assert.equal(root.querySelector(".active"), null);

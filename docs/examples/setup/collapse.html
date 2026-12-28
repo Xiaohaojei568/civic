@@ -1,0 +1,12 @@
+<p class="intro">name 标识面板，value 指定展开项。accordion 限制同一时间仅展开一项。</p>
+<section data-script="collapse">
+  <h2>手风琴</h2>
+  <template>
+    <csdn-collapse accordion v-model="selected">
+      <csdn-collapse-item name="one" title="如何使用组件？">在入口文件导入 src/main.ts 一次。</csdn-collapse-item>
+      <csdn-collapse-item name="two" title="如何修改颜色？">在父容器覆盖 --csdn-color-primary。</csdn-collapse-item>
+    </csdn-collapse>
+    <output>当前值 <b v-text="selected"></b></output>
+  </template>
+  <script setup src="../scripts/collapse.js"></script>
+</section>

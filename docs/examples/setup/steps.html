@@ -1,0 +1,14 @@
+<p class="intro">active 从 0 开始。小于该值的步骤显示为已完成，direction 可切换为 vertical。</p>
+<section data-script="steps">
+  <h2>切换当前步骤</h2>
+  <template>
+    <csdn-steps :active="step">
+      <csdn-step title="创建" description="填写信息"></csdn-step>
+      <csdn-step title="确认" description="核对内容"></csdn-step>
+      <csdn-step title="完成" description="发布项目"></csdn-step>
+    </csdn-steps>
+    <csdn-button id="next">下一步</csdn-button>
+    <label>步骤索引 <csdn-input-number v-model="step" min="0" max="3"></csdn-input-number></label>
+  </template>
+  <script setup src="../scripts/steps.js"></script>
+</section>

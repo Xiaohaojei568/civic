@@ -1,5 +1,5 @@
-import { usage } from "../examples/usage.mjs";
-import { variants } from "../examples/variants.mjs";
+import { usage } from "../docs/examples/usage.mjs";
+import { variants } from "../docs/examples/variants.mjs";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { runnerImport } from "vite";
 import { parse } from "parse5";
@@ -8,10 +8,10 @@ const check = process.argv.includes("--check");
 const read = (file) => readFileSync(file, "utf8").replaceAll("\r\n", "\n");
 const {
   module: { groups, components },
-} = await runnerImport("./src/docs/catalog.ts", { configFile: false });
+} = await runnerImport("./docs/data/catalog.ts", { configFile: false });
 const {
-  module: { reference },
-} = await runnerImport("./src/docs/api/registry.ts", { configFile: false });
+  module: { reference, componentName, componentTags },
+} = await runnerImport("./docs/data/api/registry.ts", { configFile: false });
 const slugs = components.map(({ slug }) => slug);
 function compare(label, actual, expected) {
   const a = new Set(actual);
@@ -35,14 +35,14 @@ for (const [slug, items] of Object.entries(variants)) {
 }
 compare("API", Object.keys(reference), slugs);
 for (const [folder, ext] of [
-  ["", ".html"],
+  ["setup/", ".html"],
   ["html/", ".html"],
   ["vue/", ".vue"],
   ["react/", ".jsx"],
 ]) {
-  const files = readdirSync("examples/" + folder).filter((file) => file.endsWith(ext));
+  const files = readdirSync("docs/examples/" + folder).filter((file) => file.endsWith(ext));
   compare(
-    "examples/" + folder,
+    "docs/examples/" + folder,
     files,
     [...slugs, "start"].map((slug) => slug + ext),
   );
@@ -51,7 +51,7 @@ for (const [folder, ext] of [
 // 校验真正运行的 setup 脚本和“复制代码”读取的文件一致。
 const scripts = new Set();
 for (const slug of [...slugs, "start"]) {
-  const file = "examples/" + slug + ".html";
+  const file = "docs/examples/setup/" + slug + ".html";
   const attr = (node, name) => node.attrs?.find((a) => a.name === name)?.value;
   let examples = 0;
   function visit(node) {
@@ -63,7 +63,7 @@ for (const slug of [...slugs, "start"]) {
       if (
         !id ||
         !setup ||
-        attr(setup, "src") !== "./scripts/" + id + ".js" ||
+        attr(setup, "src") !== "../scripts/" + id + ".js" ||
         !node.childNodes.some((n) => n.tagName === "template")
       )
         throw Error(file + " 示例模板或脚本不匹配 " + id);
@@ -77,7 +77,7 @@ for (const slug of [...slugs, "start"]) {
 }
 compare(
   "示例脚本",
-  readdirSync("examples/scripts").filter((n) => n.endsWith(".js")),
+  readdirSync("docs/examples/scripts").filter((n) => n.endsWith(".js")),
   [...scripts],
 );
 
@@ -85,6 +85,18 @@ const exportsByTag = new Map();
 for (const framework of ["vue", "react"]) {
   const source = read("src/adapters/" + framework + "-components.ts");
   const pairs = [...source.matchAll(/export const (\w+)\s*=\s*\w+Component\(["']([^"']+)["']\)/g)];
+  // 需要独立适配的子组件在对应模块中创建宿主元素。
+  for (const [, name, file] of source.matchAll(/export \{ (\w+) \} from ["']\.\/([\w-]+)["']/g)) {
+    const adapter = read("src/adapters/" + file + ".ts");
+    const tag = adapter.match(/\w+Component\(["']([^"']+)["']\)/)?.[1];
+    if (!tag || !new RegExp("export\\s+const\\s+" + name + "\\s*[:=]").test(adapter))
+      throw Error("缺少组件适配器 " + name);
+    pairs.push([file, name, tag]);
+  }
+  for (const [, name, tag] of pairs) {
+    if (!tag.startsWith("csdn-") || name !== componentName(tag))
+      throw Error(framework + " 组件名与标签不匹配 " + name + " / " + tag);
+  }
   if (framework === "vue") {
     for (const [, name, tag] of pairs) exportsByTag.set(tag, name);
   }
@@ -96,11 +108,11 @@ for (const framework of ["vue", "react"]) {
 }
 const tags = new Set();
 const chapters = new Map();
-const notice = "> 由 `pnpm run docs` 从 `src/docs/api` 和组件目录生成。请修改源数据后重新生成。";
+const notice = "> 由 `pnpm run docs` 从 `docs/data/api` 和组件目录生成。请修改源数据后重新生成。";
 const index = [
-  "# Civic UI 组件 API",
+  "# CSDN UI 组件 API",
   notice,
-  "[返回开发手册](../DEVELOPMENT.md) · [快速上手](../../examples/start.html)",
+  "[返回开发手册](../developer.md) · [快速上手](http://localhost:5173/examples/start.html)",
   `共 ${groups.length} 组，${slugs.length} 个主题。点击主题查阅参数、默认值、事件、方法、插槽和子组件。最后三列链接到独立示例源码。`,
   "HTML 和 Vue 用 `v-model` 双向绑定。React 默认模型使用 `value` 和 `onValueChange`。普通自定义事件的值在 `event.detail` 中。",
 ];
@@ -141,15 +153,15 @@ function tables(tag, spec) {
   return parts.join("\n\n");
 }
 for (const { id, name, items } of groups) {
-  const chapter = ["# " + name, notice, "[全部 API](README.md) · [开发手册](../DEVELOPMENT.md)"];
+  const chapter = ["# " + name, notice, "[全部 API](README.md) · [开发手册](../developer.md)"];
   const rows = [
     "| 主题 | 主标签 | 框架导出 | HTML | Vue | React |",
     "| --- | --- | --- | --- | --- | --- |",
   ];
   for (const { slug, title, name: english } of items) {
     const spec = reference[slug];
-    const tag = spec.tag ?? "cv-" + slug;
-    const link = (label, file) => `[${label}](../../examples/${file})`;
+    const [tag] = componentTags(slug);
+    const link = (label, file) => `[${label}](../examples/${file})`;
     const samples = [
       link("HTML", "html/" + slug + ".html"),
       link("Vue", "vue/" + slug + ".vue"),
@@ -158,7 +170,7 @@ for (const { id, name, items } of groups) {
     const label = title + " " + english;
     chapter.push(
       `<a id="${slug}"></a>\n\n## ${label}`,
-      [link("文档示例", slug + ".html"), ...samples].join(" · "),
+      ["[文档示例](http://localhost:5173/examples/" + slug + ".html)", ...samples].join(" · "),
       tables(tag, spec),
       ...Object.entries(spec.children ?? {}).map(([child, data]) => tables(child, data)),
     );
@@ -170,14 +182,14 @@ for (const { id, name, items } of groups) {
   chapters.set(id, chapter);
 }
 compare("API 标签与适配器", [...tags], [...exportsByTag.keys()]);
-index.push("## 组件示例", "[按使用场景浏览 Civic UI 示例](../EXAMPLES.md)");
+index.push("## 组件示例", "[按使用场景浏览 CSDN UI 示例](../EXAMPLES.md)");
 chapters.set("README", index);
 
 const total = Object.values(variants).flat().length;
 const examples = [
-  "# Civic UI 组件示例",
+  "# CSDN UI 组件示例",
   "",
-  "[快速上手](../examples/start.html) · [组件 API](api/README.md) · [开发手册](DEVELOPMENT.md)",
+  "[快速上手](http://localhost:5173/examples/start.html) · [组件 API](api/README.md) · [开发手册](developer.md)",
   "",
   `共 ${groups.length} 个分类、${slugs.length} 个组件、${total} 个交互示例。每个组件提供 HTML、Vue 和 React 源码。`,
   "",
@@ -194,7 +206,7 @@ for (const { id, name, items } of groups) {
     examples.push(
       `### ${title} ${english}`,
       "",
-      `[API](api/${id}.md#${slug}) · [HTML](../examples/html/${slug}.html) · [Vue](../examples/vue/${slug}.vue) · [React](../examples/react/${slug}.jsx)`,
+      `[API](api/${id}.md#${slug}) · [HTML](./examples/html/${slug}.html) · [Vue](./examples/vue/${slug}.vue) · [React](./examples/react/${slug}.jsx)`,
       "",
       "| 示例 | 使用说明 |",
       "| --- | --- |",

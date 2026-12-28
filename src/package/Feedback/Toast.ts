@@ -1,8 +1,10 @@
 import { registerElements } from "../../utils/registry";
+import { activeModal, closeLayer, openLayer } from "./layers";
+import { panelDestination } from "../../utils/position";
 import { progressColor, type ProgressColor } from "../../utils/progress";
 import { unsafeHTML } from "lit-html/directives/unsafe-html.js";
 import { renderIcon } from "../../icons/lit";
-import { CvElement, define, html, nothing } from "../../utils/CvElement";
+import { CsdnElement, define, html, nothing } from "../../utils/CsdnElement";
 import styles from "./Toast.css?inline";
 
 const corners = ["top-right", "top-left", "bottom-right", "bottom-left"] as const;
@@ -45,22 +47,30 @@ export type Notice = {
 
 // 标签和服务共用一个队列。保留宿主节点的位置，避免破坏插槽、框架卸载和数据绑定。
 const active = new Set<Toast>();
-function layout() {
+const sources = new WeakMap<Toast, Content>();
+const destinations = new WeakMap<Toast, Element>();
+function serviceTarget(target: Element) {
+  const modal = activeModal(target.ownerDocument);
+  return modal ? panelDestination(modal, target) : target;
+}
+function layout(placement?: Placement) {
   const ends = new Map<Placement, number>();
   for (const item of active) {
+    const side = item.placement;
+    if (placement && side !== placement) continue;
     const el = item.surface;
     if (!el) continue;
-    const side = item.placement;
     const previous = ends.get(side);
-    const start =
-      previous === undefined ? item.spacing : previous + (item.notification ? 16 : item.spacing);
+    // 消息的 offset 是到窗口边缘的最小距离。多条消息共用同一偏移，不逐条累加。
+    const start = previous === undefined ? item.spacing :
+      item.notification ? previous + 16 : Math.max(item.spacing, previous + 16);
     el.style.setProperty("--distance", start + "px");
     ends.set(side, start + el.offsetHeight);
   }
 }
-class Toast extends CvElement {
+class Toast extends CsdnElement {
   protected styles = this.css(styles);
-  readonly notification = this.localName === "cv-notification";
+  readonly notification = this.localName === "csdn-notification";
   private shown = true;
   private timer?: number;
   private frame?: number;
@@ -68,6 +78,7 @@ class Toast extends CvElement {
   private remaining = 0;
   private deadline = 0;
   private hovering = false;
+  private keyboardPaused = false;
   private serviceContent?: Content;
   private progressOptions?: boolean | NoticeProgress;
   get surface() {
@@ -93,6 +104,7 @@ class Toast extends CvElement {
     return this.serviceContent ?? this.str("message");
   }
   set message(value: Content) {
+    sources.set(this, value);
     this.serviceContent = typeof value === "function" ? value() : value;
     this.refresh();
   }
@@ -118,7 +130,10 @@ class Toast extends CvElement {
     if (show && this.isConnected) this.present();
   }
   protected changed(key: string) {
-    if (key === "message") this.serviceContent = undefined;
+    if (key === "message") {
+      sources.delete(this);
+      this.serviceContent = undefined;
+    }
     if (key === "progress") this.progressOptions = undefined;
     if (!active.has(this)) return;
     if (key === "duration" || key === "repeat-num") this.restart();
@@ -127,10 +142,12 @@ class Toast extends CvElement {
     if (["placement", "position", "offset"].includes(key)) layout();
   }
   connectedCallback() {
+    if (destinations.has(this) && active.has(this)) return;
     super.connectedCallback();
     if (this.shown) this.present();
   }
   disconnectedCallback() {
+    if (this.isConnected && destinations.has(this) && active.has(this)) return;
     this.detach();
     super.disconnectedCallback();
   }
@@ -141,20 +158,35 @@ class Toast extends CvElement {
     // 首次显示直接放到正确位置，后续补位才需要过渡。
     el.style.transition = "none";
     el.showPopover?.();
-    this.observer = new ResizeObserver(layout);
+    this.observer = new ResizeObserver(() => layout(this.placement));
     this.observer.observe(el);
-    this.ownerDocument.addEventListener("keydown", this.escape);
+    openLayer(this, () => this.close(), { passive: true, onModalClose: this.restoreContainer });
+    if (this.notification) this.ownerDocument.addEventListener("keydown", this.pauseOnKey);
     layout();
     el.style.removeProperty("transition");
     this.restart();
   }
-  private escape = (e: KeyboardEvent) => {
-    if (e.key === "Escape" && !e.defaultPrevented) this.close();
+  // 跨出模态边界后继续原倒计时，保留消息顺序和回调。
+  private restoreContainer = (modal: HTMLDialogElement) => {
+    const target = destinations.get(this);
+    if (!target || this.parentElement !== modal || target === modal) return;
+    serviceTarget(target.isConnected ? target : this.ownerDocument.body).append(this);
+    this.surface?.showPopover?.();
+  };
+  private pauseOnKey = (e: KeyboardEvent) => {
+    if (e.defaultPrevented || e.key === "Escape") return;
+    const pause = e.key === "Delete" || e.key === "Backspace";
+    if (pause !== this.keyboardPaused) {
+      this.keyboardPaused = pause;
+      this.syncHover();
+    }
   };
   private detach() {
     this.stop();
     this.hovering = false;
-    this.ownerDocument.removeEventListener("keydown", this.escape);
+    this.keyboardPaused = false;
+    this.ownerDocument.removeEventListener("keydown", this.pauseOnKey);
+    closeLayer(this);
     this.observer?.disconnect();
     this.observer = undefined;
     if (active.delete(this)) layout();
@@ -167,7 +199,7 @@ class Toast extends CvElement {
     this.emit("close");
   }
   private stop() {
-    clearTimeout(this.timer);
+    window.clearTimeout(this.timer);
     this.timer = undefined;
     if (this.frame !== undefined) cancelAnimationFrame(this.frame);
     this.frame = undefined;
@@ -178,7 +210,7 @@ class Toast extends CvElement {
     this.syncHover();
   }
   private syncHover() {
-    if (this.hovering && this.str("pause-on-hover") !== "false") {
+    if (this.keyboardPaused || (this.hovering && this.str("pause-on-hover") !== "false")) {
       if (this.timer !== undefined) this.remaining = Math.max(1, this.deadline - performance.now());
       this.stop();
     } else if (this.timer === undefined && this.remaining > 0) {
@@ -231,7 +263,7 @@ class Toast extends CvElement {
         <slot>${this.has("dangerously-use-html-string") && typeof text === "string" ? unsafeHTML(text) : text}</slot>
         ${
           this.progress && this.duration
-            ? html`<div class="meter" role="progressbar" aria-label="剩余时间" aria-valuemin="0" aria-valuemax="100">
+            ? html`<div class="meter" role="progressbar" aria-label=${this.t("notification.remainingTime", "剩余时间")} aria-valuemin="0" aria-valuemax="100">
           <div style="height:${Math.max(1, Number(progress.strokeWidth) || 4)}px"><i ?data-striped=${progress.striped}></i></div>
           ${progress.showText ? html`<span></span>` : nothing}
         </div>`
@@ -240,7 +272,8 @@ class Toast extends CvElement {
       </div>
       ${
         this.str("show-close", String(this.notification)) !== "false"
-          ? html`<button type="button" part="close" aria-label="关闭"
+          ? html`<button type="button" part="close" aria-label=${this.t(this.notification ? "notification.close" : "message.close", "关闭")}
+        @mousedown=${(e: MouseEvent) => e.preventDefault()}
         @click=${(e: MouseEvent) => {
           e.stopPropagation();
           this.close();
@@ -258,27 +291,34 @@ define("message", Toast, attributes);
 define("notification", class extends Toast {}, attributes);
 declare global {
   interface HTMLElementTagNameMap {
-    "cv-message": Toast;
-    "cv-notification": Toast;
+    "csdn-message": Toast;
+    "csdn-notification": Toast;
   }
 }
 
 type Payload = Content | Notice;
-function service(tag: "cv-message" | "cv-notification") {
-  function open(input: Payload, tone?: Tone) {
+function service(tag: "csdn-message" | "csdn-notification") {
+  function open(input: Payload = {}, tone?: Tone) {
     const opts: Notice =
       typeof input !== "object" || input instanceof Node ? { message: input } : input;
-    const target =
-      (typeof opts.appendTo === "string" ? document.querySelector(opts.appendTo) : opts.appendTo) ??
-      document.body;
+    let target: Element = document.body;
+    if (opts.appendTo instanceof HTMLElement) target = opts.appendTo;
+    else if (typeof opts.appendTo === "string" && opts.appendTo) {
+      try { target = document.querySelector(opts.appendTo) ?? target; }
+      catch { /* 选择器无效时使用默认容器。 */ }
+    }
+    const container = serviceTarget(target);
     const type = tone ?? opts.type;
-    if (tag === "cv-message" && opts.grouping && typeof opts.message === "string") {
+    if (tag === "csdn-message" && opts.grouping && opts.message != null) {
+      const configured = opts.placement ?? target.closest("csdn-config-provider")?.message?.placement;
+      const placement = positions.includes(configured) ? configured : "top";
       const prev = [...active].find(
         (item) =>
           item.localName === tag &&
-          item.parentElement === target &&
-          item.message === opts.message &&
-          item.placement === (opts.placement ?? "top") &&
+          item.parentElement === container &&
+          (destinations.get(item) ?? item.parentElement) === target &&
+          (sources.get(item) ?? item.message) === opts.message &&
+          item.placement === placement &&
           item.hasAttribute("dangerously-use-html-string") === !!opts.dangerouslyUseHTMLString,
       );
       if (prev) {
@@ -322,17 +362,23 @@ function service(tag: "cv-message" | "cv-notification") {
     if (opts.customClass) el.className = opts.customClass;
     if (opts.plain) el.setAttribute("plain", "");
     if (opts.dangerouslyUseHTMLString) el.setAttribute("dangerously-use-html-string", "");
+    // 临时挂在原生 dialog 内的事件跨过 ShadowRoot 后会被误认成弹窗自身的事件。
+    if (container !== target) {
+      const isolate = (event: Event) => { if (el.parentElement !== target) event.stopPropagation(); };
+      for (const name of ["close", "visible-change", "update:modelValue", "click"]) el.addEventListener(name, isolate);
+    }
     if (onClick) el.addEventListener("click", onClick);
     el.addEventListener("close", (event) => {
       if (event.target !== el) return;
       el.remove();
       onClose?.(el);
     });
-    target.append(el);
+    destinations.set(el, target);
+    container.append(el);
     return el;
   }
-  const typed = (type: Tone) => (input: Payload) => open(input, type);
-  return Object.assign((input: Payload) => open(input), {
+  const typed = (type: Tone) => (input?: Payload) => open(input, type);
+  return Object.assign((input?: Payload) => open(input), {
     success: typed("success"),
     info: typed("info"),
     warning: typed("warning"),
@@ -349,5 +395,14 @@ function service(tag: "cv-message" | "cv-notification") {
     },
   });
 }
-export const message = service("cv-message");
-export const notify = service("cv-notification");
+export const message = Object.assign(service("csdn-message"), {
+  closeAllByPlacement(placement: Placement) {
+    for (const item of [...active])
+      if (!item.notification && item.placement === placement) item.close();
+  },
+});
+export const notify = Object.assign(service("csdn-notification"), {
+  updateOffsets(position: Corner = "top-right") {
+    layout(position);
+  },
+});

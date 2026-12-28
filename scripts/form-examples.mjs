@@ -1,6 +1,6 @@
 // 真实的框架事件与局部状态。生成的代码可以脱离文档页运行。
 export function formSource(mode, key, demo, helpers) {
-  const { pretty, indent, component, imports, quote } = helpers;
+  const { pretty, indent, component, imports, quote, frameworkImports, packageName } = helpers;
   const react = mode === "react",
     vue = mode === "vue",
     native = mode === "native",
@@ -156,12 +156,12 @@ panel.addEventListener("input", () => { ${prefix("result")} = ""; });`,
     if (html) {
       actions.push(`let next = 1;
 function addEmail() {
-  const item = document.createElement("cv-form-item");
+  const item = document.createElement("csdn-form-item");
   item.setAttribute("prop", "email" + next++);
   item.setAttribute("label", "备用邮箱");
   item.rules = { type: "email", required: true, message: "请填写有效邮箱" };
-  const input = document.createElement("cv-input");
-  const remove = document.createElement("cv-button");
+  const input = document.createElement("csdn-input");
+  const remove = document.createElement("csdn-button");
   remove.textContent = "移除";
   remove.onclick = () => {
     item.remove();
@@ -177,18 +177,18 @@ function addEmail() {
       fields.push(
         react
           ? `{emails.map(id => (
-  <CvFormItem key={id} prop={"email" + id} label="备用邮箱" rules={emailRule}>
-    <CvInput />
-    <CvButton onClick={() => {
+  <CsdnFormItem key={id} prop={"email" + id} label="备用邮箱" rules={emailRule}>
+    <CsdnInput />
+    <CsdnButton onClick={() => {
       setEmails(emails.filter(x => x !== id));
       setResult("");
-    }}>移除</CvButton>
-  </CvFormItem>
+    }}>移除</CsdnButton>
+  </CsdnFormItem>
 ))}`
-          : `<CvFormItem v-for="id in emails" :key="id" :prop="'email' + id" label="备用邮箱" :rules="emailRule">
-  <CvInput />
-  <CvButton @click="emails = emails.filter(x => x !== id); result = ''">移除</CvButton>
-</CvFormItem>`,
+          : `<CsdnFormItem v-for="id in emails" :key="id" :prop="'email' + id" label="备用邮箱" :rules="emailRule">
+  <CsdnInput />
+  <CsdnButton @click="emails = emails.filter(x => x !== id); result = ''">移除</CsdnButton>
+</CsdnFormItem>`,
       );
     }
     action(
@@ -219,7 +219,7 @@ function addEmail() {
     );
   const template = lines.join("\n");
   const defs = variables.join("\n");
-  const deps = `import { ${[...imports].sort().join(", ")} } from "civicui/${mode}";\nimport "civicui/style.css";`;
+  const deps = frameworkImports(mode, imports);
   if (react)
     return `import { useState${demo.callback || demo.methods || demo.dynamic ? ", useRef" : ""} } from "react";
 ${deps}
@@ -235,7 +235,7 @@ ${indent(template, 6)}
 }`;
   if (vue)
     return `<script setup${demo.callback ? ' lang="ts"' : ""}>
-import { ref } from "vue";${demo.callback ? '\nimport type { FormInstance } from "civicui/vue";' : ""}
+import { ref } from "vue";${demo.callback ? `\nimport type { FormInstance } from "${packageName}/vue";` : ""}
 ${deps}
 
 ${[defs, ...setup].filter(Boolean).join("\n")}
@@ -256,12 +256,11 @@ ${indent(template, 2)}
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${demo.name}</title>
-  <link rel="stylesheet" href="/civic-ui/style.css">
 </head>
 <body>
 ${indent(template, 2)}
   <script type="module">
-    import { bindModel } from "/civic-ui/index.js";
+    import { bindModel } from "/csdn-ui/index.js";
 ${indent(code, 4)}
   </script>
 </body>

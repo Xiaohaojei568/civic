@@ -1,0 +1,10 @@
+<p class="intro">用 size 设置相邻内容的间距，direction 切换排列方向，wrap 允许换行。</p>
+<section data-script="space">
+  <h2>横向与纵向</h2>
+  <template>
+    <csdn-space :size="gap" wrap><csdn-button>上一步</csdn-button><csdn-button type="primary">下一步</csdn-button></csdn-space>
+    <csdn-space direction="vertical" size="small"><csdn-tag>未读</csdn-tag><csdn-tag type="success">完成</csdn-tag></csdn-space>
+    <label>间距 <csdn-input-number v-model="gap" min="0" max="48"></csdn-input-number></label>
+  </template>
+  <script setup src="../scripts/space.js"></script>
+</section>

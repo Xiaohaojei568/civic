@@ -1,16 +1,16 @@
 # 反馈组件
 
-> 由 `pnpm run docs` 从 `src/docs/api` 和组件目录生成。请修改源数据后重新生成。
+> 由 `pnpm run docs` 从 `docs/data/api` 和组件目录生成。请修改源数据后重新生成。
 
-[全部 API](README.md) · [开发手册](../DEVELOPMENT.md)
+[全部 API](README.md) · [开发手册](../developer.md)
 
 <a id="alert"></a>
 
 ## 提示 Alert
 
-[文档示例](../../examples/alert.html) · [HTML](../../examples/html/alert.html) · [Vue](../../examples/vue/alert.vue) · [React](../../examples/react/alert.jsx)
+[文档示例](http://localhost:5173/examples/alert.html) · [HTML](../examples/html/alert.html) · [Vue](../examples/vue/alert.vue) · [React](../examples/react/alert.jsx)
 
-### `cv-alert` · `CvAlert`
+### `csdn-alert` · `CsdnAlert`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -25,11 +25,11 @@
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| `close` | `—` | 可调用 preventDefault() 保持显示。 |
+| `close` | `MouseEvent` | 返回点击关闭按钮的原始事件。可调用 preventDefault() 保持显示。 |
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 追加到说明后的内容。 |
+| `默认` | 自定义说明，优先于 description。 |
 | `title` | 自定义标题。 |
 | `icon` | 开启 show-icon 后替换状态图标。 |
 
@@ -37,9 +37,9 @@
 
 ## 对话框 Dialog
 
-[文档示例](../../examples/dialog.html) · [HTML](../../examples/html/dialog.html) · [Vue](../../examples/vue/dialog.vue) · [React](../../examples/react/dialog.jsx)
+[文档示例](http://localhost:5173/examples/dialog.html) · [HTML](../examples/html/dialog.html) · [Vue](../examples/vue/dialog.vue) · [React](../examples/react/dialog.jsx)
 
-### `cv-dialog` · `CvDialog`
+### `csdn-dialog` · `CsdnDialog`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -60,7 +60,7 @@
 | `append-to` | `string \| HTMLElement` | `—` | 指定挂载容器，优先于 append-to-body。可传选择器，也可用 JS 属性 appendTo 传入元素。 |
 | `custom-class` | `string` | `—` | 对话框元素的附加类名。 |
 | `transition` | `string \| object` | `—` | 传入过渡名称，none 关闭动画。对象可设 name、enterActiveClass、leaveActiveClass 和 duration。duration 可传毫秒数或 { enter, leave }。 |
-| `before-close` | `(done: (cancel?: boolean) => void) => void` | `—` | 在 beforeClose 中调用 done() 继续关闭，done(true) 取消本次请求。可等待异步操作后再调用。直接更新绑定值跳过拦截。 |
+| `before-close` | `(done: (cancel?: boolean) => void) => void` | `—` | 调用 done() 继续关闭，done(true) 取消。可返回 Promise，等待期间忽略重复关闭请求。直接更新绑定值会跳过拦截，组件卸载后旧回调失效。 |
 | `close-icon` | `string` | `close` | 关闭图标。 |
 | `header-aria-level` | `number` | `2` | 标题的无障碍层级。 |
 | `modal-class` | `string` | `—` | 面板或对应区域的附加类名。 |
@@ -72,6 +72,7 @@
 | `align-center` | `boolean` | `false` | 垂直居中。 |
 | `top` | `string` | `15vh` | 顶部距离。 |
 | `show-confirm-button` | `boolean` | `true` | 显示确认按钮。 |
+| `confirm-button-disabled` | `boolean` | `false` | 禁用确认操作，同时阻止输入框按 Enter 提交。实例上可设置 confirmButtonDisabled。 |
 | `confirm-button-type` | `string` | `—` | 按钮类型。 |
 | `confirm-button-class` | `string` | `—` | 按钮类名。 |
 | `confirm-button-loading-icon` | `string` | `loading` | 异步操作时的图标名。 |
@@ -85,8 +86,8 @@
 | `width` | `number \| string` | `50%` | 弹层宽度，数字按像素处理。 |
 | `show-close` | `boolean` | `true` | 显示右上角关闭按钮。 |
 | `close-on-click-modal` | `boolean` | `true` | 点击遮罩执行取消。 |
-| `close-on-press-escape` | `boolean` | `true` | 按 Escape 执行取消。 |
-| `show-input` | `boolean` | `false` | 显示单行输入框。 |
+| `close-on-press-escape` | `boolean` | `true` | Escape 只作用于最上层，关闭此选项不会将按键传给下层弹窗。 |
+| `show-input` | `boolean` | `false` | 显示输入框。 |
 | `placeholder` | `string` | `—` | 输入提示。 |
 | `show-cancel-button` | `boolean` | `true` | 显示取消按钮。 |
 | `confirm-button-text` | `string` | `确定` | 确认按钮文字。 |
@@ -101,6 +102,7 @@
 | `close-auto-focus` | `—` | 尝试将焦点还给打开弹层前的元素后触发。 |
 | `closed` | `string` | 关闭完成后触发，返回关闭原因。 |
 | `before-close` | `string` | 通过组件请求关闭时触发，可 preventDefault() 阻止。 |
+| `close-error` | `unknown` | 异步 beforeClose 拒绝时保留弹窗，event.detail 为失败原因，可再次尝试关闭。 |
 | `confirm` | `string` | 点击确认，返回输入文本，可阻止关闭。 |
 | `cancel` | `string` | 取消操作，返回输入文本，可阻止关闭。 |
 | `close` | `string` | 关闭原因，如 close、cancel 或 confirm。 |
@@ -115,7 +117,7 @@
 | 插槽 | 说明 |
 | --- | --- |
 | `默认` | 自定义消息内容。 |
-| `header` | 替换标题文字，保留右上角关闭按钮。 |
+| `header` | 自定义标题。Vue 作用域参数包含 close、titleId 和 titleClass，可将 titleId 绑定到自定义标题。 |
 | `title` | 标题备用插槽，header 优先。 |
 | `footer` | 替换整个底部操作栏。 |
 
@@ -123,9 +125,9 @@
 
 ## 抽屉 Drawer
 
-[文档示例](../../examples/drawer.html) · [HTML](../../examples/html/drawer.html) · [Vue](../../examples/vue/drawer.vue) · [React](../../examples/react/drawer.jsx)
+[文档示例](http://localhost:5173/examples/drawer.html) · [HTML](../examples/html/drawer.html) · [Vue](../examples/vue/drawer.vue) · [React](../examples/react/drawer.jsx)
 
-### `cv-drawer` · `CvDrawer`
+### `csdn-drawer` · `CsdnDrawer`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -146,7 +148,7 @@
 | `append-to` | `string \| HTMLElement` | `—` | 指定挂载容器，优先于 append-to-body。可传选择器，也可用 JS 属性 appendTo 传入元素。 |
 | `custom-class` | `string` | `—` | 对话框元素的附加类名。 |
 | `transition` | `string \| object` | `—` | 传入过渡名称，none 关闭动画。对象可设 name、enterActiveClass、leaveActiveClass 和 duration。duration 可传毫秒数或 { enter, leave }。 |
-| `before-close` | `(done: (cancel?: boolean) => void) => void` | `—` | 在 beforeClose 中调用 done() 继续关闭，done(true) 取消本次请求。可等待异步操作后再调用。直接更新绑定值跳过拦截。 |
+| `before-close` | `(done: (cancel?: boolean) => void) => void` | `—` | 调用 done() 继续关闭，done(true) 取消。可返回 Promise，等待期间忽略重复关闭请求。直接更新绑定值会跳过拦截，组件卸载后旧回调失效。 |
 | `close-icon` | `string` | `close` | 关闭图标。 |
 | `header-aria-level` | `number` | `2` | 标题的无障碍层级。 |
 | `modal-class` | `string` | `—` | 面板或对应区域的附加类名。 |
@@ -158,6 +160,7 @@
 | `min-size` | `number \| string` | `4px` | 最小尺寸，支持像素和视口百分比。 |
 | `max-size` | `number \| string` | `100%` | 最大尺寸，支持像素和视口百分比。 |
 | `show-confirm-button` | `boolean` | `true` | 显示确认按钮。 |
+| `confirm-button-disabled` | `boolean` | `false` | 禁用确认操作，同时阻止输入框按 Enter 提交。实例上可设置 confirmButtonDisabled。 |
 | `confirm-button-type` | `string` | `—` | 按钮类型。 |
 | `confirm-button-class` | `string` | `—` | 按钮类名。 |
 | `confirm-button-loading-icon` | `string` | `loading` | 异步操作时的图标名。 |
@@ -172,8 +175,8 @@
 | `direction` | `rtl \| ltr \| ttb \| btt` | `rtl` | 依次从右、左、上、下展开。 |
 | `show-close` | `boolean` | `true` | 显示右上角关闭按钮。 |
 | `close-on-click-modal` | `boolean` | `true` | 点击遮罩执行取消。 |
-| `close-on-press-escape` | `boolean` | `true` | 按 Escape 执行取消。 |
-| `show-input` | `boolean` | `false` | 显示单行输入框。 |
+| `close-on-press-escape` | `boolean` | `true` | Escape 只作用于最上层，关闭此选项不会将按键传给下层弹窗。 |
+| `show-input` | `boolean` | `false` | 显示输入框。 |
 | `placeholder` | `string` | `—` | 输入提示。 |
 | `show-cancel-button` | `boolean` | `true` | 显示取消按钮。 |
 | `confirm-button-text` | `string` | `确定` | 确认按钮文字。 |
@@ -191,6 +194,7 @@
 | `resize` | `number` | 原生事件的 detail 为尺寸像素值，sourceEvent 为指针或键盘事件。Vue 回调接收 (event, size)，React 通过 event.detail 读取尺寸。 |
 | `resize-end` | `number` | 原生事件的 detail 为尺寸像素值，sourceEvent 为指针或键盘事件。Vue 回调接收 (event, size)，React 通过 event.detail 读取尺寸。 |
 | `before-close` | `string` | 通过组件请求关闭时触发，可 preventDefault() 阻止。 |
+| `close-error` | `unknown` | 异步 beforeClose 拒绝时保留弹窗，event.detail 为失败原因，可再次尝试关闭。 |
 | `confirm` | `string` | 点击确认，返回输入文本，可阻止关闭。 |
 | `cancel` | `string` | 取消操作，返回输入文本，可阻止关闭。 |
 | `close` | `string` | 关闭原因，如 close、cancel 或 confirm。 |
@@ -204,7 +208,7 @@
 | 插槽 | 说明 |
 | --- | --- |
 | `默认` | 自定义消息内容。 |
-| `header` | 替换标题文字，保留右上角关闭按钮。 |
+| `header` | 自定义标题。Vue 作用域参数包含 close、titleId 和 titleClass，可将 titleId 绑定到自定义标题。 |
 | `title` | 标题备用插槽，header 优先。 |
 | `footer` | 替换整个底部操作栏。 |
 
@@ -212,9 +216,9 @@
 
 ## 加载 Loading
 
-[文档示例](../../examples/loading.html) · [HTML](../../examples/html/loading.html) · [Vue](../../examples/vue/loading.vue) · [React](../../examples/react/loading.jsx)
+[文档示例](http://localhost:5173/examples/loading.html) · [HTML](../examples/html/loading.html) · [Vue](../examples/vue/loading.vue) · [React](../examples/react/loading.jsx)
 
-### `cv-loading` · `CvLoading`
+### `csdn-loading` · `CsdnLoading`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -228,7 +232,7 @@
 | `spinner` | `string` | `—` | 自定义旋转图标名称。 |
 | `svg` | `string` | `—` | 传入 SVG 几何图形片段，支持 path、circle、ellipse、line、rect、polygon、polyline。事件、脚本和外部资源会被忽略。 |
 | `svg-view-box` | `string` | `0 0 50 50` | 图形坐标系，服务选项名为 svgViewBox。 |
-| `v-loading` | `boolean` | `—` | 给容器添加遮罩。HTML 使用项目的脚本绑定，Vue 从 civicui/vue 导入 vLoading。支持 .body、.fullscreen 和 .lock 修饰符。 |
+| `v-loading` | `boolean` | `—` | 给容器添加遮罩。HTML 使用项目的脚本绑定，Vue 从 csdn-ui/vue 导入 vLoading。支持 .body、.fullscreen 和 .lock 修饰符。 |
 | `element-loading-text` | `string` | `—` | 在使用 v-loading 的容器上设置遮罩的 text 属性。 |
 | `element-loading-spinner` | `string` | `—` | 在使用 v-loading 的容器上设置遮罩的 spinner 属性。 |
 | `element-loading-svg` | `string` | `—` | 在使用 v-loading 的容器上设置遮罩的 svg 属性。 |
@@ -250,7 +254,8 @@
 | 方法 | 返回值 | 说明 |
 | --- | --- | --- |
 | `close()` | `void` | 关闭加载遮罩。 |
-| `loading(options?)` | `cv-loading` | 创建加载遮罩。未指定目标时默认全屏，并复用现有全屏实例。 |
+| `setText(text)` | `void` | 更新加载提示，可传入字符串或 DOM 节点。 |
+| `loading(options?)` | `csdn-loading` | 创建加载遮罩。未指定目标时默认全屏，并复用现有全屏实例。 |
 
 | 插槽 | 说明 |
 | --- | --- |
@@ -261,9 +266,9 @@
 
 ## 消息提示 Message
 
-[文档示例](../../examples/message.html) · [HTML](../../examples/html/message.html) · [Vue](../../examples/vue/message.vue) · [React](../../examples/react/message.jsx)
+[文档示例](http://localhost:5173/examples/message.html) · [HTML](../examples/html/message.html) · [Vue](../examples/vue/message.vue) · [React](../examples/react/message.jsx)
 
-### `cv-message` · `CvMessage`
+### `csdn-message` · `CsdnMessage`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -276,9 +281,9 @@
 | `pause-on-hover` | `boolean` | `true` | 悬停时暂停，移出后按剩余时间继续。 |
 | `placement` | `top \| bottom \| top-left \| top-right \| bottom-left \| bottom-right` | `top` | 顶部、底部居中或四角。 |
 | `plain` | `boolean` | `false` | 使用白底或深色主题的面板底色。 |
-| `grouping` | `boolean` | `false` | 服务选项。合并同一容器、同一位置中内容相同的文本消息并重新计时。 |
+| `grouping` | `boolean` | `false` | 服务选项。合并同一容器和位置的相同文本、同一个节点或同一个渲染函数。合并后更新类型、重复次数并重新计时。 |
 | `repeat-num` | `number` | `1` | 右上角合并次数，超过 1 时显示。 |
-| `offset` | `number` | `16` | 消息与视口边缘或上一条消息之间的间距。 |
+| `offset` | `number` | `16` | 与视口边缘的最小距离。多条消息之间至少保留 16px，offset 不会逐条累加。 |
 | `icon` | `string` | `—` | 状态图标名称。服务也可传 DOM 节点。 |
 | `close-icon` | `string` | `close` | 关闭图标名称。服务也可传 DOM 节点。 |
 | `custom-class` | `string` | `—` | 为面板增加类名。服务同时为宿主加类，可用 ::part(panel) 修改样式。 |
@@ -298,13 +303,14 @@
 | 方法 | 返回值 | 说明 |
 | --- | --- | --- |
 | `close()` | `void` | 关闭当前实例并清理计时器，服务创建的实例会移出 DOM。 |
-| `message(textOrOptions)` | `cv-message` | 传入字符串或选项对象，服务选项使用驼峰名称，例如 showClose 和 customClass。 |
-| `message.primary(textOrOptions)` | `cv-message` | 直接打开 primary 类型的浮层。 |
-| `message.info(textOrOptions)` | `cv-message` | 直接打开 info 类型的浮层。 |
-| `message.success(textOrOptions)` | `cv-message` | 直接打开 success 类型的浮层。 |
-| `message.warning(textOrOptions)` | `cv-message` | 直接打开 warning 类型的浮层。 |
-| `message.error(textOrOptions)` | `cv-message` | 直接打开 error 类型的浮层。 |
+| `message(textOrOptions)` | `csdn-message` | 传入字符串或选项对象，服务选项使用驼峰名称，例如 showClose 和 customClass。 |
+| `message.primary(textOrOptions)` | `csdn-message` | 直接打开 primary 类型的浮层。 |
+| `message.info(textOrOptions)` | `csdn-message` | 直接打开 info 类型的浮层。 |
+| `message.success(textOrOptions)` | `csdn-message` | 直接打开 success 类型的浮层。 |
+| `message.warning(textOrOptions)` | `csdn-message` | 直接打开 warning 类型的浮层。 |
+| `message.error(textOrOptions)` | `csdn-message` | 直接打开 error 类型的浮层。 |
 | `message.closeAll(type?)` | `void` | 关闭此类浮层，传入 type 可只关闭指定状态。 |
+| `message.closeAllByPlacement(placement)` | `void` | 关闭指定位置的所有消息，其他位置的消息保持显示。 |
 
 | 插槽 | 说明 |
 | --- | --- |
@@ -316,9 +322,9 @@
 
 ## 消息弹出框 Message Box
 
-[文档示例](../../examples/message-box.html) · [HTML](../../examples/html/message-box.html) · [Vue](../../examples/vue/message-box.vue) · [React](../../examples/react/message-box.jsx)
+[文档示例](http://localhost:5173/examples/message-box.html) · [HTML](../examples/html/message-box.html) · [Vue](../examples/vue/message-box.vue) · [React](../examples/react/message-box.jsx)
 
-### `cv-message-box` · `CvMessageBox`
+### `csdn-message-box` · `CsdnMessageBox`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -335,7 +341,7 @@
 | `close-delay` | `number` | `0` | 关闭延时，单位毫秒。 |
 | `z-index` | `number` | `2000` | 非模态弹窗的定位层级。 |
 | `destroy-on-close` | `boolean` | `false` | 首次打开时创建面板内容，关闭后销毁并重置内置输入。外部传入的插槽节点由调用方管理。 |
-| `before-close` | `(action, instance, done) => void` | `—` | 在 beforeClose 中调用 done() 继续关闭，done(true) 取消本次请求。可等待异步操作后再调用。直接更新绑定值跳过拦截。 |
+| `before-close` | `(action, instance, done) => void` | `—` | 调用 done() 继续关闭，done(true) 取消。可返回 Promise，等待期间忽略重复关闭请求。直接更新绑定值会跳过拦截，组件卸载后旧回调失效。 |
 | `close-icon` | `string` | `close` | 关闭图标。 |
 | `header-aria-level` | `number` | `2` | 标题的无障碍层级。 |
 | `modal-class` | `string` | `—` | 面板或对应区域的附加类名。 |
@@ -358,13 +364,14 @@
 | `dangerously-use-html-string` | `boolean` | `false` | 仅可用于受信任的固定 HTML 正文。 |
 | `appendTo` | `string \| HTMLElement` | `document.body` | 服务挂载容器。 |
 | `callback` | `(action, instance) => void` | `—` | 服务关闭后的动作回调。 |
-| `input-type` | `string` | `text` | 输入框类型。 |
+| `input-type` | `string` | `text` | 输入框类型。设置为 textarea 时支持多行输入，回车换行，点击确定提交。 |
 | `input-placeholder` | `string` | `—` | 输入占位文字。 |
 | `input-value` | `string` | `—` | 输入初始值。 |
 | `input-pattern` | `RegExp \| string` | `—` | 提交前需要匹配的正则表达式。 |
 | `input-validator` | `(value) => string \| boolean` | `—` | 返回错误文案或 false 阻止确认。 |
 | `input-error-message` | `string` | `—` | 校验失败提示。 |
 | `show-confirm-button` | `boolean` | `true` | 显示确认按钮。 |
+| `confirm-button-disabled` | `boolean` | `false` | 禁用确认操作，同时阻止输入框按 Enter 提交。实例上可设置 confirmButtonDisabled。 |
 | `confirm-button-type` | `string` | `—` | 按钮类型。 |
 | `confirm-button-class` | `string` | `—` | 按钮类名。 |
 | `confirm-button-loading-icon` | `string` | `loading` | 异步操作时的图标名。 |
@@ -378,8 +385,8 @@
 | `width` | `number \| string` | `420px` | 弹层宽度，数字按像素处理。 |
 | `show-close` | `boolean` | `true` | 显示右上角关闭按钮。 |
 | `close-on-click-modal` | `boolean` | `true` | 点击遮罩执行取消。 |
-| `close-on-press-escape` | `boolean` | `true` | 按 Escape 执行取消。 |
-| `show-input` | `boolean` | `false` | 显示单行输入框。 |
+| `close-on-press-escape` | `boolean` | `true` | Escape 只作用于最上层，关闭此选项不会将按键传给下层弹窗。 |
+| `show-input` | `boolean` | `false` | 显示输入框。 |
 | `placeholder` | `string` | `—` | 输入提示。 |
 | `show-cancel-button` | `boolean` | `true` | 显示取消按钮。 |
 | `confirm-button-text` | `string` | `确定` | 确认按钮文字。 |
@@ -394,6 +401,7 @@
 | `close-auto-focus` | `—` | 尝试将焦点还给打开弹层前的元素后触发。 |
 | `closed` | `string` | 关闭完成后触发，返回关闭原因。 |
 | `before-close` | `string` | 通过组件请求关闭时触发，可 preventDefault() 阻止。 |
+| `close-error` | `unknown` | 异步 beforeClose 拒绝时保留弹窗，event.detail 为失败原因，可再次尝试关闭。 |
 | `confirm` | `string` | 点击确认，返回输入文本，可阻止关闭。 |
 | `cancel` | `string` | 取消操作，返回输入文本，可阻止关闭。 |
 | `close` | `string` | 关闭原因，如 close、cancel 或 confirm。 |
@@ -419,9 +427,9 @@
 
 ## 通知 Notification
 
-[文档示例](../../examples/notification.html) · [HTML](../../examples/html/notification.html) · [Vue](../../examples/vue/notification.vue) · [React](../../examples/react/notification.jsx)
+[文档示例](http://localhost:5173/examples/notification.html) · [HTML](../examples/html/notification.html) · [Vue](../examples/vue/notification.vue) · [React](../examples/react/notification.jsx)
 
-### `cv-notification` · `CvNotification`
+### `csdn-notification` · `CsdnNotification`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -429,7 +437,7 @@
 | `title` | `string` | `—` | 标题。 |
 | `message` | `string \| Node \| (() => string \| Node)` | `—` | 字符串可以直接写在标签上，节点和函数通过 JS 属性或服务传递。支持默认插槽。 |
 | `type` | `primary \| info \| success \| warning \| error` | `无` | 控制状态颜色和默认图标。 |
-| `duration` | `number` | `4500` | 自动关闭时间，单位毫秒。0 表示手动关闭。 |
+| `duration` | `number` | `4500` | 自动关闭时间，单位毫秒。0 表示手动关闭。按 Delete 或 Backspace 暂停计时，按其他键继续，Esc 关闭。 |
 | `show-close` | `boolean` | `true` | 显示关闭按钮。 |
 | `pause-on-hover` | `boolean` | `true` | 悬停时暂停，移出后按剩余时间继续。 |
 | `position` | `top-right \| top-left \| bottom-right \| bottom-left` | `top-right` | 固定在视口的指定角落。 |
@@ -454,13 +462,14 @@
 | 方法 | 返回值 | 说明 |
 | --- | --- | --- |
 | `close()` | `void` | 关闭当前实例并清理计时器，服务创建的实例会移出 DOM。 |
-| `notify(textOrOptions)` | `cv-notification` | 传入字符串或选项对象，服务选项使用驼峰名称，例如 showClose 和 customClass。 |
-| `notify.primary(textOrOptions)` | `cv-notification` | 直接打开 primary 类型的浮层。 |
-| `notify.info(textOrOptions)` | `cv-notification` | 直接打开 info 类型的浮层。 |
-| `notify.success(textOrOptions)` | `cv-notification` | 直接打开 success 类型的浮层。 |
-| `notify.warning(textOrOptions)` | `cv-notification` | 直接打开 warning 类型的浮层。 |
-| `notify.error(textOrOptions)` | `cv-notification` | 直接打开 error 类型的浮层。 |
+| `notify(textOrOptions)` | `csdn-notification` | 传入字符串或选项对象，服务选项使用驼峰名称，例如 showClose 和 customClass。 |
+| `notify.primary(textOrOptions)` | `csdn-notification` | 直接打开 primary 类型的浮层。 |
+| `notify.info(textOrOptions)` | `csdn-notification` | 直接打开 info 类型的浮层。 |
+| `notify.success(textOrOptions)` | `csdn-notification` | 直接打开 success 类型的浮层。 |
+| `notify.warning(textOrOptions)` | `csdn-notification` | 直接打开 warning 类型的浮层。 |
+| `notify.error(textOrOptions)` | `csdn-notification` | 直接打开 error 类型的浮层。 |
 | `notify.closeAll(type?)` | `void` | 关闭此类浮层，传入 type 可只关闭指定状态。 |
+| `notify.updateOffsets(position?)` | `void` | 重新测量指定角落的通知高度，按 16px 间距排列。默认更新右上角 top-right。 |
 
 | 插槽 | 说明 |
 | --- | --- |
@@ -472,9 +481,9 @@
 
 ## 气泡确认框 Popconfirm
 
-[文档示例](../../examples/popconfirm.html) · [HTML](../../examples/html/popconfirm.html) · [Vue](../../examples/vue/popconfirm.vue) · [React](../../examples/react/popconfirm.jsx)
+[文档示例](http://localhost:5173/examples/popconfirm.html) · [HTML](../examples/html/popconfirm.html) · [Vue](../examples/vue/popconfirm.vue) · [React](../examples/react/popconfirm.jsx)
 
-### `cv-popconfirm` · `CvPopconfirm`
+### `csdn-popconfirm` · `CsdnPopconfirm`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -514,7 +523,7 @@
 | `icon-color` | `string` | `—` | 图标颜色。 |
 | `hide-icon` | `boolean` | `false` | 隐藏图标。 |
 | `confirm-button-type` | `string` | `primary` | 确认按钮类型。 |
-| `cancel-button-type` | `string` | `—` | 取消按钮类型。 |
+| `cancel-button-type` | `string` | `text` | 取消按钮类型。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
@@ -545,7 +554,7 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `actions` | 自定义底部按钮，可调用 hide() 关闭。 |
+| `actions` | 自定义底部按钮。Vue 通过 #actions="{ confirm, cancel }" 将两个回调绑定到按钮的点击事件。 |
 | `默认` | 未指定 reference 时作为触发元素。Popover 指定 reference 后作为正文。 |
 | `reference` | 触发元素。 |
 | `content` | 替代 content 属性的复杂内容。 |
@@ -554,14 +563,14 @@
 
 ## 弹出框 Popover
 
-[文档示例](../../examples/popover.html) · [HTML](../../examples/html/popover.html) · [Vue](../../examples/vue/popover.vue) · [React](../../examples/react/popover.jsx)
+[文档示例](http://localhost:5173/examples/popover.html) · [HTML](../examples/html/popover.html) · [Vue](../examples/vue/popover.vue) · [React](../examples/react/popover.jsx)
 
-### `cv-popover` · `CvPopover`
+### `csdn-popover` · `CsdnPopover`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `v-model` | `boolean` | `false` | 浮层是否显示，也可写 v-model:visible。 |
-| `v-model:visible` | `boolean` | `false` | 双向绑定浮层可见性。单向控制可用 :visible，JS 属性为 popupVisible。 |
+| `v-model:visible` | `boolean` | `false` | 单向传入可见状态时仅由外部控制，点击和悬停不会自动更改。需要自动触发和回写时使用 v-model:visible。 |
 | `title` | `string` | `—` | 标题。 |
 | `content` | `string` | `—` | 浮层内容。 |
 | `trigger` | `hover \| click \| focus \| contextmenu \| string[]` | `hover` | 触发方式。 |
@@ -627,14 +636,14 @@
 
 ## 文字提示 Tooltip
 
-[文档示例](../../examples/tooltip.html) · [HTML](../../examples/html/tooltip.html) · [Vue](../../examples/vue/tooltip.vue) · [React](../../examples/react/tooltip.jsx)
+[文档示例](http://localhost:5173/examples/tooltip.html) · [HTML](../examples/html/tooltip.html) · [Vue](../examples/vue/tooltip.vue) · [React](../examples/react/tooltip.jsx)
 
-### `cv-tooltip` · `CvTooltip`
+### `csdn-tooltip` · `CsdnTooltip`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `v-model` | `boolean` | `false` | 浮层是否显示，也可写 v-model:visible。 |
-| `v-model:visible` | `boolean` | `false` | 双向绑定浮层可见性。单向控制可用 :visible，JS 属性为 popupVisible。 |
+| `v-model:visible` | `boolean` | `false` | 单向传入可见状态时仅由外部控制，点击和悬停不会自动更改。需要自动触发和回写时使用 v-model:visible。 |
 | `title` | `string` | `—` | 标题。 |
 | `content` | `string` | `—` | 浮层内容。 |
 | `trigger` | `hover \| click \| focus \| contextmenu \| string[]` | `hover` | 触发方式。 |

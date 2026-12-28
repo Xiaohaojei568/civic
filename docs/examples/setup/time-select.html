@@ -1,0 +1,9 @@
+<p class="intro">start 和 end 指定时段，step 控制相邻选项的间隔。</p>
+<section data-script="time-select">
+  <h2>固定时间间隔</h2>
+  <template>
+    <csdn-time-select start="08:30" step="00:15" end="11:30" v-model="selected"></csdn-time-select>
+    <output>当前值 <b v-text="selected"></b></output>
+  </template>
+  <script setup src="../scripts/time-select.js"></script>
+</section>

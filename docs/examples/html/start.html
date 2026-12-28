@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>原生 HTML · CSDN UI</title>
+  </head>
+  <body>
+    <csdn-input-number id="qty" min="0" value="3"></csdn-input-number>
+    <csdn-button id="add" type="primary">增加</csdn-button>
+    <output>数量 3</output>
+    <script type="module">
+      import "/csdn-ui/index.js";
+
+      const qty = document.querySelector("#qty");
+      const update = () => {
+        document.querySelector("output").value = "数量 " + qty.value;
+      };
+      qty.addEventListener("change", update);
+      document.querySelector("#add").onclick = () => {
+        qty.value = Number(qty.value) + 1;
+        update();
+      };
+    </script>
+  </body>
+</html>

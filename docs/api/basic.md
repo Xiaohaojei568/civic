@@ -1,23 +1,23 @@
 # 基础组件
 
-> 由 `pnpm run docs` 从 `src/docs/api` 和组件目录生成。请修改源数据后重新生成。
+> 由 `pnpm run docs` 从 `docs/data/api` 和组件目录生成。请修改源数据后重新生成。
 
-[全部 API](README.md) · [开发手册](../DEVELOPMENT.md)
+[全部 API](README.md) · [开发手册](../developer.md)
 
 <a id="button"></a>
 
 ## 按钮 Button
 
-[文档示例](../../examples/button.html) · [HTML](../../examples/html/button.html) · [Vue](../../examples/vue/button.vue) · [React](../../examples/react/button.jsx)
+[文档示例](http://localhost:5173/examples/button.html) · [HTML](../examples/html/button.html) · [Vue](../examples/vue/button.vue) · [React](../examples/react/button.jsx)
 
-### `cv-button` · `CvButton`
+### `csdn-button` · `CsdnButton`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `type` | `primary \| success \| warning \| danger \| info` | `—` | 外观类型，读取后移除宿主上的 type。通过 :type 动态切换，组内可继承。 |
+| `type` | `default \| primary \| success \| warning \| danger \| info \| text` | `—` | 外观类型。default 覆盖组内类型，text 使用链接外观。读取后移除宿主上的 type，原生类型由 native-type 设置。 |
 | `native-type` | `button \| submit \| reset` | `button` | 原生按钮的表单行为，JS 属性为 nativeType。 |
 | `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
-| `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
+| `disabled` | `boolean` | `false` | 默认继承表单或全局配置。显式传入 false 可单独启用该按钮。 |
 | `loading` | `boolean` | `false` | 显示加载指示器并阻止点击。 |
 | `plain` | `boolean` | `false` | 朴素样式。 |
 | `round` | `boolean` | `false` | 胶囊圆角。 |
@@ -28,9 +28,9 @@
 | `link` | `boolean` | `false` | 链接外观。 |
 | `color` | `string` | `—` | CSS 颜色值，例如 #5754d9。 |
 | `dark` | `boolean` | `false` | 深色背景适配。 |
-| `icon` | `string` | `—` | Civic Icons 名称，如 search。 |
+| `icon` | `string` | `—` | CSDN Icons 名称，如 search。 |
 | `loading-icon` | `string` | `—` | 加载时替代默认旋转指示器的图标名。 |
-| `auto-insert-space` | `boolean` | `false` | 自动分隔两个汉字。 |
+| `auto-insert-space` | `boolean` | `false` | 仅在内容为两个汉字组成的纯文本时自动插入间距。 |
 | `autofocus` | `boolean` | `false` | 挂载后请求焦点。 |
 | `aria-label` | `string` | `—` | 纯图标按钮的可访问名称。 |
 | `tag` | `button \| a \| span \| div` | `button` | 内部渲染的元素。 |
@@ -55,10 +55,10 @@
 | 插槽 | 说明 |
 | --- | --- |
 | `默认` | 按钮文本及内容。 |
-| `icon` | 自定义前置图标，优先于 icon。 |
+| `icon` | 自定义前置图标。设置 icon 属性后优先使用该属性。 |
 | `loading` | 加载中的图标或内容。 |
 
-### `cv-button-group` · `CvButtonGroup`
+### `csdn-button-group` · `CsdnButtonGroup`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -68,15 +68,15 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 一组 cv-button，子按钮可覆盖组的类型和尺寸。 |
+| `默认` | 一组 csdn-button，子按钮可覆盖组的类型和尺寸。 |
 
 <a id="border"></a>
 
 ## 边框 Border
 
-[文档示例](../../examples/border.html) · [HTML](../../examples/html/border.html) · [Vue](../../examples/vue/border.vue) · [React](../../examples/react/border.jsx)
+[文档示例](http://localhost:5173/examples/border.html) · [HTML](../examples/html/border.html) · [Vue](../examples/vue/border.vue) · [React](../examples/react/border.jsx)
 
-### `cv-border` · `CvBorder`
+### `csdn-border` · `CsdnBorder`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -93,9 +93,9 @@
 
 ## 色彩 Color
 
-[文档示例](../../examples/color.html) · [HTML](../../examples/html/color.html) · [Vue](../../examples/vue/color.vue) · [React](../../examples/react/color.jsx)
+[文档示例](http://localhost:5173/examples/color.html) · [HTML](../examples/html/color.html) · [Vue](../examples/vue/color.vue) · [React](../examples/react/color.jsx)
 
-### `cv-color` · `CvColor`
+### `csdn-color` · `CsdnColor`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -114,9 +114,9 @@
 
 ## 布局容器 Container
 
-[文档示例](../../examples/container.html) · [HTML](../../examples/html/container.html) · [Vue](../../examples/vue/container.vue) · [React](../../examples/react/container.jsx)
+[文档示例](http://localhost:5173/examples/container.html) · [HTML](../examples/html/container.html) · [Vue](../examples/vue/container.vue) · [React](../examples/react/container.jsx)
 
-### `cv-container` · `CvContainer`
+### `csdn-container` · `CsdnContainer`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -126,7 +126,7 @@
 | --- | --- |
 | `默认` | 放置页头、侧栏、主体、页脚或嵌套容器。 |
 
-### `cv-header` · `CvHeader`
+### `csdn-header` · `CsdnHeader`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -136,7 +136,7 @@
 | --- | --- |
 | `默认` | 子元素或文本。 |
 
-### `cv-footer` · `CvFooter`
+### `csdn-footer` · `CsdnFooter`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -146,7 +146,7 @@
 | --- | --- |
 | `默认` | 子元素或文本。 |
 
-### `cv-aside` · `CvAside`
+### `csdn-aside` · `CsdnAside`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -156,7 +156,7 @@
 | --- | --- |
 | `默认` | 子元素或文本。 |
 
-### `cv-main` · `CvMain`
+### `csdn-main` · `CsdnMain`
 
 | 插槽 | 说明 |
 | --- | --- |
@@ -166,9 +166,9 @@
 
 ## 图标 Icon
 
-[文档示例](../../examples/icon.html) · [HTML](../../examples/html/icon.html) · [Vue](../../examples/vue/icon.vue) · [React](../../examples/react/icon.jsx)
+[文档示例](http://localhost:5173/examples/icon.html) · [HTML](../examples/html/icon.html) · [Vue](../examples/vue/icon.vue) · [React](../examples/react/icon.jsx)
 
-### `cv-icon` · `CvIcon`
+### `csdn-icon` · `CsdnIcon`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -194,43 +194,43 @@
 
 ## 布局 Layout
 
-[文档示例](../../examples/layout.html) · [HTML](../../examples/html/layout.html) · [Vue](../../examples/vue/layout.vue) · [React](../../examples/react/layout.jsx)
+[文档示例](http://localhost:5173/examples/layout.html) · [HTML](../examples/html/layout.html) · [Vue](../examples/vue/layout.vue) · [React](../examples/react/layout.jsx)
 
-### `cv-row` · `CvRow`
+### `csdn-row` · `CsdnRow`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `tag` | `string` | `div` | 内部布局标签，例如 section、ul、div。 |
 | `gutter` | `number` | `0` | 列间距，单位 px。 |
-| `align` | `string` | `center` | 交叉轴对齐方式。 |
+| `align` | `string` | `center` | 交叉轴对齐方式。支持 top、middle、bottom 和 CSS 对齐值。 |
 | `alignment` | `string` | `—` | 优先于 align。 |
 | `justify` | `string` | `flex-start` | 主轴对齐方式。 |
 | `direction` | `horizontal \| vertical` | `horizontal` | 排列方向。 |
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 放置 cv-col，超过 24 栏自动换行。 |
+| `默认` | 放置 csdn-col，超过 24 栏自动换行。 |
 
-### `cv-col` · `CvCol`
+### `csdn-col` · `CsdnCol`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `tag` | `string` | `div` | 内部列标签，例如 li、article、div。 |
 | `push` | `number` | `0` | 向后移动的栏数。 |
 | `pull` | `number` | `0` | 向前移动的栏数。 |
-| `xs` | `number` | `—` | 宽度小于 768px 时占用的栏数。 |
+| `xs` | `number \| { span?, offset?, push?, pull? }` | `—` | 宽度小于 768px 时应用。数值表示所占栏数，设为 0 可隐藏。 |
 | `span` | `number` | `24` | 占用的栏数，范围 0 至 24。 |
-| `sm` | `number` | `—` | 视口宽度达到 768px 后所占栏数，未指定时沿用上一档。 |
-| `md` | `number` | `—` | 视口宽度达到 992px 后所占栏数，未指定时沿用上一档。 |
-| `lg` | `number` | `—` | 视口宽度达到 1200px 后所占栏数，未指定时沿用上一档。 |
-| `xl` | `number` | `—` | 视口宽度达到 1920px 后所占栏数，未指定时沿用上一档。 |
+| `sm` | `number \| { span?, offset?, push?, pull? }` | `—` | 宽度达到 768px 时应用。可指定栏数或单独调整偏移量。 |
+| `md` | `number \| { span?, offset?, push?, pull? }` | `—` | 宽度达到 992px 时应用。可指定栏数或单独调整偏移量。 |
+| `lg` | `number \| { span?, offset?, push?, pull? }` | `—` | 宽度达到 1200px 时应用。可指定栏数或单独调整偏移量。 |
+| `xl` | `number \| { span?, offset?, push?, pull? }` | `—` | 宽度达到 1920px 时应用。可指定栏数或单独调整偏移量。 |
 | `offset` | `number` | `0` | 左侧空出的栏数，范围 0 至 24。 |
 
 | 插槽 | 说明 |
 | --- | --- |
 | `默认` | 子元素或文本。 |
 
-### `cv-layout` · `CvLayout`
+### `csdn-layout` · `CsdnLayout`
 
 | 插槽 | 说明 |
 | --- | --- |
@@ -240,13 +240,13 @@
 
 ## 链接 Link
 
-[文档示例](../../examples/link.html) · [HTML](../../examples/html/link.html) · [Vue](../../examples/vue/link.vue) · [React](../../examples/react/link.jsx)
+[文档示例](http://localhost:5173/examples/link.html) · [HTML](../examples/html/link.html) · [Vue](../examples/vue/link.vue) · [React](../examples/react/link.jsx)
 
-### `cv-link` · `CvLink`
+### `csdn-link` · `CsdnLink`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `href` | `string` | `#` | 目标地址。 |
+| `href` | `string` | `—` | 目标地址。省略时不发生跳转。 |
 | `target` | `string` | `_self` | 打开方式。 |
 | `type` | `primary \| success \| warning \| danger \| info` | `—` | 语义颜色。 |
 | `underline` | `hover \| always \| never` | `hover` | 下划线显示方式。 |
@@ -266,16 +266,16 @@
 
 ## 文本 Text
 
-[文档示例](../../examples/text.html) · [HTML](../../examples/html/text.html) · [Vue](../../examples/vue/text.vue) · [React](../../examples/react/text.jsx)
+[文档示例](http://localhost:5173/examples/text.html) · [HTML](../examples/html/text.html) · [Vue](../examples/vue/text.vue) · [React](../examples/react/text.jsx)
 
-### `cv-text` · `CvText`
+### `csdn-text` · `CsdnText`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `color` | `string` | `—` | CSS 颜色值，例如 #5754d9。 |
 | `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
 | `type` | `primary \| success \| warning \| danger \| info` | `—` | 语义颜色。 |
-| `truncated` | `boolean` | `false` | 超出宽度时单行省略。 |
+| `truncated` | `boolean` | `false` | 超出宽度时单行省略。仅在实际溢出且未指定 title 时提供完整文本提示。 |
 | `line-clamp` | `number` | `—` | 最多显示的行数，设置后启用多行省略。 |
 | `tag` | `string` | `span` | 内部文字标签，如 span、p、strong、em、del、mark。 |
 
@@ -291,15 +291,16 @@
 
 ## 滚动条 Scrollbar
 
-[文档示例](../../examples/scrollbar.html) · [HTML](../../examples/html/scrollbar.html) · [Vue](../../examples/vue/scrollbar.vue) · [React](../../examples/react/scrollbar.jsx)
+[文档示例](http://localhost:5173/examples/scrollbar.html) · [HTML](../examples/html/scrollbar.html) · [Vue](../examples/vue/scrollbar.vue) · [React](../examples/react/scrollbar.jsx)
 
-### `cv-scrollbar` · `CvScrollbar`
+### `csdn-scrollbar` · `CsdnScrollbar`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `id` | `string` | `—` | 同步到滚动内容容器的 ID。 |
 | `tag` | `string` | `div` | 内容标签，如 div、ul、section。 |
 | `native` | `boolean` | `false` | 使用浏览器自带的滚动条。 |
+| `scroll-target` | `HTMLElement` | `—` | 通过 JS 属性 scrollTarget 绑定已有滚动容器，例如 document.scrollingElement。此时只渲染轨道，需自行定位组件并隐藏目标的原生滚动条。传入 null 恢复内部容器。 |
 | `always` | `boolean` | `false` | 有溢出内容时始终显示滚动条。 |
 | `min-size` | `number` | `20` | 滑块最小长度，单位 px。 |
 | `noresize` | `boolean` | `false` | 不自动监听视口或内容尺寸变化。 |
@@ -325,49 +326,50 @@
 | --- | --- | --- |
 | `handleScroll()` | `void` | 手动处理滚动并派发事件。 |
 | `update()` | `void` | 重新计算滑块位置、长度和边缘遮罩。 |
-| `wrapRef` | `HTMLElement` | 只读，原生滚动容器。 |
+| `wrapRef` | `HTMLElement` | 只读，当前滚动容器。设置 scrollTarget 后指向该元素。 |
 | `setScrollTop(px)` | `void` | 设置纵向位置。 |
 | `setScrollLeft(px)` | `void` | 设置横向位置。 |
 | `scrollTo(x, y)` | `void` | 滚动到坐标，也可传入一个 ScrollToOptions 对象。 |
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 滚动内容，视口可通过 ::part(wrap) 访问。 |
+| `默认` | 内部容器的滚动内容。通过 ::part(wrap) 访问视口，::part(track-y)、::part(track-x) 和 ::part(thumb) 设置纵向轨道、横向轨道和滑块的样式。 |
 
 <a id="space"></a>
 
 ## 间距 Space
 
-[文档示例](../../examples/space.html) · [HTML](../../examples/html/space.html) · [Vue](../../examples/vue/space.vue) · [React](../../examples/react/space.jsx)
+[文档示例](http://localhost:5173/examples/space.html) · [HTML](../examples/html/space.html) · [Vue](../examples/vue/space.vue) · [React](../examples/react/space.jsx)
 
-### `cv-space` · `CvSpace`
+### `csdn-space` · `CsdnSpace`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `size` | `number \| [number, number] \| CSS 长度 \| small \| default \| large` | `8px` | 元素间距，数组依次指定水平和垂直距离。三个预设分别为 8、12、16px。 |
 | `direction` | `horizontal \| vertical` | `horizontal` | 排列方向。 |
 | `wrap` | `boolean` | `false` | 允许换行。 |
-| `prefix-cls` | `string` | `cv-space` | 子元素插槽及分隔符的样式类前缀。 |
-| `spacer` | `string \| number` | `—` | 相邻子元素之间的分隔符。 |
+| `prefix-cls` | `string` | `csdn-space` | 子元素插槽及分隔符的样式类前缀。 |
+| `spacer` | `string \| number \| VNode` | `—` | 相邻子元素之间的分隔符。Vue 还可传入渲染节点。 |
 | `class` | `string` | `—` | 容器的附加类名。 |
 | `style` | `string` | `—` | 容器的行内样式。 |
 | `fill` | `boolean` | `false` | 允许子元素伸展填满可用宽度。 |
 | `fill-ratio` | `number` | `100` | 子元素的起始占比。 |
-| `align` | `string` | `center` | 交叉轴对齐方式。 |
+| `align` | `string` | `center` | 交叉轴对齐方式。支持 top、middle、bottom 和 CSS 对齐值。 |
 | `alignment` | `string` | `—` | 优先于 align。 |
 | `justify` | `string` | `flex-start` | 主轴对齐方式。 |
 
 | 插槽 | 说明 |
 | --- | --- |
 | `默认` | 子元素或文本。 |
+| `spacer` | Vue 分隔符模板，index 从 0 开始。 |
 
 <a id="splitter"></a>
 
 ## 分隔面板 Splitter
 
-[文档示例](../../examples/splitter.html) · [HTML](../../examples/html/splitter.html) · [Vue](../../examples/vue/splitter.vue) · [React](../../examples/react/splitter.jsx)
+[文档示例](http://localhost:5173/examples/splitter.html) · [HTML](../examples/html/splitter.html) · [Vue](../examples/vue/splitter.vue) · [React](../examples/react/splitter.jsx)
 
-### `cv-splitter` · `CvSplitter`
+### `csdn-splitter` · `CsdnSplitter`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -389,9 +391,9 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 两个或更多 cv-splitter-panel。 |
+| `默认` | 两个或更多 csdn-splitter-panel。 |
 
-### `cv-splitter-panel` · `CvSplitterPanel`
+### `csdn-splitter-panel` · `CsdnSplitterPanel`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -419,9 +421,9 @@
 
 ## 排版 Typography
 
-[文档示例](../../examples/typography.html) · [HTML](../../examples/html/typography.html) · [Vue](../../examples/vue/typography.vue) · [React](../../examples/react/typography.jsx)
+[文档示例](http://localhost:5173/examples/typography.html) · [HTML](../examples/html/typography.html) · [Vue](../examples/vue/typography.vue) · [React](../examples/react/typography.jsx)
 
-### `cv-typography` · `CvTypography`
+### `csdn-typography` · `CsdnTypography`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |

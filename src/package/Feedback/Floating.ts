@@ -1,6 +1,8 @@
 import { unsafeHTML } from "lit-html/directives/unsafe-html.js";
-import { CvElement, define, html, nothing } from "../../utils/CvElement";
-import { placePanel } from "../../utils/position";
+import { CsdnElement, define, html, nothing } from "../../utils/CsdnElement";
+import { panelDestination, placePanel } from "../../utils/position";
+import { closeLayer, isTopLayer, openLayer } from "./layers";
+import { localeOrigins } from "../../utils/locale";
 import { renderIcon } from "../../icons/lit";
 import styles from "./Feedback.css?inline";
 
@@ -15,9 +17,10 @@ type PopperOptions = {
   onFirstUpdate?: (state: { placement: string; elements: { popper: HTMLElement; reference: Reference } }) => void;
 };
 
-class Floating extends CvElement {
+class Floating extends CsdnElement {
   protected styles = this.css(styles);
   private shown = false;
+  private requestedVisible?: boolean;
   private timer?: number;
   private autoTimer?: number;
   private resize?: ResizeObserver;
@@ -51,12 +54,13 @@ class Floating extends CvElement {
     return this.str("persistent", String(!this.tip && !this.confirm)) !== "false";
   }
   private get confirm() {
-    return this.localName === "cv-popconfirm";
+    return this.localName === "csdn-popconfirm";
   }
   private get tip() {
-    return this.localName === "cv-tooltip";
+    return this.localName === "csdn-tooltip";
   }
   private uses(trigger: string) {
+    if (this.controlledVisible !== undefined) return false;
     const value = this.read("trigger", this.confirm ? "click" : "hover");
     return Array.isArray(value) ? value.includes(trigger) : value === trigger;
   }
@@ -66,6 +70,17 @@ class Floating extends CvElement {
   set popupVisible(show: boolean) {
     this.toggle(show);
   }
+  get controlledVisible(): boolean | undefined {
+    return this.requestedVisible ?? (!this.confirm && this.hasAttribute("visible") ? this.has("visible") : undefined);
+  }
+  set controlledVisible(value: boolean | undefined) {
+    if (this.requestedVisible !== value) {
+      window.clearTimeout(this.timer);
+      window.clearTimeout(this.autoTimer);
+    }
+    this.requestedVisible = value;
+    if (value !== undefined) this.toggle(value);
+  }
   get popperRef() {
     return this.panel;
   }
@@ -74,13 +89,15 @@ class Floating extends CvElement {
   }
   isFocusInsideContent() {
     const panel = this.panel;
-    return !!panel && (panel.matches(":focus-within") || this.portal?.host.contains(document.activeElement) ||
+    const root = (this.portal?.host ?? this).getRootNode() as Document | ShadowRoot;
+    const active = root.activeElement;
+    return !!panel && (panel.matches(":focus-within") || this.portal?.host.contains(active) ||
       !!Array.from(panel.querySelectorAll("slot")).some(slot =>
-        slot.assignedElements({ flatten: true }).some(el => el.contains(document.activeElement))));
+        slot.assignedElements({ flatten: true }).some(el => el.contains(active))));
   }
   private focusTarget() {
-    const target = this.target === this ? this.querySelector<HTMLElement>('[slot="reference"]') ?? this.firstElementChild : this.target;
-    const selector = "button:enabled, input:enabled, a[href], [tabindex], cv-button";
+    const target = this.target === this ? this.querySelector<HTMLElement>(':scope > [slot="reference"]') ?? this.firstElementChild : this.target;
+    const selector = "button:enabled, input:enabled, a[href], [tabindex], csdn-button";
     return target instanceof HTMLElement && target.matches(selector) ? target : target?.querySelector<HTMLElement>(selector);
   }
   focus(options?: FocusOptions) {
@@ -95,7 +112,7 @@ class Floating extends CvElement {
   show(event?: Event) { this.toggle(true, event); }
   hide(event?: Event) { this.toggle(false, event); }
   private request(show: boolean, event?: Event) {
-    clearTimeout(this.timer);
+    window.clearTimeout(this.timer);
     const delay = show
       ? this.num("show-after", 0)
       : this.num("hide-after", 200);
@@ -104,14 +121,15 @@ class Floating extends CvElement {
     else this.toggle(show, event);
   }
   private toggle(show: boolean, event?: Event) {
-    clearTimeout(this.timer);
+    window.clearTimeout(this.timer);
+    if (this.controlledVisible !== undefined && !this.disabled && show !== this.controlledVisible) return;
     if ((show && this.disabled) || show === this.shown) return;
-    clearTimeout(this.autoTimer);
+    window.clearTimeout(this.autoTimer);
     this.emit(show ? "before-show" : "before-hide", event);
     this.emit(show ? "before-enter" : "before-leave", event);
     this.motion?.cancel();
     this.motion = undefined;
-    if (!show && this.isFocusInsideContent() && event?.type !== "pointerdown") {
+    if (!show && isTopLayer(this) && this.isFocusInsideContent() && event?.type !== "pointerdown") {
       this.restoringFocus = true;
       this.focus({ preventScroll: true });
       this.restoringFocus = false;
@@ -121,7 +139,10 @@ class Floating extends CvElement {
     if (show) {
       this.refresh();
       this.mountPanel();
-    } else this.resize?.disconnect();
+    } else {
+      closeLayer(this);
+      this.resize?.disconnect();
+    }
     const transition = this.str("transition");
     const panel = this.panel;
     if (panel && transition && transition !== "none" && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
@@ -143,8 +164,11 @@ class Floating extends CvElement {
     this.emit(show ? "show" : "hide", event);
   }
   protected changed(name: string) {
-    if (name === "visible") this.toggle(this.has("visible"));
-    if (name === "disabled" && this.disabled) this.hide();
+    if (name === "visible") this.toggle(this.controlledVisible ?? this.has("visible"));
+    if (name === "disabled") {
+      if (this.disabled) this.hide();
+      else if (this.controlledVisible) this.show();
+    }
     if (this.events && (name === "virtual-ref" || name === "virtual-triggering")) {
       this.bindTrigger();
       if (this.shown) this.mountPanel();
@@ -165,6 +189,7 @@ class Floating extends CvElement {
     if (target && this.str("teleported") !== "false") {
       if (typeof target !== "string") container = target;
       else try { container = document.querySelector(target); } catch { container = null; }
+      if (container) container = panelDestination(this.target, container);
     }
     if (this.portal && this.portal.host.parentElement === container) return;
     this.portal?.restore();
@@ -172,7 +197,8 @@ class Floating extends CvElement {
     if (!panel || !container?.isConnected || this.contains(container)) return;
     // 独立的 Shadow Root 保留浮层样式和插槽。移动真实节点，保留输入值、焦点和事件监听器。
     const host = document.createElement("span");
-    host.dataset.cvFloating = this.localName;
+    localeOrigins.set(host, this);
+    host.dataset.csdnFloating = this.localName;
     host.style.display = "contents";
     this.copyTheme(host);
     const root = host.attachShadow({ mode: "open" });
@@ -182,7 +208,7 @@ class Floating extends CvElement {
     const slots = Array.from(panel.querySelectorAll("slot")).flatMap(s => s.assignedNodes());
     const anchors = new Map<Node, Comment>();
     for (const node of [panel, ...slots]) {
-      const marker = document.createComment("cv-floating");
+      const marker = document.createComment("csdn-floating");
       node.parentNode?.insertBefore(marker, node);
       anchors.set(node, marker);
     }
@@ -194,6 +220,7 @@ class Floating extends CvElement {
         if (node.parentNode === root || node.parentNode === host) marker.replaceWith(node);
         else marker.remove();
       }
+      localeOrigins.delete(host);
       host.remove();
       this.portal = undefined;
     }};
@@ -208,6 +235,7 @@ class Floating extends CvElement {
     this.attachPanel();
     const el = this.panel;
     if (!el?.isConnected || !this.shown) return;
+    openLayer(this, event => this.hide(event), { outside: this.outside });
     if (el.hasAttribute("popover")) el.showPopover?.();
     this.resize?.disconnect();
     this.resize = new ResizeObserver(this.updatePopper);
@@ -217,9 +245,10 @@ class Floating extends CvElement {
     this.popperOptions.onFirstUpdate?.({
       placement: el.dataset.side ?? "bottom", elements: { popper: el, reference: this.reference },
     });
-    clearTimeout(this.autoTimer);
+    window.clearTimeout(this.autoTimer);
     const auto = this.num("auto-close", 0);
-    if (auto > 0) this.autoTimer = window.setTimeout(() => this.hide(), auto);
+    if (auto > 0 && this.controlledVisible === undefined)
+      this.autoTimer = window.setTimeout(() => this.hide(), auto);
   }
   updatePopper = () => {
     const el = this.panel;
@@ -253,25 +282,23 @@ class Floating extends CvElement {
       el.style.setProperty(arrow, parseFloat(el.style.getPropertyValue(arrow)) - shift + "px");
     }
   };
+  private outside = (event: PointerEvent) => {
+    if (this.uses("hover") || this.controlledVisible !== undefined) return;
+    const path = event.composedPath();
+    if (!path.includes(this) && !path.includes(this.target) &&
+        !(this.portal && path.includes(this.portal.host))) this.hide(event);
+  };
   connectedCallback() {
     super.connectedCallback();
     if (this.shown) this.mountPanel();
     this.bindTrigger();
     const opts = { signal: this.signal };
-    document.addEventListener("pointerdown", (e) => {
-      const path = e.composedPath();
-      if (!path.includes(this) && !path.includes(this.target) &&
-          !(this.portal && path.includes(this.portal.host))) this.hide(e);
-    }, opts);
-    this.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") this.hide(e);
-    }, opts);
     window.addEventListener("scroll", this.updatePopper, { ...opts, capture: true });
     window.addEventListener("resize", this.updatePopper, opts);
   }
   private bindTrigger() {
     this.events?.abort();
-    clearTimeout(this.timer);
+    window.clearTimeout(this.timer);
     this.events = new AbortController();
     const opts = { signal: this.events.signal };
     const target = this.target;
@@ -291,7 +318,7 @@ class Floating extends CvElement {
         if (!this.uses("hover") || this.disabled) return;
         if (this.has("focus-on-target")) {
           const focus = target === this
-            ? this.querySelector<HTMLElement>('[slot="reference"]') ?? this.firstElementChild
+            ? this.querySelector<HTMLElement>(':scope > [slot="reference"]') ?? this.firstElementChild
             : target;
           if (focus instanceof HTMLElement) focus.focus({ preventScroll: true });
         }
@@ -321,8 +348,8 @@ class Floating extends CvElement {
     target.addEventListener(
       "keydown",
       (e) => {
-        if (inPanel(e)) return;
-        if (e.key === "Escape") return this.hide(e);
+        if (e.key === "Escape" || e.isComposing || e.defaultPrevented || inPanel(e) ||
+            this.controlledVisible !== undefined || this.disabled) return;
         const keys = this.read("trigger-keys", ["Enter", "Space", "NumpadEnter"]);
         if (Array.isArray(keys) && (keys.includes(e.code) || keys.includes(e.key))) {
           e.preventDefault();
@@ -337,10 +364,11 @@ class Floating extends CvElement {
         !this.isFocusInsideContent()) this.request(false);
   });
   disconnectedCallback() {
+    closeLayer(this);
     this.events?.abort();
     this.events = undefined;
-    clearTimeout(this.autoTimer);
-    clearTimeout(this.timer);
+    window.clearTimeout(this.autoTimer);
+    window.clearTimeout(this.timer);
     this.resize?.disconnect();
     this.motion?.cancel();
     this.motion = undefined;
@@ -349,6 +377,8 @@ class Floating extends CvElement {
     super.disconnectedCallback();
   }
   private action(which: string, event: MouseEvent) {
+    // 关闭后面板可能已移除，避免同次点击又在触发器上打开它。
+    event?.stopPropagation();
     this.emit(which, event);
     this.hide(event);
   }
@@ -359,7 +389,7 @@ class Floating extends CvElement {
     const custom = this.popperStyle;
     const style = typeof custom === "string" ? custom : Object.assign(document.createElement("span").style, custom).cssText;
     const content = this.has("raw-content") ? unsafeHTML(raw) : raw;
-    const separate = popover && (this.has("virtual-triggering") || this.querySelector('[slot="reference"]'));
+    const separate = popover && (this.has("virtual-triggering") || this.querySelector(':scope > [slot="reference"]'));
     return html`<span class="trigger" aria-expanded=${this.shown}>
       <slot name="reference">${separate ? nothing : html`<slot></slot>`}</slot>
     </span>
@@ -373,27 +403,30 @@ class Floating extends CvElement {
         role=${this.tip ? "tooltip" : "dialog"} aria-label=${this.str("aria-label") || nothing}
         class="floating ${this.tip ? "tip" : ""} ${this.str("popper-class")}"
         style="width:${/^\d+(\.\d+)?$/.test(width) ? width + "px" : width};${style}"
-        @keydown=${(e: KeyboardEvent) => { if (e.key === "Escape") this.hide(e); }}
         @focusout=${this.checkFocus}
         @mouseleave=${() => {
           if ((this.portal || this.target !== this) && this.uses("hover")) this.request(false);
         }}
         @mouseenter=${() => {
-          if (this.str("enterable") !== "false") clearTimeout(this.timer);
+          if (this.str("enterable") !== "false") window.clearTimeout(this.timer);
         }}>
       ${this.str("show-arrow") !== "false" ? html`<i class="arrow"></i>` : nothing}
-      ${this.confirm && !this.has("hide-icon") ? html`<span class="confirm-icon" style="color:${this.str("icon-color", "var(--cv-color-warning)")}">${renderIcon(this.str("icon", "warning"))}</span>` : nothing}
+      ${this.confirm && !this.has("hide-icon") ? html`<span class="confirm-icon" style="color:${this.str("icon-color", "var(--csdn-color-warning)")}">${renderIcon(this.str("icon", "warning"))}</span>` : nothing}
       ${this.title ? html`<strong>${this.title}</strong>` : nothing}
       <slot name="content">${separate ? html`<slot>${content}</slot>` : content}</slot>
       ${
         this.confirm
-          ? html`<footer><slot name="actions">
+          ? html`<footer>${this.scopedSlot("actions", {
+            confirm: (event: MouseEvent) => this.action("confirm", event),
+            cancel: (event: MouseEvent) => this.action("cancel", event),
+          }, html`<slot name="actions">
           ${["cancel", "confirm"].map(
             (action, i) => html`<button type="button"
-              class="btn ${this.str(action + "-button-type", i ? "primary" : "")}"
-              @click=${(e: MouseEvent) => this.action(action, e)}>${this.str(action + "-button-text", i ? "确定" : "取消")}</button>`,
+              class="btn ${this.str(action + "-button-type", i ? "primary" : "text")}"
+              @click=${(e: MouseEvent) => this.action(action, e)}>${this.str(action + "-button-text",
+                i ? this.t("popconfirm.confirmButtonText", "确定") : this.t("popconfirm.cancelButtonText", "取消"))}</button>`,
           )}
-      </slot></footer>`
+      </slot>`)}</footer>`
           : nothing
       }
     </section>`
@@ -409,8 +442,8 @@ for (const tag of ["popover", "tooltip", "popconfirm"])
   );
 declare global {
   interface HTMLElementTagNameMap {
-    "cv-popover": Floating;
-    "cv-tooltip": Floating;
-    "cv-popconfirm": Floating;
+    "csdn-popover": Floating;
+    "csdn-tooltip": Floating;
+    "csdn-popconfirm": Floating;
   }
 }

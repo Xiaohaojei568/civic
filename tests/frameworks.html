@@ -18,7 +18,7 @@
   <progress></progress>
   <pre>准备中</pre>
   <script type="module">
-    import {checkUsage, checkGuide} from "./usage.js";
+    import {checkUsage, checkGuide, waitFor} from "./usage.js";
     const tick = () => new Promise((r) => setTimeout(r, 20));
     const status = document.querySelector("pre");
     const progress = document.querySelector("progress");
@@ -42,7 +42,8 @@
     for (const mode of ["vue", "react"]) {
       const home = await load("/?framework=" + mode);
       const doc = home.contentDocument;
-      const links = [...doc.querySelectorAll("article > a:first-child")];
+      await waitFor(() => doc.querySelector("#catalog article a")?.search === "?framework=" + mode);
+      const links = [...doc.querySelectorAll("#catalog article > a:first-child")];
       if (links.length !== 82 || links.some((link) => link.search !== "?framework=" + mode))
         failed.push(mode + " 目录链接");
       for (const link of links) queue.push([mode, link.pathname.split("/").pop().slice(0, -5)]);
@@ -50,7 +51,7 @@
       for (const width of [390, 760, 1024, 1440]) {
         home.style.width = width + "px";
         if (doc.documentElement.scrollWidth > width + 2) failed.push(mode + " 首页宽度 " + width);
-        for (const entry of doc.querySelectorAll("article")) {
+        for (const entry of doc.querySelectorAll("#catalog article")) {
           const api = entry.querySelector(".api-link").getBoundingClientRect();
           const label = entry.querySelector("b").getBoundingClientRect();
           if (label.right > api.left + 1 && label.top < api.bottom && label.bottom > api.top) {
@@ -72,6 +73,43 @@
       }
     }
     progress.max = queue.length;
+    // 连续切换框架及组件时，浏览器应保留当前文档，仅替换示例和目录。
+    async function checkNavigation(frame) {
+      const doc = frame.contentDocument;
+      const sample = () => doc.querySelector(".combined-examples .stage");
+      const sidebar = slug => doc.querySelector('#VPSidebarNav a[href="/examples/' + slug + '.html"]');
+      async function ready(slug, mode) {
+        const element = "csdn-" + slug;
+        const source = mode === "html" ? "<script setup>" : 'from "csdn-ui/' + mode + '"';
+        assert(await waitFor(() =>
+          doc.documentElement.dataset.ready &&
+          sample()?.querySelector(element)?.shadowRoot &&
+          doc.querySelector(".combined-examples .snippet")?.textContent.includes(source)
+        ), slug + " " + mode + " 挂载超时");
+        assert(frame.contentDocument === doc, "页面发生了整页刷新");
+        assert(doc.location.search === (mode === "html" ? "" : "?framework=" + mode), "环境未保留");
+        assert(sidebar(slug)?.closest(".VPSidebarItem")?.classList.contains("is-active"), "侧栏选中 " + slug);
+        const links = [...doc.querySelectorAll(".VPDocAsideOutline a.outline-link")];
+        assert(links.length && links.every(a => doc.getElementById(decodeURIComponent(a.hash.slice(1)))), "切换后目录锚点失效");
+      }
+      function select(mode) {
+        const buttons = [...doc.querySelectorAll(".environment .framework-picker button")];
+        buttons.find(button => button.textContent.trim().toLowerCase() === mode).click();
+      }
+      await ready("button", "html");
+      select("vue");
+      await ready("button", "vue");
+      const previous = sample();
+      sidebar("form").click();
+      await ready("form", "vue");
+      assert(!previous.isConnected, "切换页面后残留按钮示例");
+      for (const mode of ["react", "html"]) {
+        select(mode);
+        await ready("form", mode);
+        sample().querySelector("csdn-button").shadowRoot.querySelector("button").click();
+        assert(await waitFor(() => sample().querySelector("csdn-input")?.hasAttribute("invalid")), mode + " 表单未响应");
+      }
+    }
     async function run(mode, slug, doc) {
       const prefix = mode === "html" ? "body " : ".stage ";
       const q = (s) => doc.querySelector(prefix + s);
@@ -82,77 +120,106 @@
       };
       const output = () => q("output")?.textContent.trim();
       if (mode !== "html") {
-        for (let i = 0; i < 400 && !doc.documentElement.dataset.ready; i++) await tick();
-        assert(doc.documentElement.dataset.ready, "挂载超时");
+        assert(await waitFor(() => doc.documentElement.dataset.ready), "挂载超时");
       }
       if (!packaged) {
-        assert(doc.querySelector(".snippet")?.textContent.includes("civicui/" + mode), "源码入口");
+        const source = slug === "start" ? ".starter-example .snippet" : ".combined-examples .snippet";
+        assert(doc.querySelector(source)?.textContent.includes("csdn-ui/" + mode), "源码入口");
         assert(doc.querySelectorAll(".stage").length === 1, "挂载数量");
-        if (slug === "start") checkGuide(doc, mode, assert);
+        if (slug === "start") await checkGuide(doc, mode, assert, tick);
         else {
           assert(doc.querySelector("#api tbody tr"), "缺少 API");
           await checkUsage(doc,slug,mode,assert,tick);
         }
       }
       const tag = slug === "layout" ? "row" : slug === "start" ? "input-number" : slug;
-      const main = q("cv-" + tag);
+      const main = q("csdn-" + tag);
       assert(main?.shadowRoot, "主组件未挂载 " + tag);
       for (const el of doc.querySelectorAll(prefix + "*")) {
-        if (el.localName.startsWith("cv-") && doc.defaultView.customElements.get(el.localName))
+        if (el.localName.startsWith("csdn-") && doc.defaultView.customElements.get(el.localName))
           assert(el.shadowRoot, "未挂载 " + el.localName);
       }
       switch (slug) {
-        case "start":
-          await click("cv-button", "button");
+        case "config-provider": {
+          const locales = q("csdn-segmented").shadowRoot.querySelectorAll('[role="radio"]');
+          locales[1].click();
+          assert(await waitFor(() => inner("csdn-input", "input").placeholder === "Please input"), "切换到英文");
+          locales[0].click();
+          assert(await waitFor(() => inner("csdn-input", "input").placeholder === "请输入"), "恢复默认中文");
+          break;
+        }
+        case "upload": {
+          const w = doc.defaultView;
+          const file = new w.File(['<svg xmlns="http://www.w3.org/2000/svg"/>'], "avatar.svg", { type: "image/svg+xml" });
+          main.handleStart(file);
+          assert(await waitFor(() => inner("csdn-upload", "li button") && output()?.includes("1")), "文件列表回写");
+          assert(main.fileList[0].raw === file && main.fileList[0].status === "ready", "文件对象与状态");
+          if (mode !== "html") assert(main.shadowRoot.querySelector("li").textContent.includes("1. avatar.svg"), "自定义文件行");
+          await click("csdn-upload", "li button");
+          assert(await waitFor(() => main.fileList.length === 0 && output()?.includes("0")), "移除文件并清空模板");
+          break;
+        }
+        case "start": {
+          const host = q("csdn-button");
+          const button = inner("csdn-button", "button");
+          const css = () => doc.defaultView.getComputedStyle(button);
+          assert(css().getPropertyValue("--csdn-component-size").trim() === "36px", "默认主题变量");
+          const oldColor = css().backgroundColor;
+          host.style.setProperty("--csdn-color-primary", "rgb(48, 66, 100)");
+          assert(css().getPropertyValue("--csdn-color-primary").trim() === "rgb(48, 66, 100)", "局部覆盖主题");
+          host.style.removeProperty("--csdn-color-primary");
+          assert(oldColor !== "rgba(0, 0, 0, 0)", "默认按钮背景");
+          await click("csdn-button", "button");
           assert(output().includes(4), "点击增加");
           break;
+        }
         case "date-picker": {
-          await click("cv-date-picker", ".trigger");
-          await click("cv-date-picker", '[aria-label="2026-05-06"]');
+          await click("csdn-date-picker", ".trigger");
+          await click("csdn-date-picker", '[aria-label="2026-05-06"]');
           assert(main.value==="2026-05-06", "日期回写");
           break;
         }
         case "input-number":
-          await click("cv-input-number", "button:last-of-type");
+          await click("csdn-input-number", "button:last-of-type");
           assert(output().includes(4), "数字回写");
           break;
         case "input": {
-          const el = inner("cv-input", "input");
-          el.value = "Civic";
+          const el = inner("csdn-input", "input");
+          el.value = "CSDN";
           el.dispatchEvent(new Event("input"));
           await tick();
-          assert(output().includes("Civic"), "输入同步");
+          assert(output().includes("CSDN"), "输入同步");
           break;
         }
         case "button":
-          await click("cv-segmented", "button:nth-child(2)");
+          await click("csdn-segmented", "button:nth-child(2)");
           assert(main.type === "success" && main.ref.type === "button", "类型");
-          await click("cv-switch", "button");
+          await click("csdn-switch", "button");
           assert(main.loading, "loading");
           break;
         case "pagination":
-          await click("cv-pagination", '[aria-label="下一页"]');
+          await click("csdn-pagination", '[aria-label="下一页"]');
           assert(output().includes(4), "具名回写");
           break;
         case "tree":
-          await click("cv-tree", "input");
+          await click("csdn-tree", "input");
           assert(main.getCheckedKeys().length === 3 && output().includes(11), "树勾选");
           main.shadowRoot.querySelectorAll("input")[1].click();
           await tick();
-          assert(inner("cv-tree", "input").indeterminate && main.getHalfCheckedKeys().includes(1), "父节点半选回写");
+          assert(inner("csdn-tree", "input").indeterminate && main.getHalfCheckedKeys().includes(1), "父节点半选回写");
           break;
         case "table":
         case "table-v2":
-          await click("cv-" + tag, "tbody input");
-          assert(output().includes(1) && inner("cv-" + tag, "tbody input").checked, "表格行选择");
+          await click("csdn-" + tag, "tbody input");
+          assert(output().includes(1) && inner("csdn-" + tag, "tbody input").checked, "表格行选择");
           break;
         case "switch":
-          await click("cv-switch", "button");
+          await click("csdn-switch", "button");
           assert(output().includes("false"), "开关");
           break;
         case "message":
         case "notification":
-          await click("cv-button", "button");
+          await click("csdn-button", "button");
           assert(main.popupVisible, "打开");
           main.close();
           await tick();
@@ -161,31 +228,31 @@
         case "dialog":
         case "drawer":
         case "message-box":
-          await click("cv-button", "button");
-          assert(inner("cv-" + tag, "dialog").open, "弹层打开");
+          await click("csdn-button", "button");
+          assert(inner("csdn-" + tag, "dialog").open, "弹层打开");
           main.close();
           await tick();
           assert(!main.open, "弹层关闭");
           break;
         case "form":
-          await click("cv-button", "button");
-          assert(q("cv-input").hasAttribute("invalid"), "必填");
+          await click("csdn-button", "button");
+          assert(q("csdn-input").hasAttribute("invalid"), "必填");
           break;
         case "tabs":
-          await click("cv-tabs", "[role=tab]:nth-child(2)");
+          await click("csdn-tabs", "[role=tab]:nth-child(2)");
           assert(main.value === "security", "标签页");
           break;
         case "radio":
-          await click("cv-radio-group", "input");
+          await click("csdn-radio-group", "input");
           assert(output().includes("week"), "单选");
           break;
         case "select":
-          await click("cv-select", "button");
-          await click("cv-select", ".item");
+          await click("csdn-select", "button");
+          await click("csdn-select", ".item");
           assert(main.value === "design", "选择器");
           break;
         case "slider": {
-          const item = inner("cv-slider", "input");
+          const item = inner("csdn-slider", "input");
           item.value = "45";
           item.dispatchEvent(new Event("input"));
           await tick();
@@ -196,20 +263,20 @@
           assert(main.querySelector('[slot="footer"]'), "具名插槽");
           break;
         case "tour":
-          q("cv-button:nth-of-type(3)").click();
+          q("csdn-button:nth-of-type(3)").click();
           await tick();
-          assert(inner("cv-tour", ".tour"), "引导");
+          assert(inner("csdn-tour", ".tour"), "引导");
           break;
         case "steps":
-          await click("cv-button", "button");
+          await click("csdn-button", "button");
           assert(main.getAttribute("active") === "2", "步骤");
           break;
         case "rate":
-          await click("cv-rate", "button:nth-of-type(4)");
-          assert(q("cv-rate[disabled]").value === 4, "评分");
+          await click("csdn-rate", "button:nth-of-type(4)");
+          assert(q("csdn-rate[disabled]").value === 4, "评分");
           break;
         case "checkbox":
-          await click("cv-checkbox-group", "input");
+          await click("csdn-checkbox-group", "input");
           assert(!output().includes("设计"), "多选");
           break;
         case "progress":
@@ -234,9 +301,17 @@
         const frame = await load(path);
         try {
           await run(mode, slug, frame.contentDocument);
+          if (!packaged && slug === "button" && mode === "vue") {
+            const navigation = await load("/examples/button.html");
+            try {
+              await checkNavigation(navigation);
+            } finally {
+              navigation.remove();
+            }
+          }
           if (guide) {
             const registry = frame.contentWindow.customElements;
-            for (const tag of ["cv-input", "cv-table", "cv-dialog", "cv-tree", "cv-select"])
+            for (const tag of ["csdn-input", "csdn-table", "csdn-dialog", "csdn-tree", "csdn-select"])
               assert(!!registry.get(tag) === guide.endsWith("-full"), tag + " 注册范围");
           }
         } catch (error) {

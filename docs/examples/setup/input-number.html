@@ -1,0 +1,11 @@
+<p class="intro">用 min、max 限制范围，step 设置步长，precision 指定保留的小数位。</p>
+<section data-script="input-number">
+  <h2>计数与精度</h2>
+  <template>
+    <csdn-input-number min="1" max="10" v-model="qty"></csdn-input-number>
+    <csdn-input-number v-model="price" step="0.25" precision="2"></csdn-input-number>
+    <output>数量 <b v-text="qty"></b></output>
+    <output>单价 <b v-text="price"></b></output>
+  </template>
+  <script setup src="../scripts/input-number.js"></script>
+</section>

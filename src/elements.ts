@@ -13,6 +13,7 @@ import "./package/Form/Form";
 import "./package/Form/Upload";
 import "./package/Data/Display";
 import "./package/Data/Table";
+export type { ColumnScope, ColumnHeaderScope, ColumnFilterScope } from "./utils/columnSlots";
 import "./package/Data/Tree";
 import "./package/Data/Panels";
 import "./package/Navigation/Navigation";

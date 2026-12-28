@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>多选框 Checkbox · CSDN UI</title>
+    <link rel="stylesheet" href="/csdn-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <csdn-checkbox v-model="send">发送邮件</csdn-checkbox>
+    <csdn-checkbox-group v-model="teams" max="2">
+      <csdn-checkbox value="设计">设计</csdn-checkbox>
+      <csdn-checkbox value="研发">研发</csdn-checkbox>
+      <csdn-checkbox value="测试">测试</csdn-checkbox>
+    </csdn-checkbox-group>
+    <output>
+      已选
+      <b v-text="teams"></b>
+    </output>
+    <script type="module">
+      import { bindModel } from "/csdn-ui/index.js";
+      bindModel(document, {
+        send: true,
+        teams: ["设计"],
+      });
+    </script>
+  </body>
+</html>

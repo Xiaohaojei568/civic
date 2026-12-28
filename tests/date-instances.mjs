@@ -2,7 +2,7 @@ export async function testDates(assert) {
   const fixture = document.createElement("section");
   document.body.append(fixture);
   const mount = (name, attrs, value) => {
-    const el = document.createElement("cv-" + name);
+    const el = document.createElement("csdn-" + name);
     for (const [key, attr] of Object.entries(attrs)) el.setAttribute(key, attr);
     el.value = value;
     fixture.append(el);
@@ -53,6 +53,22 @@ export async function testDates(assert) {
       assert.deepEqual(picker.value, [first, last]);
     }
     const date = mount("date-picker", { format: "YYYY年M月D日" }, new Date(2026, 4, 12));
+    for (const name of ["date-picker", "date-picker-panel"]) {
+      const period = mount(name, { type: "month" }, "2026-05");
+      period.disabledDate = day => day < new Date(2026, 4, 15);
+      period.handleOpen();
+      assert(button(period.shadowRoot, "2026-04").disabled);
+      const may = button(period.shadowRoot, "2026-05");
+      assert.equal(may.disabled, false, "月份内还有可选日");
+      may.click();
+      assert.equal(period.value, "2026-05");
+    }
+    for (const [name, value] of [["time-picker", "13:25"], ["datetime-picker", "2026-05-12T13:25"]]) {
+      const hour = mount(name, { "time-format": "hh:mm A" }, value);
+      hour.handleOpen();
+      assert.equal(hour.shadowRoot.querySelector(".time-list .active").textContent, "01 PM");
+      hour.handleClose();
+    }
     date.handleOpen();
     button(date.shadowRoot, "2026-05-16").click();
     assert.equal(date.value.getDate(), 16);
@@ -89,6 +105,13 @@ export async function testDates(assert) {
     assert.equal(clock.value, "09:30");
     clock.setAttribute("save-on-blur", "false");
     clock.focus();
+    const entry = clock.shadowRoot.querySelector("input");
+    entry.value = "15:30";
+    entry.dispatchEvent(new Event("change"));
+    assert.equal(clock.value, "09:30");
+    clock.blur();
+    assert.equal(entry.value, "09:30");
+    clock.focus();
     clock.shadowRoot.querySelectorAll(".time-list button")[10].click();
     clock.blur();
     assert.equal(clock.value, "09:30");
@@ -97,6 +120,31 @@ export async function testDates(assert) {
     clock.shadowRoot.querySelectorAll(".time-list button")[10].click();
     clock.blur();
     assert.equal(clock.value, "10:30");
+    clock.focus();
+    clock.shadowRoot.querySelectorAll(".time-list button")[12].click();
+    assert.equal(entry.value, "12:30");
+    entry.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter" }));
+    assert.equal(clock.value, "12:30");
+    const pending = mount("time-picker", { "save-on-blur": "false" }, "");
+    pending.focus();
+    const manual = pending.shadowRoot.querySelector("input");
+    manual.value = "16:20";
+    manual.dispatchEvent(new Event("change"));
+    pending.blur();
+    assert.equal(manual.value, "");
+    assert.equal(pending.value, "");
+    const keyboard = mount("date-picker-panel", {}, "2024-01-31");
+    const grid = keyboard.shadowRoot;
+    button(grid, "2024-01-31").focus();
+    const press = (key, shiftKey = false) => {
+      grid.activeElement.dispatchEvent(new window.KeyboardEvent("keydown", { key, shiftKey, bubbles: true }));
+      return grid.activeElement?.dataset.day;
+    };
+    assert.equal(press("PageDown"), "2024-02-29");
+    assert.equal(press("Home"), "2024-02-26");
+    assert.equal(press("End"), "2024-03-03");
+    assert.equal(press("PageUp", true), "2023-03-03");
+    assert.equal(keyboard.value, "2024-01-31", "键盘浏览不提交日期");
     const calendar = mount("calendar", { "controller-type": "select" }, new Date(2026, 3, 30));
     calendar.formatter = (value, type) => type === "month" ? "M" + value : value;
     const month = button(calendar.shadowRoot, "月");
@@ -112,10 +160,15 @@ export async function testDates(assert) {
     const select = mount("time-select", {
       start: "13:00", end: "13:50", step: "00:30", format: "h:mm A", "min-time": "13:10",
     }, "13:30");
+    assert.deepEqual(select.items.map(item => item.value), ["1:00 PM", "1:30 PM"]);
+    select.setAttribute("value-format", "HH:mm");
     assert.deepEqual(select.items.map(item => item.value), ["13:00", "13:30"]);
     select.setAttribute("include-end-time", "");
     assert.equal(select.items[2].label, "1:50 PM");
     assert(select.items[0].disabled);
+    select.setAttribute("min-time", "13:00");
+    select.setAttribute("max-time", "13:50");
+    assert.deepEqual(select.items.map(option => option.disabled), [true, false, true]);
     select.valueOnClear = () => null;
     button(select.shadowRoot, "清空").click();
     assert.equal(select.value, null);
@@ -125,12 +178,34 @@ export async function testDates(assert) {
     picker.addEventListener("active-change", e => { active = e.detail; });
     picker.show();
     button(picker.shadowRoot, "#ff000080").click();
+    assert.equal(picker.value, "#00ff00");
+    assert.equal(active, "rgba(255, 0, 0, 0.502)");
+    assert.equal(picker.popupVisible, true);
+    picker.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape" }));
+    assert.equal(picker.popupVisible, false);
+    assert.equal(picker.value, "#00ff00");
+    picker.show();
+    button(picker.shadowRoot, "#ff000080").click();
+    picker.shadowRoot.querySelector(".palette-actions .primary").click();
     assert.equal(picker.value, "rgba(255, 0, 0, 0.502)");
     assert.equal(active, picker.value);
     picker.show();
     picker.shadowRoot.querySelector(".palette-actions button").click();
     assert.equal(picker.value, "");
     const panel = mount("color-picker-panel", { "color-format": "hsl" }, "#fff");
+    for (const name of ["color-picker", "color-picker-panel"]) {
+      const color = mount(name, { immediate: "" }, "#ffffff");
+      if (name === "color-picker") color.show();
+      const slider = color.shadowRoot.querySelector(".hue");
+      slider.value = "120";
+      slider.dispatchEvent(new Event("input"));
+      const sv = color.shadowRoot.querySelector(".saturation");
+      sv.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 100 });
+      sv.dispatchEvent(new MouseEvent("pointerdown", { clientX: 100, clientY: 0 }));
+      assert.equal(color.value, "#00ff00", "灰度状态下设置的色相应保留");
+      sv.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowDown", shiftKey: true }));
+      assert.equal(color.value, "#00e600");
+    }
     panel.hueSliderClass = { custom: true };
     assert(panel.shadowRoot.querySelector(".hue.custom"));
     panel.inputRef.value = "hsv(120, 100%, 100%)";
@@ -148,8 +223,8 @@ export async function testDates(assert) {
       control.blur();
       assert.deepEqual(events, ["focus", "blur"]);
     }
-    const form = document.createElement("cv-form");
-    form.innerHTML = '<cv-form-item prop="color"><cv-color-picker validate-event="false"></cv-color-picker></cv-form-item>';
+    const form = document.createElement("csdn-form");
+    form.innerHTML = '<csdn-form-item prop="color"><csdn-color-picker validate-event="false"></csdn-color-picker></csdn-form-item>';
     form.model = { color: "#112233" };
     form.rules = { color: { required: true, trigger: "change", message: "请选择颜色" } };
     fixture.append(form);

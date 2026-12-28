@@ -13,5 +13,5 @@ export function progressColor(
       color.at(-1);
     return stop?.color ?? "";
   }
-  return color || (status ? `var(--cv-color-${status === "exception" ? "danger" : status})` : "");
+  return color || (status ? `var(--csdn-color-${status === "exception" ? "danger" : status})` : "");
 }

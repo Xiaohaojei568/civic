@@ -1,0 +1,11 @@
+<p class="intro">direction 切换分隔方向。横向分隔线可通过默认插槽和 content-position 设置说明。</p>
+<section data-script="divider">
+  <h2>横向与竖向</h2>
+  <template>
+    <csdn-divider :content-position="position">项目成员</csdn-divider>
+    <span>林澄</span><csdn-divider direction="vertical"></csdn-divider><span>陈可</span>
+    <csdn-divider border-style="dashed"></csdn-divider>
+    <csdn-segmented v-model="position" options='["left","center","right"]'></csdn-segmented>
+  </template>
+  <script setup src="../scripts/divider.js"></script>
+</section>

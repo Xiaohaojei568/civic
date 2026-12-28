@@ -15,42 +15,42 @@ div {
   flex-direction: column;
 }
 
-::slotted(cv-button) {
+::slotted(csdn-button) {
   position: relative;
-  --cv-button-group-radius: 0;
+  --csdn-button-group-radius: 0;
 }
 
-::slotted(cv-button:hover),
-::slotted(cv-button:focus-within) {
+::slotted(csdn-button:hover),
+::slotted(csdn-button:focus-within) {
   z-index: 1;
 }
 
-.horizontal ::slotted(cv-button:not(:first-child)) {
+.horizontal ::slotted(csdn-button:not(:first-child)) {
   margin-inline-start: -1px;
-  --cv-button-divider-left: inset 1px 0 rgb(255 255 255 / 45%);
+  --csdn-button-divider-left: inset 1px 0 rgb(255 255 255 / 45%);
 }
 
-.vertical ::slotted(cv-button:not(:first-child)) {
+.vertical ::slotted(csdn-button:not(:first-child)) {
   margin-block-start: -1px;
-  --cv-button-divider-top: inset 0 1px rgb(255 255 255 / 45%);
+  --csdn-button-divider-top: inset 0 1px rgb(255 255 255 / 45%);
 }
 
-.horizontal ::slotted(cv-button:first-child:not(:only-child)) {
-  --cv-button-group-radius: var(--cv-border-radius-base) 0 0 var(--cv-border-radius-base);
+.horizontal ::slotted(csdn-button:first-child:not(:only-child)) {
+  --csdn-button-group-radius: var(--csdn-border-radius-base) 0 0 var(--csdn-border-radius-base);
 }
 
-.horizontal ::slotted(cv-button:last-child:not(:only-child)) {
-  --cv-button-group-radius: 0 var(--cv-border-radius-base) var(--cv-border-radius-base) 0;
+.horizontal ::slotted(csdn-button:last-child:not(:only-child)) {
+  --csdn-button-group-radius: 0 var(--csdn-border-radius-base) var(--csdn-border-radius-base) 0;
 }
 
-.vertical ::slotted(cv-button:first-child:not(:only-child)) {
-  --cv-button-group-radius: var(--cv-border-radius-base) var(--cv-border-radius-base) 0 0;
+.vertical ::slotted(csdn-button:first-child:not(:only-child)) {
+  --csdn-button-group-radius: var(--csdn-border-radius-base) var(--csdn-border-radius-base) 0 0;
 }
 
-.vertical ::slotted(cv-button:last-child:not(:only-child)) {
-  --cv-button-group-radius: 0 0 var(--cv-border-radius-base) var(--cv-border-radius-base);
+.vertical ::slotted(csdn-button:last-child:not(:only-child)) {
+  --csdn-button-group-radius: 0 0 var(--csdn-border-radius-base) var(--csdn-border-radius-base);
 }
 
-::slotted(cv-button:only-child) {
-  --cv-button-group-radius: var(--cv-border-radius-base);
+::slotted(csdn-button:only-child) {
+  --csdn-button-group-radius: var(--csdn-border-radius-base);
 }

@@ -1,0 +1,13 @@
+<p class="intro">点击打开下拉菜单。command 事件返回选中的命令值，disabled 项无法触发命令。</p>
+<section data-script="dropdown">
+  <h2>菜单命令</h2>
+  <template>
+    <csdn-dropdown v-model="action" v-model:visible="open" label="更多操作">
+      <csdn-dropdown-item command="复制">复制</csdn-dropdown-item>
+      <csdn-dropdown-item command="重命名">重命名</csdn-dropdown-item>
+      <csdn-dropdown-item disabled>删除</csdn-dropdown-item>
+    </csdn-dropdown>
+    <output v-text="action"></output>
+  </template>
+  <script setup src="../scripts/dropdown.js"></script>
+</section>

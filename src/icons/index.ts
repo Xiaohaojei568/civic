@@ -1,5 +1,5 @@
-import { CvIcon } from "./element";
+import { CsdnIcon } from "./element";
 export * from "./element";
 
-if (globalThis.customElements && !customElements.get("cv-icon"))
-  customElements.define("cv-icon", CvIcon);
+if (globalThis.customElements && !customElements.get("csdn-icon"))
+  customElements.define("csdn-icon", CsdnIcon);

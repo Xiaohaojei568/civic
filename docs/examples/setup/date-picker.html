@@ -1,0 +1,11 @@
+<p class="intro">从日历选择一天、一周、一个月或一段日期，也可以在输入框里直接输入日期。</p>
+<section data-script="date-picker">
+  <h2>单日与日期范围</h2>
+  <template>
+    <csdn-date-picker clearable v-model="date"></csdn-date-picker>
+    <csdn-date-picker type="daterange" v-model="period"></csdn-date-picker>
+    <output>日期 <b v-text="date"></b></output>
+    <output>区间 <b v-text="period"></b></output>
+  </template>
+  <script setup src="../scripts/date-picker.js"></script>
+</section>

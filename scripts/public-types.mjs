@@ -1,8 +1,8 @@
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-// tsc 一次生成声明。分别追踪三个公开入口，只复制本包实际引用的类型。
-const root = "dist/.types";
+// 三个入口共享声明文件。单独遍历各入口，确保使用其中一个框架时不要求安装另一个。
+const root = "dist/npm/.types";
 const files = new Set(readdirSync(root, { recursive: true }).filter(name => name.endsWith(".d.ts")));
 const published = new Set();
 for (const mode of ["html", "vue", "react"]) {
@@ -10,10 +10,11 @@ for (const mode of ["html", "vue", "react"]) {
   function visit(name) {
     if (used.has(name)) return;
     used.add(name);
+    const firstVisit = !published.has(name);
     published.add(name);
     const source = readFileSync(join(root, name), "utf8");
-    // 主题由公开的 style.css 入口提供。NodeNext 要求相对路径带具体文件名和扩展名。
-    const esm = source.replace(/^import "\.\.\/styles\/theme\.css";\r?\n/m, "").replace(
+    // NodeNext 要求相对路径带具体文件名和扩展名。
+    const esm = source.replace(
       /(\bfrom\s+|\bimport\s*(?:\(\s*)?)["']([^"']+)["']/g,
       (match, prefix, specifier) => {
         if (!specifier.startsWith(".")) {
@@ -30,7 +31,8 @@ for (const mode of ["html", "vue", "react"]) {
         return prefix + '"' + target + '.js"';
       },
     );
-    const dest = join("dist", mode, "types", name);
+    if (!firstVisit) return;
+    const dest = join("dist/npm", "types", name);
     mkdirSync(dirname(dest), { recursive: true });
     writeFileSync(dest, esm);
   }

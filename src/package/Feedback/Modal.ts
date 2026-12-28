@@ -1,8 +1,11 @@
 import { registerElements } from "../../utils/registry";
 import { unsafeHTML } from "lit-html/directives/unsafe-html.js";
+import { html as staticHtml, literal } from "lit-html/static.js";
 import { renderIcon } from "../../icons/lit";
-import { CvElement, define, html, nothing, clamp } from "../../utils/CvElement";
+import { CsdnElement, define, html, nothing, clamp } from "../../utils/CsdnElement";
 import { lockPage } from "./scroll";
+import { closeLayer, isTopLayer, openLayer } from "./layers";
+import { localeOrigins } from "../../utils/locale";
 import styles from "./Feedback.css?inline";
 
 const cssSize = (raw: string) => (/^\d+(\.\d+)?$/.test(raw) ? raw + "px" : raw);
@@ -15,7 +18,9 @@ type ModalTransition = {
   enterActiveClass?: string;
   leaveActiveClass?: string;
 };
-export class Modal extends CvElement {
+let modalId = 0;
+export class Modal extends CsdnElement {
+  private readonly contentId = "csdn-modal-" + ++modalId;
   protected styles = this.css(styles);
   private delay?: number;
   private pending?: boolean;
@@ -28,15 +33,17 @@ export class Modal extends CvElement {
   private resized?: number;
   private endDrag?: () => void;
   private request = 0;
+  private checkingClose = false;
   private previousFocus?: HTMLElement;
   private anchor?: Comment;
+  private originObserver?: MutationObserver;
   private moving = false;
   private stopTransition?: () => void;
   private get drawer() {
-    return this.localName === "cv-drawer";
+    return this.localName === "csdn-drawer";
   }
   private get box() {
-    return this.localName === "cv-message-box";
+    return this.localName === "csdn-message-box";
   }
   get dialog() {
     return this.shadowRoot?.querySelector("dialog");
@@ -75,6 +82,13 @@ export class Modal extends CvElement {
   }
   inputValidator?: Validator;
   beforeClose?: (done: (cancel?: boolean) => void) => void;
+  get confirmButtonDisabled() {
+    return this.has("confirm-button-disabled");
+  }
+  set confirmButtonDisabled(disabled: boolean) {
+    if (disabled) this.setAttribute("confirm-button-disabled", "");
+    else this.removeAttribute("confirm-button-disabled");
+  }
   get confirmButtonLoading() {
     return this.has("confirm-button-loading");
   }
@@ -90,13 +104,13 @@ export class Modal extends CvElement {
     else this.removeAttribute("cancel-button-loading");
   }
   get confirmButtonText() {
-    return this.str("confirm-button-text", "确定");
+    return this.str("confirm-button-text", this.t("messagebox.confirm", "确定"));
   }
   set confirmButtonText(text: string) {
     this.setAttribute("confirm-button-text", text);
   }
   get cancelButtonText() {
-    return this.str("cancel-button-text", "取消");
+    return this.str("cancel-button-text", this.t("messagebox.cancel", "取消"));
   }
   set cancelButtonText(text: string) {
     this.setAttribute("cancel-button-text", text);
@@ -117,7 +131,7 @@ export class Modal extends CvElement {
       this.resized = undefined;
     }
     if (name === "fullscreen" || name === "draggable") this.resetPosition();
-    if (["value", "model-value", "visible", "open"].includes(name) && !this.open) this.request++;
+    if (["value", "model-value", "visible", "open"].includes(name) && !this.open) this.invalidateClose();
     if (name === "lock-scroll" && this.dialog?.open) this.syncLock();
   }
   show() {
@@ -128,12 +142,17 @@ export class Modal extends CvElement {
   handleClose() {
     this.close();
   }
+  private invalidateClose() {
+    this.request++;
+    this.checkingClose = false;
+  }
   close(action = "close") {
-    if (!this.open || !this.emit("before-close", action)) return;
+    if (!this.open || this.checkingClose) return;
+    this.checkingClose = true;
     const request = ++this.request;
     const done = (cancel = false) => {
       if (!this.open || request !== this.request) return;
-      this.request++;
+      this.invalidateClose();
       if (cancel) return;
       this.reason = action;
       this.removeAttribute("open");
@@ -142,8 +161,25 @@ export class Modal extends CvElement {
       this.emit("update:modelValue", false);
       if (!this.dialog?.open) this.emit("close", action);
     };
-    if (this.beforeClose) this.beforeClose(done);
-    else done();
+    let waiting = false;
+    try {
+      if (!this.emit("before-close", action) || request !== this.request) return;
+      if (!this.beforeClose) return done();
+      const result: unknown = this.beforeClose(done);
+      if (result && typeof (result as PromiseLike<unknown>).then === "function") {
+        waiting = true;
+        // 异步函数可以自行调用 done。返回的 Promise 只用于避免重复提交并处理失败。
+        void Promise.resolve(result).then(() => {
+          if (request === this.request) this.checkingClose = false;
+        }, error => {
+          if (request !== this.request) return;
+          done(true);
+          this.emit("close-error", error);
+        });
+      }
+    } finally {
+      if (!waiting && request === this.request) this.checkingClose = false;
+    }
   }
   private syncLock() {
     if (this.str("lock-scroll") !== "false") this.unlock ??= lockPage();
@@ -167,10 +203,21 @@ export class Modal extends CvElement {
     this.moving = true;
     try {
       if (parent) {
-        this.anchor = document.createComment("cv-modal");
+        this.anchor = document.createComment("csdn-modal");
         this.before(this.anchor);
+        const origin = this.parentElement ?? (this.getRootNode() as ShadowRoot).host;
+        if (origin) localeOrigins.set(this, origin);
         parent.append(this);
+        // 原组件所在视图卸载后，挂在 body 上的弹窗也要释放焦点、键盘监听和滚动锁。
+        this.originObserver = new MutationObserver(() => {
+          if (this.anchor && !this.anchor.isConnected) this.remove();
+        });
+        for (let node: Node | null = this.anchor.parentNode; node; node = node.parentNode ?? (node as ShadowRoot).host)
+          this.originObserver.observe(node, { childList: true });
       } else {
+        localeOrigins.delete(this);
+        this.originObserver?.disconnect();
+        this.originObserver = undefined;
         if (this.anchor?.isConnected) this.anchor.replaceWith(this);
         else this.anchor?.remove();
         this.anchor = undefined;
@@ -185,13 +232,18 @@ export class Modal extends CvElement {
     this.previousFocus = current instanceof HTMLElement ? current : undefined;
   }
   private focusContent() {
-    const preferred = this.querySelector<HTMLElement>("[autofocus]:not(:disabled)") ??
-      (this.has("show-input") ? this.dialog?.querySelector("input") : undefined) ??
-      this.querySelector<HTMLElement>("input:enabled, textarea:enabled, select:enabled, button:enabled, [tabindex='0']");
+    const direct = (selector: string) => Array.from(this.querySelectorAll<HTMLElement>(selector))
+      .find(node => !node.closest("[inert],[hidden]") &&
+        node.closest("csdn-dialog,csdn-drawer,csdn-message-box") === this);
+    const preferred = direct("[autofocus]:not(:disabled)") ??
+      (this.has("show-input") ? this.dialog?.querySelector<HTMLElement>("input,textarea") : undefined) ??
+      direct("input:enabled, textarea:enabled, select:enabled, button:enabled, [tabindex='0']");
     if (this.str("autofocus") !== "false") preferred?.focus({ preventScroll: true });
   }
   private restoreFocus() {
-    if (this.previousFocus?.isConnected && document.activeElement !== this.previousFocus)
+    const restore = isTopLayer(this);
+    closeLayer(this);
+    if (restore && this.previousFocus?.isConnected && document.activeElement !== this.previousFocus)
       this.previousFocus.focus({ preventScroll: true });
     this.previousFocus = undefined;
   }
@@ -209,14 +261,14 @@ export class Modal extends CvElement {
       typeof valid === "string"
         ? valid
         : valid === false
-          ? this.str("input-error-message", "输入的数据不合法")
+          ? this.str("input-error-message", this.t("messagebox.error", "输入的数据不合法"))
           : "";
     this.refresh();
-    if (this.error) this.dialog?.querySelector("input")?.focus();
+    if (this.error) this.dialog?.querySelector<HTMLElement>("input,textarea")?.focus();
     return !this.error;
   }
   private finish(ok: boolean) {
-    if (ok ? this.confirmButtonLoading : this.cancelButtonLoading) return;
+    if (this.checkingClose || (ok ? this.confirmButtonDisabled || this.confirmButtonLoading : this.cancelButtonLoading)) return;
     if (ok && !this.check()) return;
     if (this.emit(ok ? "confirm" : "cancel", this.answer)) this.close(ok ? "confirm" : "cancel");
   }
@@ -224,6 +276,9 @@ export class Modal extends CvElement {
     if (this.box && this.has("distinguish-cancel-and-close")) this.close();
     else this.finish(false);
   }
+  private escape = () => {
+    if (this.str("close-on-press-escape") !== "false") this.dismiss();
+  };
   private animatePanel(el: HTMLDialogElement, open: boolean, complete: () => void) {
     const config = this.transition;
     const options = typeof config === "string" ? { name: config } : config;
@@ -238,7 +293,7 @@ export class Modal extends CvElement {
     let timer: number | undefined;
     const stop = () => {
       if (this.stopTransition !== stop) return;
-      clearTimeout(timer);
+      window.clearTimeout(timer);
       this.stopTransition = undefined;
       if (classes.length) el.classList.remove(...classes);
       if (duration != null) el.style.removeProperty("animation-duration");
@@ -258,7 +313,7 @@ export class Modal extends CvElement {
     if (!this.isConnected || !el) return;
     const open = this.open;
     if (this.pending !== undefined && this.pending !== open) {
-      clearTimeout(this.delay);
+      window.clearTimeout(this.delay);
       this.stopTransition?.();
       this.pending = undefined;
     }
@@ -277,8 +332,10 @@ export class Modal extends CvElement {
           return;
         }
         this.syncLock();
-        if (this.str("modal") === "false" && this.has("modal-penetrable")) el.show();
-        else el.showModal();
+        const modal = this.str("modal") !== "false" || !this.has("modal-penetrable");
+        if (modal) el.showModal();
+        else el.show();
+        openLayer(this, this.escape, { modal: modal ? el : undefined });
         if (this.drawer && this.resizable) {
           const rect = el.getBoundingClientRect();
           el.querySelector(".resize")?.setAttribute("aria-valuenow", String(Math.round(
@@ -325,17 +382,18 @@ export class Modal extends CvElement {
   }
   disconnectedCallback() {
     if (this.moving) return;
-    this.request++;
+    localeOrigins.delete(this);
+    this.invalidateClose();
     this.stopTransition?.();
     this.endDrag?.();
+    this.originObserver?.disconnect();
+    this.originObserver = undefined;
     this.anchor?.remove();
     this.anchor = undefined;
-    clearTimeout(this.delay);
+    window.clearTimeout(this.delay);
     this.pending = undefined;
-    if (this.dialog?.open) {
-      this.dialog.close();
-      this.restoreFocus();
-    }
+    if (this.dialog?.open) this.dialog.close();
+    this.restoreFocus();
     this.unlock?.();
     this.unlock = undefined;
     super.disconnectedCallback();
@@ -448,7 +506,7 @@ export class Modal extends CvElement {
     const primary = action === "confirm";
     const busy = primary ? this.confirmButtonLoading : this.cancelButtonLoading;
     return html`<button type="button" class="btn ${this.str(action + "-button-type", primary ? "primary" : "")} ${this.str(action + "-button-class")}"
-      ?disabled=${busy} aria-busy=${busy} @click=${() => this.finish(primary)}>
+      ?disabled=${busy || (primary && this.confirmButtonDisabled)} aria-busy=${busy} @click=${() => this.finish(primary)}>
       ${busy ? html`<i class="busy">${renderIcon(this.str(action + "-button-loading-icon", "loading"))}</i>` : nothing}
       ${primary ? this.confirmButtonText : this.cancelButtonText}</button>`;
   }
@@ -469,20 +527,26 @@ export class Modal extends CvElement {
     const limits = resize ? this.bounds : undefined;
     const transition = this.transition;
     const name = typeof transition === "string" ? transition : transition.name;
-    return html`<dialog part="dialog" aria-label=${this.str("aria-label", this.str("title", this.drawer ? "抽屉" : "对话框"))}
+    const titleId = this.contentId + "-title";
+    const title = this.box ? this.t("messagebox.title", "提示") : "";
+    const close = this.t(this.box ? "messagebox.close" : this.drawer ? "drawer.close" : "dialog.close", "关闭");
+    const label = this.str("aria-label") || this.str("title");
+    const hasHeader = this.str("with-header") !== "false";
+    const customTitle = this.hasScope("header") || this.querySelector(':scope > [slot="title"],:scope > [slot="header"]');
+    const labelled = !label && hasHeader && !!customTitle;
+    const multiline = this.str("input-type") === "textarea";
+    const field = multiline ? literal`textarea` : literal`input`;
+    return html`<dialog part="dialog"
+      aria-label=${labelled ? nothing : label || title || (this.drawer ? this.t("drawer.title", "抽屉") : this.t("dialog.title", "对话框"))}
+      aria-labelledby=${labelled ? titleId : nothing}
+      aria-describedby=${content && !this.has("show-input") ? this.contentId : nothing}
       data-transition=${name || nothing}
       class="${this.drawer ? "drawer " + this.str("direction", "rtl") : ""} ${this.str("custom-class")} ${this.str("modal-class")}"
       style="--width:${width};margin-top:${top};z-index:${this.num("z-index", 2000)};${this.str("custom-style")}"
-      @keydown=${(e: KeyboardEvent) => {
-        if (e.key === "Escape" && !e.defaultPrevented && this.str("modal") === "false" &&
-          this.has("modal-penetrable") && this.str("close-on-press-escape") !== "false") {
-          e.preventDefault();
-          this.dismiss();
-        }
-      }}
       @cancel=${(e: Event) => {
+        if (e.target !== e.currentTarget || e.defaultPrevented) return;
         e.preventDefault();
-        if (this.str("close-on-press-escape") !== "false") this.dismiss();
+        if (isTopLayer(this)) this.escape();
       }}
       @click=${(e: MouseEvent) => {
         if (e.target !== e.currentTarget || this.str("close-on-click-modal") === "false") return;
@@ -499,20 +563,23 @@ export class Modal extends CvElement {
         content
           ? html`<div class="sheet">
         ${
-          this.str("with-header") !== "false"
+          hasHeader
             ? html`<header part="header" class=${this.str("header-class")} @pointerdown=${(e: PointerEvent) => this.drag(e)}>
-          <slot name="header"><slot name="title"><span role="heading" aria-level=${this.str("header-aria-level", "2")}>${this.str("title", this.box ? "提示" : "")}</span></slot></slot>
-          ${this.str("show-close") !== "false" ? html`<button type="button" aria-label="关闭" @click=${() => this.close()}>${renderIcon(this.str("close-icon", "close"))}</button>` : nothing}
+          ${this.scopedSlot("header", {
+            close: () => this.close(), titleId, titleClass: this.drawer ? "csdn-drawer__title" : "csdn-dialog__title",
+          }, html`<span id=${titleId}><slot name="header"><slot name="title"><span role="heading" aria-level=${this.str("header-aria-level", "2")}>${this.str("title", title)}</span></slot></slot></span>`)}
+          ${this.str("show-close") !== "false" ? html`<button type="button" aria-label=${close} @click=${() => this.box ? this.dismiss() : this.close()}>${renderIcon(this.str("close-icon", "close"))}</button>` : nothing}
         </header>`
             : nothing
         }
-        <main part="body" class=${this.str("body-class")}>
+        <main part="body" id=${this.contentId} class=${this.str("body-class")}>
           ${icon ? html`<span class="box-icon">${renderIcon(icon)}</span>` : nothing}
           <slot>${this.has("dangerously-use-html-string") ? unsafeHTML(body) : body}</slot>
           ${
             this.has("show-input")
-              ? html`<input aria-label=${this.str("input-placeholder", this.str("placeholder", "输入"))} aria-invalid=${!!this.error}
-            type=${this.str("input-type", "text")} .value=${this.answer}
+              ? staticHtml`<${field} aria-label=${this.str("input-placeholder", this.str("placeholder", this.t("messagebox.input", "输入")))} aria-invalid=${!!this.error}
+            aria-errormessage=${this.error ? this.contentId + "-error" : nothing}
+            type=${multiline ? nothing : this.str("input-type", "text")} .value=${this.answer}
             placeholder=${this.str("input-placeholder", this.str("placeholder"))}
             @input=${(e: Event) => {
               this.answer = (e.target as HTMLInputElement).value;
@@ -520,13 +587,15 @@ export class Modal extends CvElement {
             }}
             @keydown=${(e: KeyboardEvent) => {
               if (
-                !e.isComposing &&
+                !multiline && !e.isComposing &&
                 e.key === "Enter" &&
                 this.str("show-confirm-button") !== "false"
-              )
+              ) {
+                e.preventDefault();
                 this.finish(true);
-            }}>
-            ${this.error ? html`<div role="alert" class="invalid">${this.error}</div>` : nothing}`
+              }
+            }}></${field}>
+            ${this.error ? html`<div role="alert" id=${this.contentId + "-error"} class="invalid">${this.error}</div>` : nothing}`
               : nothing
           }
         </main>
@@ -535,7 +604,7 @@ export class Modal extends CvElement {
           : nothing
       }
       ${limits ? html`<div part="resize" class="resize" role="separator" tabindex="0"
-          aria-label="调整抽屉大小" aria-orientation=${this.horizontal ? "vertical" : "horizontal"}
+          aria-label=${this.t("drawer.resize", "调整抽屉大小")} aria-orientation=${this.horizontal ? "vertical" : "horizontal"}
           aria-valuemin=${limits.min} aria-valuemax=${limits.max}
           aria-valuenow=${this.resized ?? nothing}
           @keydown=${(e: KeyboardEvent) => this.resizeKey(e)}
@@ -547,7 +616,7 @@ for (const tag of ["dialog", "drawer", "message-box"])
   define(
     tag,
     class extends Modal {},
-    "confirm-button-loading cancel-button-loading confirm-button-loading-icon cancel-button-loading-icon " +
+    "confirm-button-disabled confirm-button-loading cancel-button-loading confirm-button-loading-icon cancel-button-loading-icon " +
     "transition append-to append-to-body aria-label draggable overflow open-delay close-delay min-size max-size " +
     "message show-input show-cancel-button show-confirm-button cancel-button-text confirm-button-text close-on-click-modal close-on-press-escape modal modal-penetrable lock-scroll with-header resizable show-close close-icon header-aria-level z-index modal-class custom-class custom-style header-class body-class footer-class icon input-type input-placeholder input-pattern input-error-message input-value confirm-button-class cancel-button-class confirm-button-type cancel-button-type dangerously-use-html-string destroy-on-close top align-center fullscreen",
   );
@@ -567,6 +636,7 @@ export type BoxOptions = {
   showInput?: boolean;
   showCancelButton?: boolean;
   showConfirmButton?: boolean;
+  confirmButtonDisabled?: boolean;
   confirmButtonText?: string;
   cancelButtonText?: string;
   confirmButtonClass?: string;
@@ -600,8 +670,8 @@ type Mode = "confirm" | "alert" | "prompt";
 const boxes = new Set<Modal>();
 function createBox(mode: Mode, options: BoxOptions, legacy = false) {
   return new Promise<string | boolean | { value: string; action: "confirm" }>((resolve, reject) => {
-    registerElements(["cv-message-box"]);
-    const el = document.createElement("cv-message-box");
+    registerElements(["csdn-message-box"]);
+    const el = document.createElement("csdn-message-box");
     const {
       appendTo,
       callback,
@@ -664,13 +734,13 @@ function createBox(mode: Mode, options: BoxOptions, legacy = false) {
 function shortcut(mode: Mode) {
   return (
     message: BoxOptions["message"],
-    title: string | BoxOptions = "提示",
+    title?: string | BoxOptions,
     options: BoxOptions = {},
-  ) => createBox(mode, { message, ...(typeof title === "string" ? { title, ...options } : title) });
+  ) => createBox(mode, { message, ...(typeof title === "object" ? title : { title, ...options }) });
 }
 function openBox(text: string, title?: string, mode?: Mode): Promise<string | boolean>;
 function openBox(options: BoxOptions): ReturnType<typeof createBox>;
-function openBox(input: string | BoxOptions, title = "提示", mode: Mode = "confirm") {
+function openBox(input: string | BoxOptions, title?: string, mode: Mode = "confirm") {
   return typeof input === "string"
     ? createBox(mode, { message: input, title }, true)
     : createBox("alert", input);
@@ -685,8 +755,8 @@ export const messageBox = Object.assign(openBox, {
 });
 declare global {
   interface HTMLElementTagNameMap {
-    "cv-dialog": Modal;
-    "cv-drawer": Modal;
-    "cv-message-box": Modal;
+    "csdn-dialog": Modal;
+    "csdn-drawer": Modal;
+    "csdn-message-box": Modal;
   }
 }

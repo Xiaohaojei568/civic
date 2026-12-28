@@ -1,24 +1,38 @@
 {
-  "name": "civicui",
+  "name": "csdn-ui",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Xiaohaojei568/civic.git"
+  },
   "description": "基于 Web Components 的浏览器端 UI 组件库，支持原生 HTML、Vue 3 和 React 19，提供 TypeScript 声明和主题样式。",
-  "keywords": ["web-components", "ui", "custom-elements", "vue", "react", "typescript"],
+  "keywords": [
+    "web-components",
+    "ui",
+    "custom-elements",
+    "vue",
+    "react",
+    "typescript"
+  ],
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vitepress dev docs",
     "docs": "node scripts/build-docs.mjs",
     "docs:check": "node scripts/build-docs.mjs --check",
     "test:snippets": "node tests/prepare-snippets.mjs",
+    "test:dev": "vite --config tests/vite.config.ts",
     "test:instances": "node tests/instances.mjs",
-    "test:tags": "node tests/install-tags.mjs",
+    "test:consumer": "node tests/build-consumer.mjs",
+    "test:install": "node tests/install-package.mjs",
     "build": "tsc && pnpm run build:lib",
-    "build:site": "pnpm run build && pnpm run docs:check && vite build",
-    "pack:check": "npm pack ./dist/html ./dist/vue ./dist/react --dry-run",
-    "pack:prod": "pnpm run build && npm pack ./dist/html ./dist/vue ./dist/react",
-    "build:lib": "node scripts/build-library.mjs && tsc --ignoreConfig --declaration --emitDeclarationOnly --skipLibCheck --moduleResolution bundler --module esnext --target es2023 --outDir dist/.types --types vite/client src/main.ts src/vue.ts src/react.ts && node scripts/public-types.mjs",
-    "build:icons": "node scripts/build-icons.mjs && tsc --ignoreConfig --declaration --emitDeclarationOnly --target es2023 --module esnext --moduleResolution bundler --outDir icons-dist src/icons/index.ts && node scripts/icon-types.mjs",
-    "preview": "vite preview"
+    "release": "pnpm run build && npm publish ./dist/npm --access public --registry=https://registry.npmjs.org/",
+    "build:site": "pnpm run build && pnpm run docs:check && vitepress build docs",
+    "pack:check": "npm pack ./dist/npm --dry-run",
+    "pack:prod": "pnpm run build && npm pack ./dist/npm --pack-destination ./dist",
+    "build:lib": "node scripts/build-library.mjs && tsc --ignoreConfig --declaration --emitDeclarationOnly --skipLibCheck --moduleResolution bundler --module esnext --target es2023 --outDir dist/npm/.types --types vite/client src/main.ts src/vue.ts src/react.ts && node scripts/public-types.mjs",
+    "build:icons": "node scripts/build-icons.mjs && tsc --ignoreConfig --declaration --emitDeclarationOnly --target es2023 --module esnext --moduleResolution bundler --outDir dist/icons src/icons/index.ts && node scripts/icon-types.mjs",
+    "preview": "vitepress preview docs"
   },
   "devDependencies": {
     "@babel/core": "^7.29.21",
@@ -29,12 +43,12 @@
     "async-validator": "4.2.5",
     "jsdom": "26.1.0",
     "magic-string": "~0.30.21",
-    "marked": "15.0.12",
     "parse5": "^7.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "~7.1.2",
     "vite": "^8.4.5",
+    "vitepress": "1.6.4",
     "vue": "^3.5.48"
   },
   "dependencies": {

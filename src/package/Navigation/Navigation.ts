@@ -1,6 +1,6 @@
 import { render } from "lit-html";
 import { renderIcon } from "../../icons/lit";
-import { CvElement, define, html, nothing, type Row } from "../../utils/CvElement";
+import { CsdnElement, define, html, nothing, type Row } from "../../utils/CsdnElement";
 import { placePanel } from "../../utils/position";
 import css from "./Navigation.css?inline";
 
@@ -33,7 +33,7 @@ function stepBody(item: Row, index: number, icon: string) {
   const image = icon ? renderIcon(icon) : index + 1;
   if (el && (el.shadowRoot || el.querySelector(":scope > [slot]"))) {
     // 原始节点留在步骤内，通过步骤自己的插槽投影，保留框架绑定和事件。
-    const name = "cv-step-" + index;
+    const name = "csdn-step-" + index;
     if (el.slot !== name) el.slot = name;
     const root = el.shadowRoot ?? el.attachShadow({ mode: "open" });
     render(html`<style>
@@ -54,7 +54,7 @@ function stepBody(item: Row, index: number, icon: string) {
       <small><slot name=${"description-" + index}>${item.description}</slot></small></div>`;
 }
 
-class Navigation extends CvElement {
+class Navigation extends CsdnElement {
   protected styles = this.css(css);
   private dropdownOpen = false;
   private navigationId = 0;
@@ -77,12 +77,21 @@ class Navigation extends CvElement {
   private anchorAnimation = 0;
   private releaseVirtual?: AbortController;
   private contextPoint?: DOMRect;
+  private previousActive = 0;
+  get appendTo(): string | Element { return this.read("append-to", "body"); }
+  set appendTo(value: string | Element | undefined) { this.write("append-to", value ?? "body"); }
   get container(): string | Element { return this.read("container"); }
   set container(value: string | Element | undefined) { this.write("container", value ?? ""); }
   get target(): string | Element { return this.read("target"); }
   set target(value: string | Element | undefined) { this.write("target", value ?? ""); }
   get virtualRef(): Element | null { return findElement(this.read("virtual-ref")); }
   set virtualRef(value: Element | string | null) { this.write("virtual-ref", value); }
+  get buttonProps(): Row { return this.read("button-props", {}) ?? {}; }
+  set buttonProps(value: Row | undefined) { this.write("button-props", value ?? {}); }
+  private get dropdownBlocked() {
+    const props = this.buttonProps;
+    return this.disabled || !!props.disabled || !!props.loading;
+  }
   private get horizontal() { return this.str("mode") === "horizontal"; }
   private get collapsed() { return !this.horizontal && this.has("collapse"); }
   handleOpen() { if (!this.disabled) this.toggle(true); }
@@ -117,7 +126,7 @@ class Navigation extends CvElement {
   }
   updateActiveIndex(index: string | number) { this.value = index; }
   private get scrollPosition() {
-    return this.scrollTarget instanceof Element ? this.scrollTarget.scrollTop : window.scrollY;
+    return this.scrollTarget instanceof Element ? this.scrollTarget.scrollTop : window.scrollY || document.documentElement.scrollTop;
   }
   private anchorTop(node: Element) {
     const root = this.scrollTarget;
@@ -146,13 +155,14 @@ class Navigation extends CvElement {
   };
   private trackAnchor = (e?: Event) => {
     if (this.anchorAnimation || e instanceof CustomEvent || !this.isConnected) return;
-    let found = "", nearest = -Infinity;
+    let found = "", nearest = -Infinity, first = "", firstTop = Infinity;
     const visit = (items: Row[]) => {
       for (const item of items) {
         const href = String(item.href ?? item.value);
         const el = href.startsWith("#") && document.getElementById(href.slice(1));
         if (el && el.getClientRects().length) {
           const top = this.anchorTop(el);
+          if (top < firstTop) { first = href; firstTop = top; }
           if (top <= this.scrollPosition + this.num("bound", 15) && top > nearest) {
             found = href;
             nearest = top;
@@ -162,7 +172,8 @@ class Navigation extends CvElement {
       }
     };
     visit(this.entries());
-    if ((found || this.has("select-scroll-top")) && this.value !== found) this.commit(found);
+    if (this.scrollPosition === 0) found = this.has("select-scroll-top") ? first : "";
+    if (this.value !== found) this.commit(found);
   };
   private bindAnchor() {
     this.stopAnchor();
@@ -174,9 +185,19 @@ class Navigation extends CvElement {
     this.scrollTarget.addEventListener("scroll", this.trackAnchor, options);
     this.scrollTarget.addEventListener("wheel", this.stopAnchor, options);
     this.scrollTarget.addEventListener("touchstart", this.stopAnchor, options);
+    if (!this.value) this.trackAnchor();
   }
   private fixed = false;
   private shift = 0;
+  private affixLayer?: HTMLDivElement;
+  private releaseAffix() {
+    const layer = this.affixLayer;
+    if (!layer) return;
+    this.prepend(...layer.childNodes);
+    layer.remove();
+    this.affixLayer = undefined;
+    this.style.removeProperty("--affix-height");
+  }
   update = (event?: Event) => {
     // scroll 自定义事件会上冒到滚动容器，不能再次作为布局触发源。
     if (event instanceof CustomEvent) return;
@@ -187,16 +208,32 @@ class Navigation extends CvElement {
     const edge = bottom ? (root?.bottom ?? window.innerHeight) - this.num("offset", 0)
       : (root?.top ?? 0) + this.num("offset", 0);
     const limit = findElement(this.target)?.getBoundingClientRect();
-    const translate = bottom ? Math.max(0, (limit?.top ?? -Infinity) - bounds.top + this.shift)
-      : Math.min(0, (limit?.bottom ?? Infinity) - bounds.bottom + this.shift);
-    this.shift = translate;
-    this.style.transform = translate ? "translateY(" + translate + "px)" : "";
-    const fixed = bottom ? bounds.bottom >= edge : bounds.top <= edge;
+    const portal = this.has("teleported") ? findElement(this.appendTo) : null;
+    const fixed = bottom ? bounds.bottom >= edge && (!limit || limit.top < (root?.bottom ?? window.innerHeight))
+      : bounds.top <= edge && (!limit || limit.bottom > (root?.top ?? 0));
+    if (fixed && portal && !this.contains(portal) && !this.affixLayer?.contains(portal)) {
+      const layer = this.affixLayer ??= document.createElement("div");
+      layer.dataset.csdnAffix = "";
+      const top = bottom ? Math.max(edge - bounds.height, limit?.top ?? -Infinity)
+        : Math.min(edge, limit?.bottom == null ? Infinity : limit.bottom - bounds.height);
+      Object.assign(layer.style, { position: "fixed", top: top + "px", left: bounds.left + "px",
+        width: bounds.width + "px", zIndex: this.str("z-index", "100") });
+      this.style.setProperty("--affix-height", bounds.height + "px");
+      if (layer.parentElement !== portal) portal.append(layer);
+      layer.append(...this.childNodes);
+      this.shift = 0;
+      this.style.transform = "";
+    } else {
+      this.releaseAffix();
+      this.shift = bottom ? Math.max(0, (limit?.top ?? -Infinity) - bounds.top + this.shift)
+        : Math.min(0, (limit?.bottom ?? Infinity) - bounds.bottom + this.shift);
+      this.style.transform = this.shift ? "translateY(" + this.shift + "px)" : "";
+    }
     if (this.fixed !== fixed) {
       this.fixed = fixed;
       this.emit("change", fixed);
     }
-    this.emit("scroll", { scrollTop: this.scrollTarget instanceof Element ? this.scrollTarget.scrollTop : window.scrollY, fixed });
+    this.emit("scroll", { scrollTop: this.scrollPosition, fixed });
   };
   updateRoot() {
     this.scrollTarget?.removeEventListener("scroll", this.update);
@@ -216,7 +253,11 @@ class Navigation extends CvElement {
   private visible = false;
   private observer = new MutationObserver(() => {
     this.refresh();
-    if (this.localName === "cv-menu") this.handleResize();
+    if (this.localName === "csdn-menu") {
+      this.handleResize();
+      this.revealActive();
+    }
+    if (this.affixLayer && this.firstChild) this.update();
   });
   connectedCallback() {
     super.connectedCallback();
@@ -236,7 +277,7 @@ class Navigation extends CvElement {
         "disabled", "divided", "to", "replace", "status", "expand-close-icon", "expand-open-icon",
       ],
     });
-    if (this.localName === "cv-dropdown") {
+    if (this.localName === "csdn-dropdown") {
       document.addEventListener("pointerdown", e => {
         const target = this.virtualRef;
         if (!e.composedPath().includes(this) && !(target && e.composedPath().includes(target))) this.handleClose();
@@ -246,13 +287,15 @@ class Navigation extends CvElement {
       document.addEventListener("scroll", this.place, { capture: true, passive: true, signal: this.signal });
       if (this.dropdownOpen) this.openPanel();
     }
-    if (this.localName === "cv-anchor") this.bindAnchor();
-    if (this.localName === "cv-backtop") this.trackScroll();
-    if (this.localName === "cv-affix") {
+    if (this.localName === "csdn-anchor") this.bindAnchor();
+    if (this.localName === "csdn-backtop") this.trackScroll();
+    if (this.localName === "csdn-affix") {
       this.updateRoot();
       window.addEventListener("resize", this.update, { signal: this.signal });
+      if (this.scrollTarget !== window) window.addEventListener("scroll", this.update, { signal: this.signal, passive: true });
     }
-    if (this.localName === "cv-menu") {
+    if (this.localName === "csdn-steps") this.previousActive = this.num("active", 0);
+    if (this.localName === "csdn-menu") {
       if (this.hasAttribute("default-active")) this.value = this.str("default-active");
       this.watchOutside(() => {
         if (this.horizontal || this.collapsed || this.has("close-on-click-outside")) this.closeAll();
@@ -266,36 +309,46 @@ class Navigation extends CvElement {
       });
       this.menuObserver.observe(this);
       this.applyOpeneds();
+      this.revealActive();
     }
   }
   protected changed(key: string) {
     if (key === "default-active") this.value = this.str(key);
     if (!this.isConnected) return;
-    if (this.localName === "cv-steps" && key === "active") this.emit("change", this.num("active", 0));
-    if (this.localName === "cv-anchor" && key === "container") this.bindAnchor();
-    if (this.localName === "cv-menu") {
+    if (this.localName === "csdn-steps" && key === "active") {
+      const previous = this.previousActive;
+      const detail = this.previousActive = this.num("active", 0);
+      if (previous !== detail)
+        this.dispatchEvent(Object.assign(new CustomEvent("change", { detail, bubbles: true, composed: true }), { previous }));
+    }
+    if (this.localName === "csdn-anchor" && key === "container") this.bindAnchor();
+    if (this.localName === "csdn-anchor" && ["select-scroll-top", "bound", "offset"].includes(key)) this.trackAnchor();
+    if (this.localName === "csdn-menu") {
       if (["options", "mode", "ellipsis"].includes(key)) this.handleResize();
       if (["default-openeds", "options"].includes(key)) this.applyOpeneds();
+      if (["options", "value", "mode", "default-active", "collapse"].includes(key)) {
+        this.refresh();
+        this.revealActive();
+      }
     }
-    if (this.localName === "cv-dropdown") {
-      if (key === "disabled" && this.disabled) this.handleClose();
+    if (this.localName === "csdn-dropdown") {
+      if ((key === "disabled" || key === "button-props") && this.dropdownBlocked) this.handleClose();
       if (["virtual-ref", "virtual-triggering", "trigger"].includes(key)) this.bindVirtual();
       if (this.dropdownOpen) queueMicrotask(() => this.place());
     }
-    if (this.localName === "cv-affix" && ["target", "offset", "position"].includes(key)) this.update();
-    if (this.localName !== "cv-backtop") return;
+    if (this.localName === "csdn-affix" && ["target", "offset", "position", "teleported", "append-to", "z-index"].includes(key)) this.update();
+    if (this.localName !== "csdn-backtop") return;
     if (key === "target") this.trackScroll();
     if (key === "visibility-height") this.updateScroll();
   }
   private updateScroll = () => {
-    const top = this.scrollTarget instanceof Element ? this.scrollTarget.scrollTop : window.scrollY;
-    this.visible = top >= this.num("visibility-height", 200);
+    this.visible = !!this.scrollTarget && this.scrollPosition >= this.num("visibility-height", 200);
     this.refresh();
   };
   private trackScroll() {
     this.scrollTarget?.removeEventListener("scroll", this.updateScroll);
-    this.scrollTarget = findElement(this.target) ?? window;
-    this.scrollTarget.addEventListener("scroll", this.updateScroll, {
+    this.scrollTarget = this.target ? findElement(this.target) ?? undefined : window;
+    this.scrollTarget?.addEventListener("scroll", this.updateScroll, {
       passive: true,
       signal: this.signal,
     });
@@ -304,18 +357,19 @@ class Navigation extends CvElement {
   disconnectedCallback() {
     this.navigationId++;
     this.observer.disconnect();
+    this.releaseAffix();
     this.popperObserver?.disconnect();
     this.menuObserver?.disconnect();
     this.releaseVirtual?.abort();
     this.stopAnchor();
-    clearTimeout(this.closeTimer);
-    for (const timer of this.menuTimers.values()) clearTimeout(timer);
+    window.clearTimeout(this.closeTimer);
+    for (const timer of this.menuTimers.values()) window.clearTimeout(timer);
     this.menuTimers.clear();
     super.disconnectedCallback();
   }
   private toggle(v: boolean) {
-    clearTimeout(this.closeTimer);
-    if (v === this.dropdownOpen || (v && this.disabled)) return;
+    window.clearTimeout(this.closeTimer);
+    if (v === this.dropdownOpen || (v && this.dropdownBlocked)) return;
     this.dropdownOpen = v;
     if (!v) {
       this.popperObserver?.disconnect();
@@ -345,7 +399,8 @@ class Navigation extends CvElement {
     this.popperObserver.observe(this);
   }
   private schedule(v: boolean) {
-    clearTimeout(this.closeTimer);
+    window.clearTimeout(this.closeTimer);
+    if (v && this.dropdownBlocked) return;
     const ms = this.num(v ? "show-timeout" : "hide-timeout", v ? 100 : 150);
     if (ms > 0) this.closeTimer = window.setTimeout(() => this.toggle(v), ms);
     else this.toggle(v);
@@ -355,7 +410,7 @@ class Navigation extends CvElement {
     return Array.isArray(mode) ? mode.includes(type) : mode === type;
   }
   private contextMenu = (event: Event) => {
-    if (!this.trigger("contextmenu") || this.disabled) return;
+    if (!this.trigger("contextmenu") || this.dropdownBlocked) return;
     event.preventDefault();
     const e = event as MouseEvent;
     this.contextPoint = new DOMRect(e.clientX, e.clientY, 0, 0);
@@ -372,10 +427,23 @@ class Navigation extends CvElement {
     target.addEventListener("mouseenter", () => { if (this.trigger("hover")) this.schedule(true); }, { signal });
     target.addEventListener("mouseleave", () => { if (this.trigger("hover")) this.schedule(false); }, { signal });
     target.addEventListener("contextmenu", this.contextMenu, { signal });
+    target.addEventListener("focusin", this.focusTrigger, { signal });
+    target.addEventListener("focusout", this.blurTrigger, { signal });
     target.addEventListener("keydown", e => this.dropdownKeys(e as KeyboardEvent), { signal });
   }
+  private focusTrigger = () => {
+    if (this.trigger("focus")) this.handleOpen();
+  };
+  private blurTrigger = () => {
+    if (!this.trigger("focus")) return;
+    queueMicrotask(() => {
+      if (this.isConnected && !this.matches(":focus-within") && !this.virtualRef?.matches(":focus-within")) this.handleClose();
+    });
+  };
   private dropdownKeys = (event: KeyboardEvent) => {
-    if (this.disabled) return;
+    if (this.dropdownBlocked) return;
+    // 分离按钮的 Enter 和空格由主按钮自身处理，避免误开菜单。
+    if (event.target === this.shadowRoot?.querySelector(".action") && ["Enter", " "].includes(event.key)) return;
     if (event.key === "Escape" || event.key === "Tab") {
       this.handleClose();
       if (event.key === "Escape") this.shadowRoot?.querySelector<HTMLElement>(".trigger")?.focus();
@@ -388,13 +456,15 @@ class Navigation extends CvElement {
     this.handleOpen();
     const items = Array.from(this.panel?.querySelectorAll<HTMLButtonElement>("button:enabled") ?? []);
     const active = items.findIndex(el => el === this.shadowRoot?.activeElement);
+    if (active >= 0 && this.str("loop") === "false" &&
+      ((event.key === "ArrowUp" && !active) || (event.key === "ArrowDown" && active === items.length - 1))) return;
     const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 :
       event.key === "ArrowUp" ? active < 1 ? items.length - 1 : active - 1 : (active + 1) % items.length;
     items[next]?.focus();
   }
   private entries(): Row[] {
     if (this.options.length) return this.items;
-    const tags = "cv-menu-item,cv-sub-menu,cv-menu-item-group,cv-anchor-link,cv-step,cv-dropdown-item,cv-breadcrumb-item";
+    const tags = "csdn-menu-item,csdn-sub-menu,csdn-menu-item-group,csdn-anchor-link,csdn-step,csdn-dropdown-item,csdn-breadcrumb-item";
     const visit = (parent: Element): Row[] => Array.from(parent.children).filter(el => el.matches(tags)).map((el, i) => {
       const nested = visit(el);
       const slot = (name: string) => el.querySelector(':scope > [slot="' + name + '"]')?.textContent;
@@ -409,7 +479,7 @@ class Navigation extends CvElement {
         value: el.getAttribute("index") ?? el.getAttribute("command") ?? i,
         href: el.getAttribute("href") ?? el.getAttribute("to"), replace: el.hasAttribute("replace"),
         divided: el.hasAttribute("divided"), disabled: el.hasAttribute("disabled") && el.getAttribute("disabled") !== "false",
-        group: el.localName === "cv-menu-item-group", children: nested,
+        group: el.localName === "csdn-menu-item-group", children: nested,
       };
     });
     return visit(this);
@@ -424,12 +494,17 @@ class Navigation extends CvElement {
   private applyOpeneds() {
     for (const key of this.read("default-openeds", [])) this.open(key);
   }
+  private revealActive() {
+    if (this.horizontal || this.collapsed) return;
+    const item = this.shadowRoot?.querySelector("button[aria-current]")?.closest("details");
+    if (item?.dataset.index != null) this.open(item.dataset.index);
+  }
   private closeAll() {
     for (const item of this.shadowRoot?.querySelectorAll<HTMLDetailsElement>("details[open]") ?? []) item.open = false;
   }
   private hover(item: HTMLDetailsElement, enter: boolean) {
     if (!(this.horizontal || this.collapsed) || this.str("menu-trigger", "hover") !== "hover") return;
-    clearTimeout(this.menuTimers.get(item));
+    window.clearTimeout(this.menuTimers.get(item));
     const delay = this.num(enter ? "show-timeout" : "hide-timeout", enter ? 120 : 220);
     this.menuTimers.set(item, window.setTimeout(() => {
       this.menuTimers.delete(item);
@@ -454,12 +529,19 @@ class Navigation extends CvElement {
       (i + (["ArrowRight", "ArrowDown"].includes(e.key) ? 1 : -1) + nodes.length) % nodes.length;
     nodes[next]?.focus();
   }
-  private async selectMenu(item: Row) {
+  private menuEvent(type: string, path: (string | number)[], route?: unknown) {
+    const indexPath = [...path];
+    const index = indexPath.at(-1);
+    const event = new CustomEvent(type, { detail: index, bubbles: true, composed: true });
+    this.dispatchEvent(Object.assign(event, { indexPath, item: { index, indexPath, route } }));
+  }
+  private async selectMenu(item: Row, indexPath: (string | number)[]) {
     if (this.disabled || item.disabled || (item.el && !item.el.dispatchEvent(new MouseEvent("click", { cancelable: true })))) return;
     const id = ++this.navigationId, key = nodeKey(item), router = this.router;
     if (this.horizontal || this.collapsed) this.closeAll();
+    let route = item.el?.route ?? item.el?.getAttribute("route") ?? item.route ?? item.href;
     if (router) {
-      let route = item.el?.route ?? item.el?.getAttribute("route") ?? item.route ?? item.href ?? key;
+      route ??= key;
       if (typeof route === "string" && route.trim().startsWith("{")) {
         try { route = JSON.parse(route); } catch { return; }
       }
@@ -489,7 +571,7 @@ class Navigation extends CvElement {
       }
     }
     this.commit(key);
-    this.emit("select", key);
+    this.menuEvent("select", indexPath, route);
   }
   private submenuIcon(item: Row) {
     const closed = this.collapsed ? item.collapseCloseIcon : item.expandCloseIcon;
@@ -498,20 +580,21 @@ class Navigation extends CvElement {
       ? html`<span class="indicator"><i>${renderIcon(closed)}</i><i>${renderIcon(opened)}</i></span>`
       : renderIcon("arrow-down");
   }
-  private renderMenu(items: Row[], depth = 0): ReturnType<typeof html> {
+  private renderMenu(items: Row[], ancestors: (string | number)[] = []): ReturnType<typeof html> {
     return html`${items.map(o => {
       const key = nodeKey(o), title = o.label ?? o.title ?? key;
       const disabled = this.disabled || o.disabled;
       const icon = nestedSlot(o, "icon") ?? (o.icon ? renderIcon(o.icon) : nothing);
       const body = html`${icon !== nothing ? html`<span class="item-icon">${icon}</span>` : nothing}
         <span class="item-title">${nestedSlot(o, "title") ?? title}</span>`;
-      if (o.group) return html`<div class="group"><small>${title}</small>${this.renderMenu(o.children, depth + 1)}</div>`;
+      if (o.group) return html`<div class="group"><small>${title}</small>${this.renderMenu(o.children, ancestors)}</div>`;
+      const path = [...ancestors, key];
       if (o.children?.length) return html`<details data-index=${key} ?data-disabled=${disabled}
         @mouseenter=${(e: Event) => this.hover(e.currentTarget as HTMLDetailsElement, true)}
         @mouseleave=${(e: Event) => this.hover(e.currentTarget as HTMLDetailsElement, false)}
         @toggle=${(event: Event) => {
           const item = event.currentTarget as HTMLDetailsElement;
-          this.emit(item.open ? "open" : "close", key);
+          this.menuEvent(item.open ? "open" : "close", path);
         }}>
         <summary role="menuitem" aria-disabled=${String(!!disabled)} tabindex=${disabled ? -1 : 0} title=${title}
           @click=${(event: Event) => {
@@ -520,14 +603,14 @@ class Navigation extends CvElement {
             this.setSubmenu(item, !item.open);
           }}>${body}${this.submenuIcon(o)}</summary>
         <div class=${"submenu " + this.str("popper-class")} style=${cssText(this.read("popper-style"))} role="menu">
-          ${this.renderMenu(o.children, depth + 1)}
+          ${this.renderMenu(o.children, key === "__overflow" ? ancestors : path)}
         </div>
       </details>`;
       return html`<button role="menuitem" title=${title}
         aria-current=${this.value == key ? "page" : nothing}
         class="item ${this.value == key ? "selected" : ""}"
         ?disabled=${disabled}
-        @click=${() => this.selectMenu(o)}>${body}</button>`;
+        @click=${() => this.selectMenu(o, path)}>${body}</button>`;
     })}`;
   }
   private renderLinks(items: Row[]): ReturnType<typeof html> {
@@ -548,9 +631,9 @@ class Navigation extends CvElement {
   protected view() {
     const items = this.entries();
     switch (this.localName) {
-      case "cv-menu": {
+      case "csdn-menu": {
         const groups = this.overflowAt < items.length ? [...items.slice(0, this.overflowAt), {
-          value: "__overflow", label: "更多", icon: this.str("ellipsis-icon", "more"), children: items.slice(this.overflowAt),
+          value: "__overflow", label: this.t("navigation.more", "更多"), icon: this.str("ellipsis-icon", "more"), children: items.slice(this.overflowAt),
         }] : items;
         return html`<nav class="menu ${this.horizontal ? "horizontal" : "vertical"} ${this.collapsed ? "collapsed" : ""}"
           role="menubar" aria-orientation=${this.horizontal ? "horizontal" : "vertical"}
@@ -559,11 +642,12 @@ class Navigation extends CvElement {
             "--gap": this.num("popper-offset", 6) + "px" })}
           @keydown=${this.menuKeys}>${this.renderMenu(groups)}</nav>`;
       }
-      case "cv-steps":
+      case "csdn-steps":
         return html`<ol class=${this.str("direction", "horizontal")}>
           ${items.map((o, i) => {
             const n = this.num("active", +this.value || 0);
-            const phase = o.status ?? (n > i ? this.str("finish-status", "success") : n === i ? this.str("process-status", "process") : "wait");
+            const finish = this.str("finish-status", "finish");
+            const phase = o.status ?? (n > i ? finish : n === i && (!i || finish !== "error") ? this.str("process-status", "process") : "wait");
             const status = statusNames.includes(phase) ? phase : "wait";
             const icon = o.icon || (status === "success" ? "check" : status === "error" ? "close" : "");
             return html`<li class=${status} aria-current=${n === i ? "step" : nothing} style="--space:${px(this.str("space", "auto"))}">
@@ -571,11 +655,17 @@ class Navigation extends CvElement {
             </li>`;
           })}
         </ol>`;
-      case "cv-breadcrumb":
-        return html`<nav class="row" aria-label="面包屑">
+      case "csdn-breadcrumb":
+        return html`<nav class="row" aria-label=${this.t("navigation.breadcrumb", "面包屑")}>
           ${items.map(
-            (o, i) =>
-              html`${i ? html`<span class="muted">${this.str("separator-icon") ? renderIcon(this.str("separator-icon")) : this.str("separator", "/")}</span>` : nothing}<a
+            (o, i) => {
+              const slot = "crumb-" + i;
+              if (o.el) {
+                if (o.el.slot !== slot) o.el.slot = slot;
+                if (i === items.length - 1) o.el.setAttribute("aria-current", "page");
+                else o.el.removeAttribute("aria-current");
+              }
+              return html`${i ? html`<span class="muted" aria-hidden="true">${this.str("separator-icon") ? renderIcon(this.str("separator-icon")) : this.str("separator", "/")}</span>` : nothing}<a
                   href=${url(o.href ?? o.to) || nothing}
                   aria-current=${i === items.length - 1 ? "page" : nothing}
                   @click=${(e: Event) => {
@@ -583,36 +673,61 @@ class Navigation extends CvElement {
                     const address = url(o.href ?? o.to);
                     if (address && o.replace) { e.preventDefault(); window.location.replace(address); }
                   }}
-                  >${o.label}</a
-                >`,
+                  >${o.el?.childNodes.length ? html`<slot name=${slot}></slot>` : o.label}</a>`;
+            },
           )}
         </nav>`;
-      case "cv-dropdown": {
-        const split = this.has("split-button"), label = this.str("label", "更多操作");
-        const trigger = this.querySelector(":scope > cv-dropdown-item")
+      case "csdn-dropdown": {
+        const split = this.has("split-button"), label = this.str("label", this.t("navigation.actions", "更多操作"));
+        const trigger = this.querySelector(":scope > csdn-dropdown-item")
           ? html`<slot name="trigger">${label}</slot>` : html`<slot>${label}</slot>`;
-        const attrs = this.read("button-props", {});
-        const action = html`<slot name="icon">${attrs.icon ? renderIcon(attrs.icon) : nothing}</slot>${trigger}`;
-        const button = "btn " + (attrs.size ?? this.size) + (this.str("type") || attrs.type ? " primary" : "");
+        const attrs = this.buttonProps;
+        const action = html`${attrs.loading ? nothing : html`<slot name="icon">${attrs.icon ? renderIcon(attrs.icon) : nothing}</slot>`}${trigger}`;
+        const arrow = html`<slot name="arrow">${renderIcon("arrow-down")}</slot>`;
+        const type = attrs.type ?? this.str("type");
+        const size = attrs.size ?? this.size;
+        // 使用按钮组件共享主题、加载图标和禁用行为。展开按钮只负责展开，不提交表单。
+        const button = (expand: boolean) => html`<csdn-button
+          class=${expand ? "trigger" : "action"}
+          type=${type} size=${size} color=${attrs.color ?? nothing}
+          ?plain=${attrs.plain} ?round=${attrs.round} ?dashed=${attrs.dashed}
+          ?text=${attrs.text} ?link=${attrs.link} ?bg=${attrs.bg} ?dark=${attrs.dark}
+          ?disabled=${this.disabled || attrs.disabled || (expand && split && attrs.loading)}
+          ?loading=${(!split || !expand) && attrs.loading}
+          loading-icon=${attrs.loadingIcon ?? attrs["loading-icon"] ?? nothing}
+          aria-label=${expand && split ? this.t("navigation.expand", "展开") : attrs.ariaLabel ?? attrs["aria-label"] ?? nothing}
+          native-type=${expand ? "button" : attrs.nativeType ?? attrs["native-type"] ?? "button"}
+          @click=${(event: MouseEvent) => {
+            if (this.dropdownBlocked) return;
+            if (expand && split) event.stopPropagation();
+            else if (typeof attrs.onClick === "function") attrs.onClick(event);
+            if (expand && this.trigger("click")) this.toggle(!this.dropdownOpen);
+          }}
+        >${expand ? (split ? arrow : html`${action}${arrow}`) : action}</csdn-button>`;
+        if (!this.has("virtual-triggering")) {
+          // 可聚焦节点在按钮的 Shadow DOM 中，待挂载完成后更新无障碍状态。
+          queueMicrotask(() => {
+            const el = this.shadowRoot?.querySelector<HTMLElementTagNameMap["csdn-button"]>("csdn-button.trigger")?.ref;
+            if (!el) return;
+            el.setAttribute("aria-haspopup", "menu");
+            el.setAttribute("aria-expanded", String(this.dropdownOpen));
+            el.tabIndex = this.num("tabindex", 0);
+          });
+        }
         return html`<div class="dropdown ${split ? "split" : ""}"
           @mouseenter=${() => { if (this.trigger("hover")) this.schedule(true); }}
           @mouseleave=${() => { if (this.trigger("hover")) this.schedule(false); }}
-          @keydown=${this.dropdownKeys}
+          @keydown=${this.dropdownKeys} @focusin=${this.focusTrigger} @focusout=${this.blurTrigger}
           @contextmenu=${this.contextMenu}>
-          ${this.has("virtual-triggering") ? nothing : html`
-            ${split ? html`<button class=${button} ?disabled=${this.disabled || attrs.disabled}>${action}</button>` : nothing}
-            <button class=${button + " trigger"} aria-haspopup="menu" aria-label=${split ? "展开" : nothing}
-              tabindex=${this.num("tabindex", 0)} aria-expanded=${this.dropdownOpen}
-              ?disabled=${this.disabled || attrs.disabled}
-              @click=${() => { if (this.trigger("click")) this.toggle(!this.dropdownOpen); }}>
-              ${split ? nothing : action} <slot name="arrow">${renderIcon("arrow-down")}</slot>
-            </button>`}
+          ${this.has("virtual-triggering") ? nothing : html`${split ? button(false) : nothing}${button(true)}`}
           ${this.dropdownOpen || this.has("persistent") ? html`<div popover="manual" part="panel"
+            @click=${(event: Event) => { if (split) event.stopPropagation(); }}
             ?hidden=${!this.dropdownOpen} role=${this.str("role", "menu")}
             class="popup ${this.str("popper-class")} ${this.str("effect", "light")}"
             style=${"max-height:" + px(this.str("max-height", "300px")) + ";" + cssText(this.read("popper-style"))}>
-            <slot name="dropdown">${items.map(item => html`<button role="menuitem" class="item ${item.divided ? "divided" : ""}"
-              ?disabled=${item.disabled} @click=${() => {
+            <slot name="dropdown">${items.map(item => html`<button role=${this.str("role") === "navigation" ? "link" : "menuitem"} class="item ${item.divided ? "divided" : ""}"
+              ?disabled=${item.disabled || this.dropdownBlocked} @click=${() => {
+                if (this.dropdownBlocked) return;
                 const command = item.command ?? item.value;
                 this.commit(command);
                 this.emit("command", command);
@@ -621,28 +736,28 @@ class Navigation extends CvElement {
           </div>` : nothing}
         </div>`;
       }
-      case "cv-page-header":
+      case "csdn-page-header":
         return html`<slot name="breadcrumb"></slot><div class="row">
           <button @click=${() => this.emit("back")}>
-            <slot name="icon">${this.str("icon") === "none" ? nothing : renderIcon(this.str("icon", "back"))}</slot>
-            <slot name="title">${this.str("title", "返回")}</slot></button>
+            <slot name="icon">${["none", "", "false"].includes(this.str("icon", "back")) ? nothing : renderIcon(this.str("icon", "back"))}</slot>
+            <slot name="title">${this.str("title") || this.t("navigation.back", "返回")}</slot></button>
           <strong><slot name="content">${this.str("content")}</slot></strong><slot name="extra"></slot>
         </div><slot></slot>`;
-      case "cv-anchor":
+      case "csdn-anchor":
         return html`<nav class="links ${this.str("direction", "vertical")} ${this.str("type")} ${this.str("marker") === "false" ? "plain" : ""}">
           ${this.renderLinks(items)}
         </nav>`;
-      case "cv-affix":
+      case "csdn-affix":
         this.style.setProperty("--offset", this.num("offset", 0) + "px");
-        this.style.zIndex = this.str("z-index", "2");
+        this.style.zIndex = this.str("z-index", "100");
         return html`<slot></slot>`;
-      case "cv-backtop":
+      case "csdn-backtop":
         return html`${
           this.visible
             ? html`<button
               class="backtop"
               style="right:${this.num("right", 40)}px;bottom:${this.num("bottom", 40)}px"
-              aria-label="回到顶部"
+              aria-label=${this.t("navigation.backtop", "回到顶部")}
               @click=${() => this.scrollTarget?.scrollTo({ top: 0, behavior: "smooth" })}
             >
               <slot>${renderIcon("top")}</slot>
@@ -670,18 +785,18 @@ for (const tag of [
     "router default-active default-openeds unique-opened hide-on-click trigger mode icon separator-icon separator content offset position target right bottom visibility-height " +
     "collapse collapse-transition ellipsis ellipsis-icon menu-trigger close-on-click-outside popper-class popper-style popper-offset background-color text-color active-text-color " +
     "process-status finish-status align-center simple space button-props max-height split-button effect trigger-keys virtual-triggering virtual-ref " +
-    "show-arrow show-timeout hide-timeout role tabindex persistent container bound duration marker select-scroll-top z-index",
+    "show-arrow show-timeout hide-timeout role tabindex persistent container bound duration marker select-scroll-top z-index loop teleported append-to",
   );
 
 declare global {
   interface HTMLElementTagNameMap {
-    "cv-affix": Navigation;
-    "cv-anchor": Navigation;
-    "cv-backtop": Navigation;
-    "cv-breadcrumb": Navigation;
-    "cv-dropdown": Navigation;
-    "cv-menu": Navigation;
-    "cv-page-header": Navigation;
-    "cv-steps": Navigation;
+    "csdn-affix": Navigation;
+    "csdn-anchor": Navigation;
+    "csdn-backtop": Navigation;
+    "csdn-breadcrumb": Navigation;
+    "csdn-dropdown": Navigation;
+    "csdn-menu": Navigation;
+    "csdn-page-header": Navigation;
+    "csdn-steps": Navigation;
   }
 }

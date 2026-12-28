@@ -6,12 +6,12 @@
 .carousel {
   overflow: hidden;
   position: relative;
-  border-radius: var(--cv-radius-panel);
+  border-radius: var(--csdn-radius-panel);
 }
 .carousel ::slotted(*) {
   display: grid;
   place-items: center;
-  background: linear-gradient(125deg, var(--soft), var(--cv-fill-color-light));
+  background: linear-gradient(125deg, var(--soft), var(--csdn-fill-color-light));
   width: 100%;
   height: 100%;
   font-size: 28px;
@@ -100,10 +100,8 @@
 .tour {
   inset: auto;
   padding: 20px;
-  border-radius: 10px;
   background: var(--surface);
   width: min(310px, 94vw);
-  box-shadow: 0 6px 24px #0002;
 }
 .tour small {
   margin-right: auto;
@@ -119,8 +117,8 @@
   color: var(--accent);
 }
 .tour {
-  box-shadow: var(--cv-shadow-overlay);
-  border-radius: var(--cv-radius-panel);
+  box-shadow: var(--csdn-shadow-overlay);
+  border-radius: var(--csdn-radius-panel);
 }
 .carousel button:not(.on):enabled:hover {
   color: white;
@@ -144,7 +142,7 @@
   overflow: hidden;
 }
 :host([type="border-card"]) .tabs {
-  background: var(--cv-fill-color-light);
+  background: var(--csdn-fill-color-light);
 }
 :host([type="border-card"]) .tabs button[aria-selected="true"] {
   background: var(--surface);

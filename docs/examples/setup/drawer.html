@@ -1,0 +1,12 @@
+<p class="intro">direction 支持 rtl、ltr、ttb 和 btt。size 设置抽屉展开后的宽度或高度。</p>
+<section data-script="drawer">
+  <h2>右侧抽屉</h2>
+  <template>
+    <csdn-button id="show">查看详情</csdn-button>
+    <csdn-drawer v-model="open" id="drawer" title="项目详情" :direction="direction" size="360px">
+      <csdn-card header="CSDN UI">原生 Web Components 组件库</csdn-card>
+    </csdn-drawer>
+    <csdn-segmented v-model="direction" options='["rtl","ltr","ttb","btt"]'></csdn-segmented>
+  </template>
+  <script setup src="../scripts/drawer.js"></script>
+</section>

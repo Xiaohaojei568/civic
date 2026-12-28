@@ -1,0 +1,12 @@
+<p class="intro">调用 show() 打开模态窗口，使用 close() 关闭。confirm 和 cancel 分别对应确认和取消操作。</p>
+<section data-script="dialog">
+  <h2>模态窗口</h2>
+  <template>
+    <csdn-button id="show" type="primary">打开对话框</csdn-button>
+    <csdn-dialog v-model="open" id="editor" title="编辑项目" width="430px">
+      <csdn-input v-model="project" label="项目名称"></csdn-input>
+    </csdn-dialog>
+    <output>项目名称 <b v-text="project"></b></output>
+  </template>
+  <script setup src="../scripts/dialog.js"></script>
+</section>

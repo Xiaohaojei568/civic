@@ -1,4 +1,4 @@
-export const buttonTypes = ["primary", "success", "warning", "danger", "info"] as const;
+export const buttonTypes = ["default", "primary", "success", "warning", "danger", "info", "text"] as const;
 export const buttonSizes = ["small", "default", "large"] as const;
 export const nativeTypes = ["button", "submit", "reset"] as const;
 

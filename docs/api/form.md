@@ -1,16 +1,16 @@
 # 表单组件
 
-> 由 `pnpm run docs` 从 `src/docs/api` 和组件目录生成。请修改源数据后重新生成。
+> 由 `pnpm run docs` 从 `docs/data/api` 和组件目录生成。请修改源数据后重新生成。
 
-[全部 API](README.md) · [开发手册](../DEVELOPMENT.md)
+[全部 API](README.md) · [开发手册](../developer.md)
 
 <a id="autocomplete"></a>
 
 ## 自动补全 Autocomplete
 
-[文档示例](../../examples/autocomplete.html) · [HTML](../../examples/html/autocomplete.html) · [Vue](../../examples/vue/autocomplete.vue) · [React](../../examples/react/autocomplete.jsx)
+[文档示例](http://localhost:5173/examples/autocomplete.html) · [HTML](../examples/html/autocomplete.html) · [Vue](../examples/vue/autocomplete.vue) · [React](../examples/react/autocomplete.jsx)
 
-### `cv-autocomplete` · `CvAutocomplete`
+### `csdn-autocomplete` · `CsdnAutocomplete`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -38,7 +38,7 @@
 | `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
 | `placeholder` | `string` | `请输入` | 空值时的占位提示。 |
 | `fetch-suggestions` | `(query, done) => void \| Promise<Option[]>` | `—` | 通过回调或返回值提供候选列表。 |
-| `trigger-on-focus` | `boolean` | `true` | 聚焦时请求候选项。 |
+| `trigger-on-focus` | `boolean` | `true` | 聚焦时请求候选项。设为 false 时清空输入会关闭面板，Home 和 End 定位首末项，PageUp 和 PageDown 每次移动十项。 |
 | `highlight-first-item` | `boolean` | `false` | 高亮第一条结果。 |
 | `select-when-unmatched` | `boolean` | `false` | 没有选项时按回车提交输入。 |
 | `hide-loading` | `boolean` | `false` | 请求期间隐藏加载状态。 |
@@ -88,12 +88,13 @@
 | `footer` | 下拉选项下方的说明。 |
 | `empty` | 空列表内容。 |
 | `loading` | 等待返回时的内容。 |
+| `默认` | Vue 使用 #default，React 使用 renderOption。设置 fetch-suggestions、options 或 data 后，可用 #default="{ item }" 显示候选对象的其他字段。 |
 | `prefix` | 输入框装饰。 |
 | `suffix` | 输入框装饰。 |
 | `prepend` | 输入框装饰。 |
 | `append` | 输入框装饰。 |
 
-### `cv-option` · `CvOption`
+### `csdn-option` · `CsdnOption`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -103,15 +104,15 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 选项名称。 |
+| `默认` | 选项名称。Select 内可嵌入图标等子元素。传入 label 指定选中后的文字和搜索内容。使用 append-to 将面板挂到其他容器时，选项中的子元素及其事件仍然生效。 |
 
 <a id="cascader"></a>
 
 ## 级联选择器 Cascader
 
-[文档示例](../../examples/cascader.html) · [HTML](../../examples/html/cascader.html) · [Vue](../../examples/vue/cascader.vue) · [React](../../examples/react/cascader.jsx)
+[文档示例](http://localhost:5173/examples/cascader.html) · [HTML](../examples/html/cascader.html) · [Vue](../examples/vue/cascader.vue) · [React](../examples/react/cascader.jsx)
 
-### `cv-cascader` · `CvCascader`
+### `csdn-cascader` · `CsdnCascader`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -139,7 +140,7 @@
 | `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
 | `clear-icon` | `string` | `close` | 清除图标。 |
 | `collapse-tags` | `boolean` | `false` | 限制可见标签数量，其余折叠显示。 |
-| `collapse-tags-tooltip` | `boolean` | `false` | 悬停时查看全部标签。 |
+| `collapse-tags-tooltip` | `boolean` | `false` | 折叠标签后，悬停或聚焦 +N 可查看其余标签，点击标签的关闭按钮可移除对应值。 |
 | `max-collapse-tags` | `number` | `1` | 折叠后最多保留的标签数。 |
 | `suffix-icon` | `string` | `arrow-down` | 下拉图标。 |
 | `id` | `string` | `—` | 宿主元素的 ID。 |
@@ -148,7 +149,7 @@
 | `show-last-level` | `boolean` | `false` | 只显示末级名称。 |
 | `placeholder` | `string` | `请选择` | 空值时的占位提示。 |
 | `multiple` | `boolean` | `false` | 允许多选。 |
-| `filterable` | `boolean` | `false` | 显示搜索框，按名称过滤。 |
+| `filterable` | `boolean` | `false` | 显示搜索框，按名称过滤。Select 与 SelectV2 中可按 Esc 清除关键词，再按 Esc 关闭选项。 |
 | `clearable` | `boolean` | `false` | 提供清空操作。 |
 | `separator` | `string` | ` / ` | 路径分隔符。 |
 | `show-all-levels` | `boolean` | `true` | 显示完整路径。 |
@@ -207,10 +208,11 @@
 | `empty` | 空列表内容。 |
 | `loading` | 等待返回时的内容。 |
 | `prefix` | 触发器前缀。 |
-| `tag` | Vue 作用域插槽。显示多选的 labels 和 value。 |
-| `suggestion-item` | Vue 作用域插槽。使用 item 和 index 渲染搜索建议。 |
+| `默认` | Vue 使用 #default，React 使用 renderOption。通过 options 或 data 提供候选项，用 data 读取当前项，node.level 表示层级。 |
+| `tag` | Vue 使用 #tag，React 使用 renderTag。接收 labels、value、data 和 deleteTag。遍历 data 读取标签 text，调用 deleteTag(item) 移除对应路径。 |
+| `suggestion-item` | Vue 使用 #suggestion-item，React 使用 renderSuggestionItem。使用 item 和 index 渲染搜索建议。 |
 
-### `cv-option` · `CvOption`
+### `csdn-option` · `CsdnOption`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -220,19 +222,19 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 选项名称。 |
+| `默认` | 选项名称。Select 内可嵌入图标等子元素。传入 label 指定选中后的文字和搜索内容。使用 append-to 将面板挂到其他容器时，选项中的子元素及其事件仍然生效。 |
 
 <a id="checkbox"></a>
 
 ## 多选框 Checkbox
 
-[文档示例](../../examples/checkbox.html) · [HTML](../../examples/html/checkbox.html) · [Vue](../../examples/vue/checkbox.vue) · [React](../../examples/react/checkbox.jsx)
+[文档示例](http://localhost:5173/examples/checkbox.html) · [HTML](../examples/html/checkbox.html) · [Vue](../examples/vue/checkbox.vue) · [React](../examples/react/checkbox.jsx)
 
-### `cv-checkbox-group` · `CvCheckboxGroup`
+### `csdn-checkbox-group` · `CsdnCheckboxGroup`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `v-model` | `Key[]` | `[]` | 已勾选的值数组。 |
+| `v-model` | `Key[]` | `[]` | 已勾选的值数组。普通对象按字段比较，可回填结构相同的对象。 |
 | `value / model-value` | `Key[]` | `[]` | 初始值或单向绑定，可用 .value 或 .modelValue 读写。 |
 | `options` | `(string \| number \| Option)[]` | `[]` | 候选项。对象使用 label、value，可选 disabled 和嵌套的 children。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
@@ -258,16 +260,16 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 可用 cv-checkbox 声明选项；设置 options 后优先使用数据源。 |
+| `默认` | 可用 csdn-checkbox 声明选项；设置 options 后优先使用数据源。 |
 
-### `cv-checkbox` · `CvCheckbox`
+### `csdn-checkbox` · `CsdnCheckbox`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `v-model` | `boolean \| Key[]` | `false` | 独立勾选时为布尔值。配置 value 后可共用数组。 |
 | `checked` | `boolean` | `false` | 勾选状态。 |
 | `value` | `string \| number` | `—` | 在组或共享绑定中的值。数字用 :value 传入。 |
-| `label` | `string` | `—` | 未填写插槽时的文字。 |
+| `label` | `string` | `—` | 未填写插槽时的文字。在选项组中省略 value 时也用作选项值。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
 | `indeterminate` | `boolean` | `false` | 显示半选横线，也可通过 .indeterminate 读写。它独立于 checked。 |
 | `id` | `string` | `—` | 宿主标识。 |
@@ -296,13 +298,13 @@
 
 ## 颜色选择器面板 Color Picker Panel
 
-[文档示例](../../examples/color-picker-panel.html) · [HTML](../../examples/html/color-picker-panel.html) · [Vue](../../examples/vue/color-picker-panel.vue) · [React](../../examples/react/color-picker-panel.jsx)
+[文档示例](http://localhost:5173/examples/color-picker-panel.html) · [HTML](../examples/html/color-picker-panel.html) · [Vue](../examples/vue/color-picker-panel.vue) · [React](../examples/react/color-picker-panel.jsx)
 
-### `cv-color-picker-panel` · `CvColorPickerPanel`
+### `csdn-color-picker-panel` · `CsdnColorPickerPanel`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `v-model` | `string` | `#409eff` | 颜色值。使用 color-format 控制写回格式。 |
+| `v-model` | `string` | `#409eff` | 颜色值。拖动取色区域或用左右方向键调节饱和度、上下方向键调节明度，按住 Shift 可加大步长。使用 color-format 控制写回格式。 |
 | `value / model-value` | `string` | `#409eff` | 初始值或单向绑定，可用 .value 或 .modelValue 读写。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
 | `validate-event` | `boolean` | `true` | 参与表单交互校验。 |
@@ -318,7 +320,7 @@
 | `update:modelValue` | `string` | 交互产生新值，v-model 据此回写。 |
 | `input` | `string` | 值更新时触发。 |
 | `change` | `string` | 选定或确认修改时触发。 |
-| `active-change` | `string` | 调节颜色时返回当前色值。 |
+| `active-change` | `string` | 调节颜色时返回预览色值，可用于实时预览。 |
 
 | 方法 | 返回值 | 说明 |
 | --- | --- | --- |
@@ -334,13 +336,13 @@
 
 ## 颜色选择器 Color Picker
 
-[文档示例](../../examples/color-picker.html) · [HTML](../../examples/html/color-picker.html) · [Vue](../../examples/vue/color-picker.vue) · [React](../../examples/react/color-picker.jsx)
+[文档示例](http://localhost:5173/examples/color-picker.html) · [HTML](../examples/html/color-picker.html) · [Vue](../examples/vue/color-picker.vue) · [React](../examples/react/color-picker.jsx)
 
-### `cv-color-picker` · `CvColorPicker`
+### `csdn-color-picker` · `CsdnColorPicker`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `v-model` | `string` | `#409eff` | 颜色值。使用 color-format 控制写回格式。 |
+| `v-model` | `string` | `#409eff` | 颜色值。拖动取色区域或用左右方向键调节饱和度、上下方向键调节明度，按住 Shift 可加大步长。使用 color-format 控制写回格式。 |
 | `value / model-value` | `string` | `#409eff` | 初始值或单向绑定，可用 .value 或 .modelValue 读写。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
 | `validate-event` | `boolean` | `true` | 启用表单交互校验。 |
@@ -357,6 +359,7 @@
 | `tabindex` | `string` | `0` | 键盘访问顺序。 |
 | `predefine` | `string[]` | `内置 6 色` | 面板底部可点击的预设颜色。 |
 | `v-model:visible` | `boolean` | `false` | 双向绑定浮层可见性。单向控制可用 :visible，JS 属性为 popupVisible。 |
+| `immediate` | `boolean` | `false` | 调整颜色时直接写回。默认点击确定后写回，取消或按 Esc 放弃本次调整。 |
 | `teleported` | `boolean` | `true` | 默认在浏览器顶层展开。设为 false 时在组件内部定位。 |
 | `append-to` | `string \| Element` | `—` | 指定浮层容器，可传 CSS 选择器或已挂载的元素。 |
 | `popper-options` | `object` | `—` | 支持 placement 以及 offset、flip 两个修饰器的偏移和备选方位。 |
@@ -369,7 +372,7 @@
 | `update:modelValue` | `string` | 交互产生新值，v-model 据此回写。 |
 | `input` | `string` | 值更新时触发。 |
 | `change` | `string` | 选定或确认修改时触发。 |
-| `active-change` | `string` | 调节颜色时返回当前色值。 |
+| `active-change` | `string` | 调节颜色时返回预览色值，可用于实时预览。 |
 | `visible-change` | `boolean` | 浮层显示或隐藏。 |
 | `clear` | `unknown` | 清空颜色。 |
 | `focus` | `FocusEvent` | 获得焦点。 |
@@ -387,9 +390,9 @@
 
 ## 日期选择器面板 Date Picker Panel
 
-[文档示例](../../examples/date-picker-panel.html) · [HTML](../../examples/html/date-picker-panel.html) · [Vue](../../examples/vue/date-picker-panel.vue) · [React](../../examples/react/date-picker-panel.jsx)
+[文档示例](http://localhost:5173/examples/date-picker-panel.html) · [HTML](../examples/html/date-picker-panel.html) · [Vue](../examples/vue/date-picker-panel.vue) · [React](../examples/react/date-picker-panel.jsx)
 
-### `cv-date-picker-panel` · `CvDatePickerPanel`
+### `csdn-date-picker-panel` · `CsdnDatePickerPanel`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -400,7 +403,7 @@
 | `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
 | `id` | `string` | `—` | 控件标识。 |
 | `name` | `string` | `—` | 输入框名称。 |
-| `format` | `string` | `—` | 输入框的显示格式，例如 YYYY/MM/DD 或 HH:mm:ss。 |
+| `format` | `string` | `—` | 输入框的显示格式，例如 YYYY/MM/DD 或 HH:mm:ss。使用 hh:mm A 时，时间面板按 12 小时制显示。 |
 | `value-format` | `string` | `—` | 绑定值的格式。x 表示毫秒时间戳，X 表示秒时间戳。 |
 | `start-placeholder` | `string` | `—` | 区间起点提示。 |
 | `end-placeholder` | `string` | `—` | 区间终点提示。 |
@@ -415,12 +418,12 @@
 | `single-panel` | `boolean` | `false` | 使用单面板依次选择区间起点和终点。 |
 | `unlink-panels` | `boolean` | `false` | 允许区间的左右面板独立切换年月。 |
 | `date-format` | `string` | `—` | 日期部分显示格式。 |
-| `time-format` | `string` | `—` | 时间部分显示格式。 |
+| `time-format` | `string` | `—` | 时间部分显示格式。使用 hh:mm A 时面板显示 12 小时制和 AM、PM。 |
 | `default-time` | `Date \| Date[]` | `—` | 选择日期时带入的时间。 |
 | `shortcuts` | `{ text, value }[]` | `—` | 快捷项，可使用固定日期或返回日期的函数。 |
-| `disabled-date` | `(date) => boolean` | `—` | 指定不可选日期。 |
+| `disabled-date` | `(date) => boolean` | `—` | 指定不可选日期。整月或整年内的所有日期均不可选时，对应月份或年份才会禁用。 |
 | `cell-class-name` | `(date) => string` | `—` | 生成日期单元格类名。 |
-| `show-week-number` | `boolean` | `false` | 显示周数。 |
+| `show-week-number` | `boolean` | `false` | 显示 ISO 周数。每行从语言包的 weekStart 指定的星期开始，周号取这一行的星期四。 |
 | `prefix-icon` | `string` | `—` | 更换触发按钮的图标。 |
 | `is-range` | `boolean` | `false` | 显示起止两个输入框，选定开始后自动切换到结束。 |
 | `placeholder` | `string` | `按模式显示日期或时间提示` | 空值时的占位提示。 |
@@ -459,15 +462,15 @@
 | `next-month` | 日期面板切换按钮内容。 |
 | `prev-year` | 日期面板切换按钮内容。 |
 | `next-year` | 日期面板切换按钮内容。 |
-| `默认` | Vue 作用域插槽。自定义日期格，参数为 date、text、isCurrent 和 type。 |
+| `默认` | Vue 使用 #default，React 使用 renderDateCell。自定义日、月、年或季度单元格。可读取 date、text、isCurrent、disabled、inRange 和 type。月和季度的 text 从 0 开始，renderText 是格式化后的文字。 |
 
 <a id="date-picker"></a>
 
 ## 日期选择器 Date Picker
 
-[文档示例](../../examples/date-picker.html) · [HTML](../../examples/html/date-picker.html) · [Vue](../../examples/vue/date-picker.vue) · [React](../../examples/react/date-picker.jsx)
+[文档示例](http://localhost:5173/examples/date-picker.html) · [HTML](../examples/html/date-picker.html) · [Vue](../examples/vue/date-picker.vue) · [React](../examples/react/date-picker.jsx)
 
-### `cv-date-picker` · `CvDatePicker`
+### `csdn-date-picker` · `CsdnDatePicker`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -478,7 +481,7 @@
 | `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
 | `id` | `string` | `—` | 控件标识。 |
 | `name` | `string` | `—` | 输入框名称。 |
-| `format` | `string` | `—` | 输入框的显示格式，例如 YYYY/MM/DD 或 HH:mm:ss。 |
+| `format` | `string` | `—` | 输入框的显示格式，例如 YYYY/MM/DD 或 HH:mm:ss。使用 hh:mm A 时，时间面板按 12 小时制显示。 |
 | `value-format` | `string` | `—` | 绑定值的格式。x 表示毫秒时间戳，X 表示秒时间戳。 |
 | `start-placeholder` | `string` | `—` | 区间起点提示。 |
 | `end-placeholder` | `string` | `—` | 区间终点提示。 |
@@ -497,12 +500,12 @@
 | `single-panel` | `boolean` | `false` | 使用单面板依次选择区间起点和终点。 |
 | `unlink-panels` | `boolean` | `false` | 允许区间的左右面板独立切换年月。 |
 | `date-format` | `string` | `—` | 日期部分显示格式。 |
-| `time-format` | `string` | `—` | 时间部分显示格式。 |
+| `time-format` | `string` | `—` | 时间部分显示格式。使用 hh:mm A 时面板显示 12 小时制和 AM、PM。 |
 | `default-time` | `Date \| Date[]` | `—` | 选择日期时带入的时间。 |
 | `shortcuts` | `{ text, value }[]` | `—` | 快捷项，可使用固定日期或返回日期的函数。 |
-| `disabled-date` | `(date) => boolean` | `—` | 指定不可选日期。 |
+| `disabled-date` | `(date) => boolean` | `—` | 指定不可选日期。整月或整年内的所有日期均不可选时，对应月份或年份才会禁用。 |
 | `cell-class-name` | `(date) => string` | `—` | 生成日期单元格类名。 |
-| `show-week-number` | `boolean` | `false` | 显示周数。 |
+| `show-week-number` | `boolean` | `false` | 显示 ISO 周数。每行从语言包的 weekStart 指定的星期开始，周号取这一行的星期四。 |
 | `show-footer` | `boolean` | `true` | 启用多选面板的底部操作。 |
 | `show-confirm` | `boolean` | `true` | 显示多选确认按钮。 |
 | `prefix-icon` | `string` | `—` | 更换触发按钮的图标。 |
@@ -547,15 +550,15 @@
 | `next-month` | 日期面板切换按钮内容。 |
 | `prev-year` | 日期面板切换按钮内容。 |
 | `next-year` | 日期面板切换按钮内容。 |
-| `默认` | Vue 作用域插槽。自定义日期格，参数为 date、text、isCurrent 和 type。 |
+| `默认` | Vue 使用 #default，React 使用 renderDateCell。自定义日、月、年或季度单元格。可读取 date、text、isCurrent、disabled、inRange 和 type。月和季度的 text 从 0 开始，renderText 是格式化后的文字。 |
 
 <a id="datetime-picker"></a>
 
 ## 日期时间选择器 DateTime Picker
 
-[文档示例](../../examples/datetime-picker.html) · [HTML](../../examples/html/datetime-picker.html) · [Vue](../../examples/vue/datetime-picker.vue) · [React](../../examples/react/datetime-picker.jsx)
+[文档示例](http://localhost:5173/examples/datetime-picker.html) · [HTML](../examples/html/datetime-picker.html) · [Vue](../examples/vue/datetime-picker.vue) · [React](../examples/react/datetime-picker.jsx)
 
-### `cv-datetime-picker` · `CvDatetimePicker`
+### `csdn-datetime-picker` · `CsdnDatetimePicker`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -566,7 +569,7 @@
 | `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
 | `id` | `string` | `—` | 控件标识。 |
 | `name` | `string` | `—` | 输入框名称。 |
-| `format` | `string` | `—` | 输入框的显示格式，例如 YYYY/MM/DD 或 HH:mm:ss。 |
+| `format` | `string` | `—` | 输入框的显示格式，例如 YYYY/MM/DD 或 HH:mm:ss。使用 hh:mm A 时，时间面板按 12 小时制显示。 |
 | `value-format` | `string` | `—` | 绑定值的格式。x 表示毫秒时间戳，X 表示秒时间戳。 |
 | `start-placeholder` | `string` | `—` | 区间起点提示。 |
 | `end-placeholder` | `string` | `—` | 区间终点提示。 |
@@ -586,12 +589,12 @@
 | `single-panel` | `boolean` | `false` | 使用单面板依次选择区间起点和终点。 |
 | `unlink-panels` | `boolean` | `false` | 允许区间的左右面板独立切换年月。 |
 | `date-format` | `string` | `—` | 日期部分显示格式。 |
-| `time-format` | `string` | `—` | 时间部分显示格式。 |
+| `time-format` | `string` | `—` | 时间部分显示格式。使用 hh:mm A 时面板显示 12 小时制和 AM、PM。 |
 | `default-time` | `Date \| Date[]` | `—` | 选择日期时带入的时间。 |
 | `shortcuts` | `{ text, value }[]` | `—` | 快捷项，可使用固定日期或返回日期的函数。 |
-| `disabled-date` | `(date) => boolean` | `—` | 指定不可选日期。 |
+| `disabled-date` | `(date) => boolean` | `—` | 指定不可选日期。整月或整年内的所有日期均不可选时，对应月份或年份才会禁用。 |
 | `cell-class-name` | `(date) => string` | `—` | 生成日期单元格类名。 |
-| `show-week-number` | `boolean` | `false` | 显示周数。 |
+| `show-week-number` | `boolean` | `false` | 显示 ISO 周数。每行从语言包的 weekStart 指定的星期开始，周号取这一行的星期四。 |
 | `show-footer` | `boolean` | `true` | 启用多选面板的底部操作。 |
 | `show-confirm` | `boolean` | `true` | 显示多选确认按钮。 |
 | `arrow-control` | `boolean` | `false` | 使用箭头增减时间。 |
@@ -640,15 +643,15 @@
 | `next-month` | 日期面板切换按钮内容。 |
 | `prev-year` | 日期面板切换按钮内容。 |
 | `next-year` | 日期面板切换按钮内容。 |
-| `默认` | Vue 作用域插槽。自定义日期格，参数为 date、text、isCurrent 和 type。 |
+| `默认` | Vue 使用 #default，React 使用 renderDateCell。自定义日、月、年或季度单元格。可读取 date、text、isCurrent、disabled、inRange 和 type。月和季度的 text 从 0 开始，renderText 是格式化后的文字。 |
 
 <a id="form"></a>
 
 ## 表单 Form
 
-[文档示例](../../examples/form.html) · [HTML](../../examples/html/form.html) · [Vue](../../examples/vue/form.vue) · [React](../../examples/react/form.jsx)
+[文档示例](http://localhost:5173/examples/form.html) · [HTML](../examples/html/form.html) · [Vue](../examples/vue/form.vue) · [React](../examples/react/form.jsx)
 
-### `cv-form` · `CvForm`
+### `csdn-form` · `CsdnForm`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -692,7 +695,7 @@
 | --- | --- |
 | `默认` | 表单项及操作按钮。 |
 
-### `cv-form-item` · `CvFormItem`
+### `csdn-form-item` · `CsdnFormItem`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -721,22 +724,22 @@
 | `setInitialValue(value)` | `void` | 设置当前项下次重置时使用的值。 |
 | `validate(trigger?, callback?)` | `Promise<boolean>` | 按 blur、change 或 input 触发时机校验，空字符串检查全部规则。回调接收结果和错误字段。 |
 | `clearValidate()` | `void` | 移除字段错误。 |
-| `resetField()` | `void` | 单独恢复当前字段的初始值。 |
+| `resetField()` | `void` | 恢复当前字段的初始值，清除校验结果，并将重置后的值同步到绑定的表单模型。 |
 | `focus(options?)` | `void` | 将焦点移至本项的可用控件。 |
 
 | 插槽 | 说明 |
 | --- | --- |
 | `默认` | 当前字段控件。 |
-| `label` | 覆盖标签文字。 |
-| `error` | 自定义错误内容。 |
+| `label` | 自定义字段标签。Vue 的 #label="{ label }" 接收包含后缀的标签文字。 |
+| `error` | 自定义校验提示。Vue 的 #error="{ error }" 接收当前错误信息，清除错误后自动隐藏。 |
 
 <a id="input"></a>
 
 ## 输入框 Input
 
-[文档示例](../../examples/input.html) · [HTML](../../examples/html/input.html) · [Vue](../../examples/vue/input.vue) · [React](../../examples/react/input.jsx)
+[文档示例](http://localhost:5173/examples/input.html) · [HTML](../examples/html/input.html) · [Vue](../examples/vue/input.vue) · [React](../examples/react/input.jsx)
 
-### `cv-input` · `CvInput`
+### `csdn-input` · `CsdnInput`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -808,7 +811,7 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `password-icon` | 自定义密码切换图标。 |
+| `password-icon` | Vue 用 #password-icon="{ visible }" 读取当前密码可见状态并自定义图标。 |
 | `prepend` | 单行输入框前的附加内容。 |
 | `prefix` | 前缀图标或文字。 |
 | `suffix` | 后缀图标或文字。 |
@@ -818,13 +821,13 @@
 
 ## 数字输入框 Input Number
 
-[文档示例](../../examples/input-number.html) · [HTML](../../examples/html/input-number.html) · [Vue](../../examples/vue/input-number.vue) · [React](../../examples/react/input-number.jsx)
+[文档示例](http://localhost:5173/examples/input-number.html) · [HTML](../examples/html/input-number.html) · [Vue](../examples/vue/input-number.vue) · [React](../examples/react/input-number.jsx)
 
-### `cv-input-number` · `CvInputNumber`
+### `csdn-input-number` · `CsdnInputNumber`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `v-model` | `number` | `0` | 当前数值。 |
+| `v-model` | `number` | `0` | 输入时实时写回数值，编辑期间保留输入文本，确认后按精度格式化。 |
 | `value / model-value` | `number` | `0` | 初始值或单向绑定，可用 .value 或 .modelValue 读写。 |
 | `min` | `number` | `不限` | 最小值。 |
 | `max` | `number` | `不限` | 最大值。 |
@@ -875,9 +878,9 @@
 
 ## 标签输入框 Input Tag
 
-[文档示例](../../examples/input-tag.html) · [HTML](../../examples/html/input-tag.html) · [Vue](../../examples/vue/input-tag.vue) · [React](../../examples/react/input-tag.jsx)
+[文档示例](http://localhost:5173/examples/input-tag.html) · [HTML](../examples/html/input-tag.html) · [Vue](../examples/vue/input-tag.vue) · [React](../examples/react/input-tag.jsx)
 
-### `cv-input-tag` · `CvInputTag`
+### `csdn-input-tag` · `CsdnInputTag`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -904,18 +907,18 @@
 | `tag-effect` | `string` | `—` | 标签主题。 |
 | `effect` | `string` | `—` | 未设置 tag-effect 时的主题。 |
 | `draggable` | `boolean` | `false` | 允许拖拽调整顺序。 |
-| `delimiter` | `string` | `—` | 确认时按分隔符批量添加。 |
+| `delimiter` | `string \| RegExp` | `—` | 输入或粘贴包含分隔符的内容时批量添加，自动忽略空白项。 |
 | `collapse-tags` | `boolean` | `false` | 折叠超出显示数量的标签。 |
 | `max-collapse-tags` | `number` | `1` | 最多可见标签。 |
 | `collapse-tags-tooltip` | `boolean` | `false` | 悬停查看折叠标签。 |
-| `save-on-blur` | `boolean` | `false` | 失去焦点时保存输入。 |
+| `save-on-blur` | `boolean` | `true` | 失去焦点时保存输入。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
 | `update:modelValue` | `string[]` | 交互产生新值，v-model 据此回写。 |
 | `input` | `string[]` | 值更新时触发。 |
 | `change` | `string[]` | 选定或确认修改时触发。 |
-| `add-tag` | `string` | 按回车添加的文本。 |
+| `add-tag` | `string` | 每成功添加一项就返回对应的标签文本。 |
 | `remove-tag` | `string` | 被移除的文本。 |
 | `focus` | `FocusEvent` | 获得焦点。 |
 | `blur` | `FocusEvent` | 失去焦点。 |
@@ -931,23 +934,23 @@
 | --- | --- |
 | `prefix` | 前缀 |
 | `suffix` | 后缀 |
-| `tag` | 首个标签，后续项可使用 tag-1 等。 |
+| `tag` | Vue 用 #tag="{ value, index }" 定制每个可见标签。原生 HTML 按顺序使用 tag、tag-1 等。 |
 
 <a id="input-otp"></a>
 
 ## 验证码输入框 Input OTP
 
-[文档示例](../../examples/input-otp.html) · [HTML](../../examples/html/input-otp.html) · [Vue](../../examples/vue/input-otp.vue) · [React](../../examples/react/input-otp.jsx)
+[文档示例](http://localhost:5173/examples/input-otp.html) · [HTML](../examples/html/input-otp.html) · [Vue](../examples/vue/input-otp.vue) · [React](../examples/react/input-otp.jsx)
 
-### `cv-input-otp` · `CvInputOtp`
+### `csdn-input-otp` · `CsdnInputOtp`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `v-model` | `string` | `空` | 只保留数字，保留前导零。 |
+| `v-model` | `string` | `空` | 默认保留数字和前导零。输入或粘贴从第一个空位连续填入，方向键移动，退格删除并向前移动，Delete 删除当前位。 |
 | `value / model-value` | `string` | `空` | 初始值或单向绑定，可用 .value 或 .modelValue 读写。 |
 | `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
 | `readonly` | `boolean` | `false` | 只读，阻止修改。 |
-| `separator` | `string` | `—` | 两组数字中间的分隔文字。 |
+| `separator` | `string \| (index) => string \| Node` | `—` | 相邻输入框之间的分隔内容。函数接收左侧输入框从 0 开始的下标。Vue 还可返回 VNode。 |
 | `length` | `number` | `6` | 输入框数量，1 至 20。 |
 | `mask` | `boolean` | `false` | 以密码形式显示。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
@@ -975,15 +978,15 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `separator` | 两组数字间的分隔内容。 |
+| `separator` | Vue 通过 #separator="{ index }" 自定义每个间隔，index 是左侧输入框的下标。 |
 
 <a id="mention"></a>
 
 ## 提及 Mention
 
-[文档示例](../../examples/mention.html) · [HTML](../../examples/html/mention.html) · [Vue](../../examples/vue/mention.vue) · [React](../../examples/react/mention.jsx)
+[文档示例](http://localhost:5173/examples/mention.html) · [HTML](../examples/html/mention.html) · [Vue](../examples/vue/mention.vue) · [React](../examples/react/mention.jsx)
 
-### `cv-mention` · `CvMention`
+### `csdn-mention` · `CsdnMention`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1025,7 +1028,7 @@
 | `maxlength` | `number` | `—` | 输入文本的最大长度。 |
 | `readonly` | `boolean` | `false` | 只读，不能修改内容。 |
 | `clearable` | `boolean` | `false` | 允许清空内容。 |
-| `whole` | `boolean` | `false` | 在提及末尾按退格键，整体删除匹配候选项的提及和分隔符。 |
+| `whole` | `boolean` | `false` | 在提及末尾按退格键，整体删除匹配候选项的提及和分隔符，支持含空格的姓名。 |
 | `check-is-whole` | `(pattern, prefix) => boolean` | `—` | 自定义是否整体删除，优先于 whole。 |
 
 | 事件 | 参数 | 说明 |
@@ -1061,13 +1064,13 @@
 | `footer` | 下拉选项下方的说明。 |
 | `empty` | 空列表内容。 |
 | `loading` | 等待返回时的内容。 |
-| `label` | Vue 作用域插槽。自定义候选项，接收 item 和 index。 |
+| `label` | Vue 使用 #label，React 使用 renderLabel。自定义候选项，接收 item 和 index。 |
 | `prefix` | 输入区域装饰。 |
 | `suffix` | 输入区域装饰。 |
 | `prepend` | 输入区域装饰。 |
 | `append` | 输入区域装饰。 |
 
-### `cv-option` · `CvOption`
+### `csdn-option` · `CsdnOption`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1077,19 +1080,19 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 选项名称。 |
+| `默认` | 选项名称。Select 内可嵌入图标等子元素。传入 label 指定选中后的文字和搜索内容。使用 append-to 将面板挂到其他容器时，选项中的子元素及其事件仍然生效。 |
 
 <a id="radio"></a>
 
 ## 单选框 Radio
 
-[文档示例](../../examples/radio.html) · [HTML](../../examples/html/radio.html) · [Vue](../../examples/vue/radio.vue) · [React](../../examples/react/radio.jsx)
+[文档示例](http://localhost:5173/examples/radio.html) · [HTML](../examples/html/radio.html) · [Vue](../examples/vue/radio.vue) · [React](../examples/react/radio.jsx)
 
-### `cv-radio-group` · `CvRadioGroup`
+### `csdn-radio-group` · `CsdnRadioGroup`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `v-model` | `string \| number` | `空` | 唯一选中的值。 |
+| `v-model` | `string \| number` | `空` | 唯一选中的值。Tab 键聚焦已选项，未选时聚焦首个可用项。 |
 | `value / model-value` | `string \| number` | `空` | 初始值或单向绑定，可用 .value 或 .modelValue 读写。 |
 | `options` | `(string \| number \| Option)[]` | `[]` | 候选项。对象使用 label、value，可选 disabled 和嵌套的 children。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
@@ -1111,16 +1114,16 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 可用 cv-radio 声明选项；设置 options 后优先使用数据源。 |
+| `默认` | 可用 csdn-radio 声明选项；设置 options 后优先使用数据源。 |
 
-### `cv-radio` · `CvRadio`
+### `csdn-radio` · `CsdnRadio`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `v-model` | `boolean \| Key` | `false` | 独立项可绑定布尔值，有 value 时绑定选中的键。 |
 | `checked` | `boolean` | `false` | 勾选状态。 |
 | `value` | `string \| number` | `—` | 在组或共享绑定中的值。数字用 :value 传入。 |
-| `label` | `string` | `—` | 未填写插槽时的文字。 |
+| `label` | `string` | `—` | 未填写插槽时的文字。在选项组中省略 value 时也用作选项值。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
 | `id` | `string` | `—` | 宿主标识。 |
 | `aria-label` | `string` | `—` | 无障碍名称。 |
@@ -1142,9 +1145,9 @@
 
 ## 评分 Rate
 
-[文档示例](../../examples/rate.html) · [HTML](../../examples/html/rate.html) · [Vue](../../examples/vue/rate.vue) · [React](../../examples/react/rate.jsx)
+[文档示例](http://localhost:5173/examples/rate.html) · [HTML](../examples/html/rate.html) · [Vue](../examples/vue/rate.vue) · [React](../examples/react/rate.jsx)
 
-### `cv-rate` · `CvRate`
+### `csdn-rate` · `CsdnRate`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1152,7 +1155,7 @@
 | `value / model-value` | `number` | `0` | 初始值或单向绑定，可用 .value 或 .modelValue 读写。 |
 | `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
 | `max` | `number` | `5` | 星数上限，1 至 20。 |
-| `allow-half` | `boolean` | `false` | 支持半星。 |
+| `allow-half` | `boolean` | `false` | 支持半星。聚焦后可用方向键按半星或整星调分，Home 和 End 切换到最低或最高分。 |
 | `texts` | `string[]` | `—` | 每一档对应的评价文字。 |
 | `icon` | `string` | `star` | 评分图标。 |
 | `show-score` | `boolean` | `false` | 显示数字得分。 |
@@ -1189,9 +1192,9 @@
 
 ## 选择器 Select
 
-[文档示例](../../examples/select.html) · [HTML](../../examples/html/select.html) · [Vue](../../examples/vue/select.vue) · [React](../../examples/react/select.jsx)
+[文档示例](http://localhost:5173/examples/select.html) · [HTML](../examples/html/select.html) · [Vue](../examples/vue/select.vue) · [React](../examples/react/select.jsx)
 
-### `cv-select` · `CvSelect`
+### `csdn-select` · `CsdnSelect`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1219,7 +1222,7 @@
 | `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
 | `clear-icon` | `string` | `close` | 清除图标。 |
 | `collapse-tags` | `boolean` | `false` | 限制可见标签数量，其余折叠显示。 |
-| `collapse-tags-tooltip` | `boolean` | `false` | 悬停时查看全部标签。 |
+| `collapse-tags-tooltip` | `boolean` | `false` | 折叠标签后，悬停或聚焦 +N 可查看其余标签，点击标签的关闭按钮可移除对应值。 |
 | `max-collapse-tags` | `number` | `1` | 折叠后最多保留的标签数。 |
 | `suffix-icon` | `string` | `arrow-down` | 下拉图标。 |
 | `id` | `string` | `—` | 宿主元素的 ID。 |
@@ -1234,7 +1237,7 @@
 | `default-first-option` | `boolean` | `false` | 搜索后高亮第一项。 |
 | `placeholder` | `string` | `请选择` | 空值时的占位提示。 |
 | `multiple` | `boolean` | `false` | 允许多选。 |
-| `filterable` | `boolean` | `false` | 显示搜索框，按名称过滤。 |
+| `filterable` | `boolean` | `false` | 显示搜索框，按名称过滤。Select 与 SelectV2 中可按 Esc 清除关键词，再按 Esc 关闭选项。 |
 | `clearable` | `boolean` | `false` | 提供清空操作。 |
 | `teleported` | `boolean` | `true` | 默认在浏览器顶层展开。设为 false 时在组件内部定位。 |
 | `append-to` | `string \| Element` | `—` | 指定浮层容器，可传 CSS 选择器或已挂载的元素。 |
@@ -1281,10 +1284,10 @@
 | `empty` | 空列表内容。 |
 | `loading` | 等待返回时的内容。 |
 | `prefix` | 触发器前缀。 |
-| `label` | 自定义单选结果的显示内容。 |
-| `tag` | 替换多选项标签区域。默认标签可按关闭按钮移除。 |
+| `label` | Vue 的 #label 接收 { label, value, index }，自定义单选结果或每个多选标签的内容。index 为选项列表中的下标，未找到时为 -1。 |
+| `tag` | 替换整个多选标签区域，优先于 #label。Vue 中可用 #tag="{ data, selectDisabled, deleteTag }" 取得全部已选项和禁用状态。点击移除时调用 deleteTag($event, item)，item 为 data 中的对应项。 |
 
-### `cv-option` · `CvOption`
+### `csdn-option` · `CsdnOption`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1294,15 +1297,15 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 选项名称。 |
+| `默认` | 选项名称。Select 内可嵌入图标等子元素。传入 label 指定选中后的文字和搜索内容。使用 append-to 将面板挂到其他容器时，选项中的子元素及其事件仍然生效。 |
 
 <a id="select-v2"></a>
 
 ## 虚拟化选择器 Virtualized Select
 
-[文档示例](../../examples/select-v2.html) · [HTML](../../examples/html/select-v2.html) · [Vue](../../examples/vue/select-v2.vue) · [React](../../examples/react/select-v2.jsx)
+[文档示例](http://localhost:5173/examples/select-v2.html) · [HTML](../examples/html/select-v2.html) · [Vue](../examples/vue/select-v2.vue) · [React](../examples/react/select-v2.jsx)
 
-### `cv-select-v2` · `CvSelectV2`
+### `csdn-select-v2` · `CsdnSelectV2`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1330,7 +1333,7 @@
 | `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
 | `clear-icon` | `string` | `close` | 清除图标。 |
 | `collapse-tags` | `boolean` | `false` | 限制可见标签数量，其余折叠显示。 |
-| `collapse-tags-tooltip` | `boolean` | `false` | 悬停时查看全部标签。 |
+| `collapse-tags-tooltip` | `boolean` | `false` | 折叠标签后，悬停或聚焦 +N 可查看其余标签，点击标签的关闭按钮可移除对应值。 |
 | `max-collapse-tags` | `number` | `1` | 折叠后最多保留的标签数。 |
 | `suffix-icon` | `string` | `arrow-down` | 下拉图标。 |
 | `id` | `string` | `—` | 宿主元素的 ID。 |
@@ -1345,7 +1348,7 @@
 | `default-first-option` | `boolean` | `false` | 搜索后高亮第一项。 |
 | `placeholder` | `string` | `请选择` | 空值时的占位提示。 |
 | `multiple` | `boolean` | `false` | 允许多选。 |
-| `filterable` | `boolean` | `false` | 显示搜索框，按名称过滤。 |
+| `filterable` | `boolean` | `false` | 显示搜索框，按名称过滤。Select 与 SelectV2 中可按 Esc 清除关键词，再按 Esc 关闭选项。 |
 | `clearable` | `boolean` | `false` | 提供清空操作。 |
 | `teleported` | `boolean` | `true` | 默认在浏览器顶层展开。设为 false 时在组件内部定位。 |
 | `append-to` | `string \| Element` | `—` | 指定浮层容器，可传 CSS 选择器或已挂载的元素。 |
@@ -1395,10 +1398,11 @@
 | `empty` | 空列表内容。 |
 | `loading` | 等待返回时的内容。 |
 | `prefix` | 触发器前缀。 |
-| `label` | 自定义单选结果的显示内容。 |
-| `tag` | 替换多选项标签区域。默认标签可按关闭按钮移除。 |
+| `label` | Vue 的 #label 接收 { label, value, index }，自定义单选结果或每个多选标签的内容。index 为选项列表中的下标，未找到时为 -1。 |
+| `tag` | 替换整个多选标签区域，优先于 #label。Vue 中可用 #tag="{ data, selectDisabled, deleteTag }" 取得全部已选项和禁用状态。点击移除时调用 deleteTag($event, item)，item 为 data 中的对应项。 |
+| `默认` | 通过 options 或 data 提供选项时，用 Vue 的 #default="{ item, index, selected, disabled }" 自定义可见行。index 是筛选后的下标，分组标题单独显示。 |
 
-### `cv-option` · `CvOption`
+### `csdn-option` · `CsdnOption`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1408,15 +1412,15 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 选项名称。 |
+| `默认` | 选项名称。Select 内可嵌入图标等子元素。传入 label 指定选中后的文字和搜索内容。使用 append-to 将面板挂到其他容器时，选项中的子元素及其事件仍然生效。 |
 
 <a id="slider"></a>
 
 ## 滑块 Slider
 
-[文档示例](../../examples/slider.html) · [HTML](../../examples/html/slider.html) · [Vue](../../examples/vue/slider.vue) · [React](../../examples/react/slider.jsx)
+[文档示例](http://localhost:5173/examples/slider.html) · [HTML](../examples/html/slider.html) · [Vue](../examples/vue/slider.vue) · [React](../examples/react/slider.jsx)
 
-### `cv-slider` · `CvSlider`
+### `csdn-slider` · `CsdnSlider`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1424,9 +1428,9 @@
 | `value / model-value` | `number \| [number, number]` | `最小值或完整区间` | 初始值或单向绑定，可用 .value 或 .modelValue 读写。 |
 | `min` | `number` | `0` | 最小值。 |
 | `max` | `number` | `100` | 最大值。 |
-| `step` | `number` | `1` | 步长。 |
+| `step` | `number \| 'mark'` | `1` | 设为 mark 时只停在 marks 标记处。方向键移动一档，PageUp 和 PageDown 移动四档，Home 和 End 定位两端。 |
 | `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
-| `range` | `boolean` | `false` | 分别设置上下限。 |
+| `range` | `boolean` | `false` | 两个端点共用一条轨道，点击轨道移动较近的端点，拖动时不能越过另一端。按 Tab 切换端点，使用方向键微调。 |
 | `show-input` | `boolean` | `false` | 同时显示数字输入框。 |
 | `label` | `string` | `—` | 控件的无障碍名称。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
@@ -1457,9 +1461,9 @@
 
 ## 开关 Switch
 
-[文档示例](../../examples/switch.html) · [HTML](../../examples/html/switch.html) · [Vue](../../examples/vue/switch.vue) · [React](../../examples/react/switch.jsx)
+[文档示例](http://localhost:5173/examples/switch.html) · [HTML](../examples/html/switch.html) · [Vue](../examples/vue/switch.vue) · [React](../examples/react/switch.jsx)
 
-### `cv-switch` · `CvSwitch`
+### `csdn-switch` · `CsdnSwitch`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1499,6 +1503,7 @@
 | 方法 | 返回值 | 说明 |
 | --- | --- | --- |
 | `focus(options?)` | `void` | 聚焦开关按钮。 |
+| `checked` | `boolean` | 当前是否处于打开状态，与 active-value 同步。 |
 
 | 插槽 | 说明 |
 | --- | --- |
@@ -1511,9 +1516,9 @@
 
 ## 时间选择器 Time Picker
 
-[文档示例](../../examples/time-picker.html) · [HTML](../../examples/html/time-picker.html) · [Vue](../../examples/vue/time-picker.vue) · [React](../../examples/react/time-picker.jsx)
+[文档示例](http://localhost:5173/examples/time-picker.html) · [HTML](../examples/html/time-picker.html) · [Vue](../examples/vue/time-picker.vue) · [React](../examples/react/time-picker.jsx)
 
-### `cv-time-picker` · `CvTimePicker`
+### `csdn-time-picker` · `CsdnTimePicker`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1523,7 +1528,7 @@
 | `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
 | `id` | `string` | `—` | 控件标识。 |
 | `name` | `string` | `—` | 输入框名称。 |
-| `format` | `string` | `—` | 输入框的显示格式，例如 YYYY/MM/DD 或 HH:mm:ss。 |
+| `format` | `string` | `—` | 输入框的显示格式，例如 YYYY/MM/DD 或 HH:mm:ss。使用 hh:mm A 时，时间面板按 12 小时制显示。 |
 | `value-format` | `string` | `—` | 绑定值的格式。x 表示毫秒时间戳，X 表示秒时间戳。 |
 | `start-placeholder` | `string` | `—` | 区间起点提示。 |
 | `end-placeholder` | `string` | `—` | 区间终点提示。 |
@@ -1535,7 +1540,7 @@
 | `popper-style` | `object` | `—` | 面板的内联样式。 |
 | `clear-icon` | `string` | `—` | 清空按钮图标。 |
 | `validate-event` | `boolean` | `true` | 参与表单校验。 |
-| `save-on-blur` | `boolean` | `true` | 失焦时保存面板上选择的时间。 |
+| `save-on-blur` | `boolean` | `true` | 失焦时保存时间。关闭后，手动输入或面板选择需按 Enter 或点击确定才会写回。 |
 | `editable` | `boolean` | `true` | 允许手动输入。 |
 | `automatic-dropdown` | `boolean` | `true` | 聚焦时自动展开。 |
 | `empty-values` | `unknown[]` | `—` | 视为空的值。 |
@@ -1584,20 +1589,21 @@
 
 ## 时间选择 Time Select
 
-[文档示例](../../examples/time-select.html) · [HTML](../../examples/html/time-select.html) · [Vue](../../examples/vue/time-select.vue) · [React](../../examples/react/time-select.jsx)
+[文档示例](http://localhost:5173/examples/time-select.html) · [HTML](../examples/html/time-select.html) · [Vue](../examples/vue/time-select.vue) · [React](../examples/react/time-select.jsx)
 
-### `cv-time-select` · `CvTimeSelect`
+### `csdn-time-select` · `CsdnTimeSelect`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `v-model` | `string` | `空` | 选中的 HH:mm 时间。 |
+| `v-model` | `string` | `空` | 选中的时间字符串，默认 HH:mm。 |
 | `value / model-value` | `string` | `空` | 初始值或单向绑定，可用 .value 或 .modelValue 读写。 |
-| `format` | `string` | `HH:mm` | 设置 hh:mm A 以十二小时制显示。 |
+| `format` | `string` | `HH:mm` | 设置 hh:mm A 以十二小时制显示，默认按显示格式写回。 |
+| `value-format` | `string` | `跟随 format` | 单独指定写回格式，例如用 HH:mm 保留 24 小时制的值。 |
 | `start` | `string` | `09:00` | 起始时间。 |
 | `end` | `string` | `18:00` | 结束时间。 |
 | `step` | `string` | `00:30` | 相邻时间间隔，格式为 HH:mm。 |
-| `min-time` | `string` | `—` | 早于此时间的选项不可选。 |
-| `max-time` | `string` | `23:59` | 晚于此时间的选项不可选。 |
+| `min-time` | `string` | `—` | 只允许选择晚于此时间的选项，不含该时间。 |
+| `max-time` | `string` | `—` | 只允许选择早于此时间的选项，不含该时间。 |
 | `disabled` | `boolean` | `false` | 禁用交互，默认继承上层配置。 |
 | `placeholder` | `string` | `选择时间` | 空值时的占位提示。 |
 | `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
@@ -1640,9 +1646,9 @@
 
 ## 穿梭框 Transfer
 
-[文档示例](../../examples/transfer.html) · [HTML](../../examples/html/transfer.html) · [Vue](../../examples/vue/transfer.vue) · [React](../../examples/react/transfer.jsx)
+[文档示例](http://localhost:5173/examples/transfer.html) · [HTML](../examples/html/transfer.html) · [Vue](../examples/vue/transfer.vue) · [React](../examples/react/transfer.jsx)
 
-### `cv-transfer` · `CvTransfer`
+### `csdn-transfer` · `CsdnTransfer`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1671,9 +1677,9 @@
 | --- | --- | --- |
 | `update:modelValue` | `Key[]` | 交互产生新值，v-model 据此回写。 |
 | `input` | `Key[]` | 值更新时触发。 |
-| `change` | `Key[]` | 选定或确认修改时触发。 |
-| `left-check-change` | `{ keys, moved }` | 勾选变化。 |
-| `right-check-change` | `{ keys, moved }` | 勾选变化。 |
+| `change` | `Key[]` | Vue 的 @change 接收 (value, direction, movedKeys)。direction 为 left 或 right，movedKeys 是移过的键。HTML 和 React 通过 event.detail、event.direction 和 event.movedKeys 读取。 |
+| `left-check-change` | `{ keys, moved }` | Vue 接收 (keys, moved)，分别是本侧已勾选键和本次变化的键。HTML 和 React 从 event.detail 读取。 |
+| `right-check-change` | `{ keys, moved }` | Vue 接收 (keys, moved)，分别是本侧已勾选键和本次变化的键。HTML 和 React 从 event.detail 读取。 |
 
 | 方法 | 返回值 | 说明 |
 | --- | --- | --- |
@@ -1683,7 +1689,7 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | Vue 作用域插槽。使用 option 定制每行内容。 |
+| `默认` | Vue 使用 #default，React 使用 renderOption。使用 option 定制每行内容。 |
 | `left-footer` | 面板底部或空状态内容。 |
 | `right-footer` | 面板底部或空状态内容。 |
 | `left-empty` | 面板底部或空状态内容。 |
@@ -1693,9 +1699,9 @@
 
 ## 树形选择 Tree Select
 
-[文档示例](../../examples/tree-select.html) · [HTML](../../examples/html/tree-select.html) · [Vue](../../examples/vue/tree-select.vue) · [React](../../examples/react/tree-select.jsx)
+[文档示例](http://localhost:5173/examples/tree-select.html) · [HTML](../examples/html/tree-select.html) · [Vue](../examples/vue/tree-select.vue) · [React](../examples/react/tree-select.jsx)
 
-### `cv-tree-select` · `CvTreeSelect`
+### `csdn-tree-select` · `CsdnTreeSelect`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1723,7 +1729,7 @@
 | `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
 | `clear-icon` | `string` | `close` | 清除图标。 |
 | `collapse-tags` | `boolean` | `false` | 限制可见标签数量，其余折叠显示。 |
-| `collapse-tags-tooltip` | `boolean` | `false` | 悬停时查看全部标签。 |
+| `collapse-tags-tooltip` | `boolean` | `false` | 折叠标签后，悬停或聚焦 +N 可查看其余标签，点击标签的关闭按钮可移除对应值。 |
 | `max-collapse-tags` | `number` | `1` | 折叠后最多保留的标签数。 |
 | `suffix-icon` | `string` | `arrow-down` | 下拉图标。 |
 | `id` | `string` | `—` | 宿主元素的 ID。 |
@@ -1733,7 +1739,7 @@
 | `multiple` | `boolean` | `false` | 开启多选并显示父子复选框。 |
 | `show-checkbox` | `boolean` | `false` | 启用勾选多选，子项部分选中时父级显示横线，模型只包含全选节点的键。 |
 | `check-strictly` | `boolean` | `false` | 父子勾选相互独立。 |
-| `filterable` | `boolean` | `false` | 显示搜索框，按名称过滤。 |
+| `filterable` | `boolean` | `false` | 显示搜索框，按名称过滤。Select 与 SelectV2 中可按 Esc 清除关键词，再按 Esc 关闭选项。 |
 | `clearable` | `boolean` | `false` | 提供清空操作。 |
 | `node-key` | `string` | `—` | 树节点键字段。 |
 | `default-expand-all` | `boolean` | `false` | 初始展开所有节点。 |
@@ -1818,8 +1824,9 @@
 | `empty` | 空列表内容。 |
 | `loading` | 等待返回时的内容。 |
 | `prefix` | 触发器前缀。 |
+| `默认` | Vue 使用 #default，React 使用 renderNode。使用 node 和 data 渲染节点文本与操作。 |
 
-### `cv-option` · `CvOption`
+### `csdn-option` · `CsdnOption`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1829,42 +1836,43 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 选项名称。 |
+| `默认` | 选项名称。Select 内可嵌入图标等子元素。传入 label 指定选中后的文字和搜索内容。使用 append-to 将面板挂到其他容器时，选项中的子元素及其事件仍然生效。 |
 
 <a id="upload"></a>
 
 ## 上传器 Upload
 
-[文档示例](../../examples/upload.html) · [HTML](../../examples/html/upload.html) · [Vue](../../examples/vue/upload.vue) · [React](../../examples/react/upload.jsx)
+[文档示例](http://localhost:5173/examples/upload.html) · [HTML](../examples/html/upload.html) · [Vue](../examples/vue/upload.vue) · [React](../examples/react/upload.jsx)
 
-### `cv-upload` · `CvUpload`
+### `csdn-upload` · `CsdnUpload`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `v-model` | `File[]` | `[]` | 浏览器 File 对象数组。通过 v-model 或 fileList 控制。 |
-| `file-list` | `File[]` | `[]` | 通过 :file-list 或 .fileList 设置文件列表。 |
-| `action` | `string` | `—` | 上传地址。未设置时只操作本地列表。 |
+| `v-model` | `File[]` | `[]` | 默认 v-model 只包含本地 File 对象。需要回显已有文件或跟踪进度时使用 v-model:file-list。 |
+| `value / files` | `File[]` | `[]` | 用 .files 或 .value 读写原始文件列表。无 raw 的已有文件只出现在 .fileList 中。 |
+| `file-list` | `UploadUserFile[] \| File[]` | `[]` | 绑定 v-model:file-list，React 使用 fileList 和 onFileListChange。已有文件可传 { name, url }，默认状态为 success。组件生成 uid，回传时请保留。 |
+| `action` | `string` | `—` | 上传地址。未设置且未提供 http-request 时只操作本地列表。 |
 | `name` | `string` | `file` | FormData 中的字段名。 |
-| `auto-upload` | `boolean` | `false` | 添加后自动向 action 发送 POST 请求。 |
+| `auto-upload` | `boolean` | `true` | 设置 action 或 http-request 后，自动上传本次选择或拖入的文件。调用 handleStart 只添加到列表。 |
 | `drag` | `boolean` | `false` | 启用拖放。 |
-| `directory` | `boolean` | `false` | 允许从文件夹选择多个文件。 |
+| `directory` | `boolean` | `false` | 允许从文件夹选择多个文件。开启 drag 后，可在支持目录读取的浏览器中拖入整个文件夹，包含子目录。 |
 | `crossorigin` | `string` | `—` | 缩略图的跨域请求方式，支持 anonymous 和 use-credentials。 |
 | `on-preview` | `(file) => void` | `—` | 点击文件名时调用。 |
 | `on-remove` | `(file, files) => void` | `—` | 移除后返回文件及剩余列表。 |
 | `on-success` | `(response, file, files) => void` | `—` | 上传成功时返回响应和文件信息。 |
 | `on-error` | `(error, file, files) => void` | `—` | 上传失败时返回错误和文件信息。 |
 | `on-progress` | `(event, file, files) => void` | `—` | 读取 event.percent 跟踪进度。 |
-| `on-change` | `(file, files) => void` | `—` | 选中、上传成功或上传失败时调用。 |
+| `on-change` | `(file: UploadFile, files: UploadFile[]) => void` | `—` | 选择、上传成功或失败时调用。file 包含 uid、name、status，可选 raw、url、size、percentage 和 response。失败项从列表移除后仍作为第一个参数返回。 |
 | `on-exceed` | `(files, existing) => void` | `—` | 超过数量上限时返回新文件与原列表。 |
 | `method` | `string` | `POST` | 上传请求方法。 |
 | `headers` | `HeadersInit` | `—` | 附加请求头。 |
-| `data` | `object \| (file) => object \| Promise` | `—` | 随请求发送的额外表单字段。 |
+| `data` | `object \| Promise \| (file) => object \| Promise` | `—` | 随请求发送的额外表单字段。函数接收处理后的文件。数组按同名字段发送，[Blob, 文件名] 可指定附件名称。 |
 | `with-credentials` | `boolean` | `false` | 跨域请求携带凭据。 |
 | `show-file-list` | `boolean` | `true` | 显示已选文件列表。 |
-| `list-type` | `text \| picture \| picture-card` | `text` | 图片模式在列表中展示本地缩略图。 |
-| `before-upload` | `(file) => boolean \| Blob \| Promise` | `—` | 返回 false 阻止上传，可返回处理后的文件。 |
+| `list-type` | `text \| picture \| picture-card` | `text` | 显示文件名列表、带缩略图的列表或图片卡片网格。远程图片读取 url，本地文件自动生成预览地址。 |
+| `before-upload` | `(file: UploadRawFile) => boolean \| Blob \| Promise` | `—` | 接收带 uid 的原始文件。返回 false 或拒绝 Promise 会请求移除该文件。可返回转换后的 Blob 或 File。 |
 | `before-remove` | `(file, files) => boolean \| Promise` | `—` | 返回 false 或拒绝 Promise 可阻止移除。 |
-| `http-request` | `(options) => Promise \| { abort }` | `—` | 自定义上传请求，可通过 onSuccess、onError、onProgress 回传结果。 |
+| `http-request` | `UploadRequestHandler` | `—` | 可返回 Promise 或通过 options.onSuccess、onError、onProgress 回传结果。取消时触发 options.signal，若返回对象带 abort() 也会调用。 |
 | `multiple` | `boolean` | `false` | 允许同时选择多个文件。 |
 | `accept` | `string` | `—` | 允许的扩展名或 MIME 类型，以逗号分隔。 |
 | `limit` | `number` | `不限` | 文件数量上限。 |
@@ -1875,24 +1883,25 @@
 | `update:modelValue` | `File[]` | 交互产生新值，v-model 据此回写。 |
 | `input` | `File[]` | 值更新时触发。 |
 | `change` | `File[]` | 选定或确认修改时触发。 |
-| `preview` | `File` | 点击文件名。 |
+| `update:file-list` | `UploadFile[]` | 文件列表、上传状态或进度变化时更新。状态为 ready、uploading、success 或 fail。 |
+| `preview` | `UploadFile` | 点击文件名或缩略图，或在文件行按 Enter 预览。 |
 | `progress` | `{ file, percent }` | 上传进度。 |
-| `remove` | `File` | 用户移除的文件。 |
+| `remove` | `UploadFile` | 点击删除按钮、按 Delete 或通过 handleRemove 移除的文件。 |
 | `exceed` | `File[]` | 超过数量限制时返回本次选择。 |
 | `success` | `{ file, response }` | 上传成功，response 为解析后的响应内容。 |
 | `error` | `string \| { file, error }` | 类型不支持或上传出错。 |
 
 | 方法 | 返回值 | 说明 |
 | --- | --- | --- |
-| `submit()` | `Promise<void>` | 提交未成功且没有正在上传的文件。 |
-| `abort(file?)` | `void` | 取消指定文件的上传，省略参数取消所有请求。 |
+| `submit()` | `Promise<void>` | 提交带有 raw 且状态为 ready 的文件。已有文件和正在上传的文件会跳过。 |
+| `abort(file?)` | `void` | 接收 UploadFile、原始 File 或 { uid }。省略参数取消全部上传，取消的文件恢复为 ready，可再次提交。 |
 | `clearFiles(states?)` | `void` | 按 ready、uploading、success、fail 清空文件，省略参数清空全部。 |
-| `handleStart(file)` | `void` | 将本地 File 加入列表，遵循格式、数量和自动上传设置。 |
+| `handleStart(file)` | `void` | 将本地 File 加入待上传列表。调用 submit() 开始上传。 |
 | `handleRemove(file)` | `Promise<void>` | 移除文件并取消该文件的上传。 |
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 上传按钮或拖放区域内容。 |
+| `默认` | 默认作为上传触发区。指定 trigger 后，默认内容会独立显示在触发区旁。 |
 | `trigger` | 选择文件的触发内容。 |
-| `file` | 首个文件，自定义后续项使用 file-1 等。 |
+| `file` | Vue 用 #file="{ file, index }" 定制每个文件，file 为 UploadFile。React 传 renderFile({ file, index })。原生 HTML 可用 file、file-1 等。 |
 | `tip` | 文件限制等说明。 |

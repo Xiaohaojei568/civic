@@ -1,16 +1,16 @@
 # 数据展示
 
-> 由 `pnpm run docs` 从 `src/docs/api` 和组件目录生成。请修改源数据后重新生成。
+> 由 `pnpm run docs` 从 `docs/data/api` 和组件目录生成。请修改源数据后重新生成。
 
-[全部 API](README.md) · [开发手册](../DEVELOPMENT.md)
+[全部 API](README.md) · [开发手册](../developer.md)
 
 <a id="avatar"></a>
 
 ## 头像 Avatar
 
-[文档示例](../../examples/avatar.html) · [HTML](../../examples/html/avatar.html) · [Vue](../../examples/vue/avatar.vue) · [React](../../examples/react/avatar.jsx)
+[文档示例](http://localhost:5173/examples/avatar.html) · [HTML](../examples/html/avatar.html) · [Vue](../examples/vue/avatar.vue) · [React](../examples/react/avatar.jsx)
 
-### `cv-avatar` · `CvAvatar`
+### `csdn-avatar` · `CsdnAvatar`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -26,13 +26,13 @@
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
 | `load` | `string` | 加载成功的图片地址。 |
-| `error` | `string` | 加载失败的图片地址。 |
+| `error` | `Event` | 图片加载失败时返回原始错误事件。 |
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 未提供图片或加载失败时的替代内容。 |
+| `默认` | 未提供图片或加载失败时显示。若设置 icon，则优先显示图标。 |
 
-### `cv-avatar-group` · `CvAvatarGroup`
+### `csdn-avatar-group` · `CsdnAvatarGroup`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -50,15 +50,15 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 放置多个 cv-avatar。 |
+| `默认` | 放置多个 csdn-avatar。 |
 
 <a id="badge"></a>
 
 ## 徽章 Badge
 
-[文档示例](../../examples/badge.html) · [HTML](../../examples/html/badge.html) · [Vue](../../examples/vue/badge.vue) · [React](../../examples/react/badge.jsx)
+[文档示例](http://localhost:5173/examples/badge.html) · [HTML](../examples/html/badge.html) · [Vue](../examples/vue/badge.vue) · [React](../examples/react/badge.jsx)
 
-### `cv-badge` · `CvBadge`
+### `csdn-badge` · `CsdnBadge`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -77,15 +77,15 @@
 | 插槽 | 说明 |
 | --- | --- |
 | `默认` | 需要角标的元素。 |
-| `content` | 自定义徽标内容。 |
+| `content` | 自定义徽标内容。Vue 接收应用上限后的 value，如 99+。 |
 
 <a id="calendar"></a>
 
 ## 日历 Calendar
 
-[文档示例](../../examples/calendar.html) · [HTML](../../examples/html/calendar.html) · [Vue](../../examples/vue/calendar.vue) · [React](../../examples/react/calendar.jsx)
+[文档示例](http://localhost:5173/examples/calendar.html) · [HTML](../examples/html/calendar.html) · [Vue](../examples/vue/calendar.vue) · [React](../examples/react/calendar.jsx)
 
-### `cv-calendar` · `CvCalendar`
+### `csdn-calendar` · `CsdnCalendar`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -117,16 +117,16 @@
 | 插槽 | 说明 |
 | --- | --- |
 | `YYYY-MM-DD` | 指定日期的附加内容，例如 slot="2026-05-08"。 |
-| `header` | 自定义日历头部。 |
-| `date-cell` | Vue 作用域插槽。日历单元格。data 包含 date、day、type 和 isSelected。 |
+| `header` | Vue 用 #header="{ date }" 获取当前年月文字并自定义日历头部。 |
+| `date-cell` | Vue 使用 #date-cell，React 使用 renderDateCell。日历单元格。data 包含 date、day、type 和 isSelected。 |
 
 <a id="card"></a>
 
 ## 卡片 Card
 
-[文档示例](../../examples/card.html) · [HTML](../../examples/html/card.html) · [Vue](../../examples/vue/card.vue) · [React](../../examples/react/card.jsx)
+[文档示例](http://localhost:5173/examples/card.html) · [HTML](../examples/html/card.html) · [Vue](../examples/vue/card.vue) · [React](../examples/react/card.jsx)
 
-### `cv-card` · `CvCard`
+### `csdn-card` · `CsdnCard`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -140,7 +140,7 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 主体内容。 |
+| `默认` | 卡片内容，body-style 可传样式字符串、对象或按顺序合并的数组。 |
 | `header` | 自定义头部。 |
 | `footer` | 自定义底部。 |
 
@@ -148,9 +148,9 @@
 
 ## 走马灯 Carousel
 
-[文档示例](../../examples/carousel.html) · [HTML](../../examples/html/carousel.html) · [Vue](../../examples/vue/carousel.vue) · [React](../../examples/react/carousel.jsx)
+[文档示例](http://localhost:5173/examples/carousel.html) · [HTML](../examples/html/carousel.html) · [Vue](../examples/vue/carousel.vue) · [React](../examples/react/carousel.jsx)
 
-### `cv-carousel` · `CvCarousel`
+### `csdn-carousel` · `CsdnCarousel`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -190,7 +190,7 @@
 | --- | --- |
 | `默认` | 每个直接子元素是一张幻灯片。 |
 
-### `cv-carousel-item` · `CvCarouselItem`
+### `csdn-carousel-item` · `CsdnCarouselItem`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -205,9 +205,9 @@
 
 ## 折叠面板 Collapse
 
-[文档示例](../../examples/collapse.html) · [HTML](../../examples/html/collapse.html) · [Vue](../../examples/vue/collapse.vue) · [React](../../examples/react/collapse.jsx)
+[文档示例](http://localhost:5173/examples/collapse.html) · [HTML](../examples/html/collapse.html) · [Vue](../examples/vue/collapse.vue) · [React](../examples/react/collapse.jsx)
 
-### `cv-collapse` · `CvCollapse`
+### `csdn-collapse` · `CsdnCollapse`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -237,9 +237,9 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 添加 cv-collapse-item 面板。 |
+| `默认` | 添加 csdn-collapse-item 面板。 |
 
-### `cv-collapse-item` · `CvCollapseItem`
+### `csdn-collapse-item` · `CsdnCollapseItem`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -255,32 +255,34 @@
 | 插槽 | 说明 |
 | --- | --- |
 | `默认` | 主体内容。 |
+| `title` | 面板标题。Vue 接收展开状态 isActive。 |
+| `icon` | 展开图标。Vue 接收 isActive。 |
 
 <a id="descriptions"></a>
 
 ## 描述列表 Descriptions
 
-[文档示例](../../examples/descriptions.html) · [HTML](../../examples/html/descriptions.html) · [Vue](../../examples/vue/descriptions.vue) · [React](../../examples/react/descriptions.jsx)
+[文档示例](http://localhost:5173/examples/descriptions.html) · [HTML](../examples/html/descriptions.html) · [Vue](../examples/vue/descriptions.vue) · [React](../examples/react/descriptions.jsx)
 
-### `cv-descriptions` · `CvDescriptions`
+### `csdn-descriptions` · `CsdnDescriptions`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `title` | `string` | `—` | 标题文字。 |
 | `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
 | `direction` | `string` | `—` | 设为 vertical 时文字在内容上面。 |
-| `column` | `number` | `3` | 每行排列的项目数。 |
+| `column` | `number` | `3` | 每行排列的项目数。跨行项目保留占位，最后一项填满本行剩余列。 |
 | `border` | `boolean` | `false` | 显示单元格边框。 |
 | `extra` | `string` | `—` | 标题旁的补充内容。 |
 | `label-width` | `string` | `—` | 默认标签宽度。 |
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 放入 cv-descriptions-item。 |
+| `默认` | 放入 csdn-descriptions-item。 |
 | `title` | 自定义标题。 |
 | `extra` | 标题栏右侧操作。 |
 
-### `cv-descriptions-item` · `CvDescriptionsItem`
+### `csdn-descriptions-item` · `CsdnDescriptionsItem`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -304,9 +306,9 @@
 
 ## 空状态 Empty
 
-[文档示例](../../examples/empty.html) · [HTML](../../examples/html/empty.html) · [Vue](../../examples/vue/empty.vue) · [React](../../examples/react/empty.jsx)
+[文档示例](http://localhost:5173/examples/empty.html) · [HTML](../examples/html/empty.html) · [Vue](../examples/vue/empty.vue) · [React](../examples/react/empty.jsx)
 
-### `cv-empty` · `CvEmpty`
+### `csdn-empty` · `CsdnEmpty`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -329,9 +331,9 @@
 
 ## 图片 Image
 
-[文档示例](../../examples/image.html) · [HTML](../../examples/html/image.html) · [Vue](../../examples/vue/image.vue) · [React](../../examples/react/image.jsx)
+[文档示例](http://localhost:5173/examples/image.html) · [HTML](../examples/html/image.html) · [Vue](../examples/vue/image.vue) · [React](../examples/react/image.jsx)
 
-### `cv-image` · `CvImage`
+### `csdn-image` · `CsdnImage`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -379,12 +381,12 @@
 | `placeholder` | 等待图片加载时显示。 |
 | `error` | 加载失败时优先显示的内容。 |
 | `viewer` | 替换整个预览区域。 |
-| `progress` | 自定义多图进度。 |
-| `toolbar` | 替换预览工具栏的操作按钮。 |
+| `progress` | 自定义多图进度。Vue 接收 activeIndex 和 total，序号从 0 开始。 |
+| `toolbar` | 自定义操作栏。Vue 接收 activeIndex、total、prev、next、setActiveItem、reset 和 actions。调用 actions('zoomIn') 放大，actions('clockwise') 顺时针旋转。 |
 | `viewer-placeholder` | 预览图加载期间的占位内容。 |
-| `viewer-error` | 预览图加载失败时的内容。 |
+| `viewer-error` | 预览图加载失败时的内容。Vue 接收 activeIndex 和 src。 |
 
-### `cv-image-viewer` · `CvImageViewer`
+### `csdn-image-viewer` · `CsdnImageViewer`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -417,29 +419,30 @@
 | 插槽 | 说明 |
 | --- | --- |
 | `默认` | 预览附加内容。 |
-| `progress` | 自定义多图进度。 |
-| `toolbar` | 替换预览工具栏的操作按钮。 |
+| `progress` | 自定义多图进度。Vue 接收 activeIndex 和 total，序号从 0 开始。 |
+| `toolbar` | 自定义操作栏。Vue 接收 activeIndex、total、prev、next、setActiveItem、reset 和 actions。调用 actions('zoomIn') 放大，actions('clockwise') 顺时针旋转。 |
 | `viewer-placeholder` | 预览图加载期间的占位内容。 |
-| `viewer-error` | 预览图加载失败时的内容。 |
+| `viewer-error` | 预览图加载失败时的内容。Vue 接收 activeIndex 和 src。 |
 
 <a id="infinite-scroll"></a>
 
 ## 无限滚动 Infinite Scroll
 
-[文档示例](../../examples/infinite-scroll.html) · [HTML](../../examples/html/infinite-scroll.html) · [Vue](../../examples/vue/infinite-scroll.vue) · [React](../../examples/react/infinite-scroll.jsx)
+[文档示例](http://localhost:5173/examples/infinite-scroll.html) · [HTML](../examples/html/infinite-scroll.html) · [Vue](../examples/vue/infinite-scroll.vue) · [React](../examples/react/infinite-scroll.jsx)
 
-### `cv-infinite-scroll` · `CvInfiniteScroll`
+### `csdn-infinite-scroll` · `CsdnInfiniteScroll`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `height` | `string` | `200px` | 滚动容器高度。 |
-| `distance` | `number` | `12` | 距底部多少 px 触发。 |
-| `delay` | `number` | `180` | 两次触发的最小间隔，单位 ms。 |
+| `immediate` | `boolean` | `true` | 首次显示时内容不足一屏则触发 load。追加内容后仍未出现滚动条时继续加载，内容高度不变时停止。 |
+| `distance` | `number` | `0` | 向下滚动到距底部多少 px 时触发。 |
+| `delay` | `number` | `200` | 两次触发的最小间隔，单位 ms。 |
 | `disabled` | `boolean` | `false` | 暂停触发 load。 |
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| `load` | `—` | 滚动接近底部，请追加内容或停止加载。 |
+| `load` | `—` | 首屏未满或向下滚动接近底部时触发。请求中或没有更多数据时可用 disabled 暂停加载。 |
 
 | 插槽 | 说明 |
 | --- | --- |
@@ -449,9 +452,9 @@
 
 ## 分页 Pagination
 
-[文档示例](../../examples/pagination.html) · [HTML](../../examples/html/pagination.html) · [Vue](../../examples/vue/pagination.vue) · [React](../../examples/react/pagination.jsx)
+[文档示例](http://localhost:5173/examples/pagination.html) · [HTML](../examples/html/pagination.html) · [Vue](../examples/vue/pagination.vue) · [React](../examples/react/pagination.jsx)
 
-### `cv-pagination` · `CvPagination`
+### `csdn-pagination` · `CsdnPagination`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -500,9 +503,9 @@
 
 ## 进度条 Progress
 
-[文档示例](../../examples/progress.html) · [HTML](../../examples/html/progress.html) · [Vue](../../examples/vue/progress.vue) · [React](../../examples/react/progress.jsx)
+[文档示例](http://localhost:5173/examples/progress.html) · [HTML](../examples/html/progress.html) · [Vue](../examples/vue/progress.vue) · [React](../examples/react/progress.jsx)
 
-### `cv-progress` · `CvProgress`
+### `csdn-progress` · `CsdnProgress`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -523,22 +526,22 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 替换直线进度条的百分比文本。 |
+| `默认` | 替换直线、环形或仪表盘的进度文本。Vue 通过 #default="{ percentage }" 获取当前百分比。 |
 
 <a id="result"></a>
 
 ## 结果 Result
 
-[文档示例](../../examples/result.html) · [HTML](../../examples/html/result.html) · [Vue](../../examples/vue/result.vue) · [React](../../examples/react/result.jsx)
+[文档示例](http://localhost:5173/examples/result.html) · [HTML](../examples/html/result.html) · [Vue](../examples/vue/result.vue) · [React](../examples/react/result.jsx)
 
-### `cv-result` · `CvResult`
+### `csdn-result` · `CsdnResult`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `title` | `string` | `—` | 标题文字。 |
 | `description` | `string` | `—` | 说明文本，优先于 sub-title。 |
 | `sub-title` | `string` | `—` | 补充说明。 |
-| `icon` | `success \| warning \| error \| info` | `success` | 结果图标和颜色。 |
+| `icon` | `success \| warning \| error \| info` | `info` | 结果图标和颜色。 |
 
 | 插槽 | 说明 |
 | --- | --- |
@@ -552,9 +555,9 @@
 
 ## 骨架屏 Skeleton
 
-[文档示例](../../examples/skeleton.html) · [HTML](../../examples/html/skeleton.html) · [Vue](../../examples/vue/skeleton.vue) · [React](../../examples/react/skeleton.jsx)
+[文档示例](http://localhost:5173/examples/skeleton.html) · [HTML](../examples/html/skeleton.html) · [Vue](../examples/vue/skeleton.vue) · [React](../examples/react/skeleton.jsx)
 
-### `cv-skeleton` · `CvSkeleton`
+### `csdn-skeleton` · `CsdnSkeleton`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -567,9 +570,9 @@
 | 插槽 | 说明 |
 | --- | --- |
 | `默认` | 加载结束后的内容。 |
-| `template` | 自定义骨架。 |
+| `template` | 自定义骨架。Vue 按 count 重复渲染，接收从 0 开始的 index。 |
 
-### `cv-skeleton-item` · `CvSkeletonItem`
+### `csdn-skeleton-item` · `CsdnSkeletonItem`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -579,15 +582,15 @@
 
 ## 表格 Table
 
-[文档示例](../../examples/table.html) · [HTML](../../examples/html/table.html) · [Vue](../../examples/vue/table.vue) · [React](../../examples/react/table.jsx)
+[文档示例](http://localhost:5173/examples/table.html) · [HTML](../examples/html/table.html) · [Vue](../examples/vue/table.vue) · [React](../examples/react/table.jsx)
 
-### `cv-table` · `CvTable`
+### `csdn-table` · `CsdnTable`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `v-model` | `Row[]` | `[]` | 选中行。请传入来自 data 的原始行对象，需配置 selection 列。 |
 | `data` | `object[]` | `[]` | 数据源。可通过 :data 或元素的 data 属性传入对象数组。 |
-| `columns` | `Column[]` | `自动推断` | 列定义优先于子标签。通过 children 嵌套列可生成分组表头。字段支持 prop、dataKey 或 key，表头支持 label 或 title。支持 formatter(row, column, value, index)、selectable(row, index)、filters、filteredValue、filterMethod、sortMethod、sortBy、sortOrders、renderHeader 和 renderExpanded。虚拟列可用 cellRenderer 和 headerCellRenderer 返回内容。 |
+| `columns` | `Column[]` | `自动推断` | 列定义优先于子标签。使用列插槽时请省略 columns。通过 children 嵌套列可生成分组表头。字段支持 prop、dataKey 或 key，表头支持 label 或 title。支持 formatter(row, column, value, index)、cellRenderer、selectable(row, index)、filters、filteredValue、filterMethod、sortMethod、sortBy、sortOrders、renderHeader 和 renderExpanded。虚拟列还可用 headerCellRenderer 返回表头内容。 |
 | `selection` | `Row[]` | `[]` | 通过 :selection 或 .selection 控制选中行。 |
 | `height` | `number` | `自适应` | 视口最大高度，单位 px。 |
 | `row-height` | `number` | `42` | 行高，最小 24px。 |
@@ -616,9 +619,15 @@
 | `tooltip-formatter` | `({ row, column, cellValue }) => string` | `—` | 定制悬浮提示文本。 |
 | `table-layout` | `fixed \| auto` | `fixed` | 表格列宽布局。 |
 | `fit` | `boolean` | `true` | 将列宽铺满表格容器。关闭后优先按各列指定宽度之和显示，未提供完整列宽时由浏览器按内容布局。 |
+| `preserve-expanded-content` | `boolean` | `false` | 折叠时保留展开行的 DOM 和输入状态。建议同时指定唯一的 row-key。 |
 | `scrollbar-always-on` | `boolean` | `false` | 始终为滚动条预留区域。 |
 | `scrollbar-tabindex` | `number` | `—` | 表格滚动区域的键盘焦点顺序。 |
-| `show-overflow-tooltip` | `boolean` | `false` | 为单元格提供完整内容的原生标题提示。 |
+| `show-overflow-tooltip` | `boolean \| object` | `—` | 鼠标移到被截断的单元格时显示完整内容，可传入提示配置。 |
+| `tooltip-effect` | `dark \| light` | `dark` | 溢出提示的配色。 |
+| `tooltip-options` | `object` | `—` | 可设置 placement、offset、effect、popperClass、popperStyle、showAfter、hideAfter、enterable。列上的同名选项优先。 |
+| `append-filter-panel-to` | `string` | `—` | 筛选面板挂载目标的 CSS 选择器。省略时挂载到表格内部。 |
+| `flexible` | `boolean` | `false` | 使表格所在的父容器允许收窄，避免在弹性布局中撑宽页面。 |
+| `native-scrollbar` | `boolean` | `false` | 采用系统默认滚动条样式。 |
 | `highlight-current-row` | `boolean` | `false` | 点击时高亮当前行。 |
 | `stripe` | `boolean` | `false` | 交替行底色。 |
 | `border` | `boolean` | `false` | 显示单元格边框。 |
@@ -650,7 +659,7 @@
 | `select` | `{ selection, row }` | 手动勾选行。 |
 | `select-all` | `Row[]` | 切换全选。 |
 | `current-change` | `object` | 当前行和原来的行。 |
-| `expand-change` | `{ row, expanded }` | 展开状态变化。 |
+| `expand-change` | `{ row, expanded, expandedRows? }` | 普通表格的展开列提供当前已展开行数组 expandedRows，树形表格使用布尔值 expanded。 |
 | `scroll` | `{ scrollTop, scrollLeft }` | 表格滚动。 |
 
 | 方法 | 返回值 | 说明 |
@@ -675,7 +684,7 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 通过 cv-table-column 声明列。 |
+| `默认` | 通过 csdn-table-column 声明列。 |
 | `empty` | 空表格时替换提示。 |
 | `append` | 表格末尾追加内容。 |
 | `header-prop` | 覆盖指定列标题，prop 替换为实际字段名。 |
@@ -683,14 +692,15 @@
 | `expand-key` | 指定行的展开内容，key 替换为 row-key 值。 |
 | `footer` | 自定义表尾内容。 |
 | `overlay` | 加载或遮罩内容。 |
-| `header` | Vue 作用域插槽。自定义标题，接收 column 和 $index。 |
-| `expand` | Vue 作用域插槽。自定义展开内容，接收 row 和 $index。 |
+| `header` | Vue 使用 #header，React 使用 renderHeader。自定义标题，接收 column 和 $index。 |
+| `expand` | Vue 使用 #expand，React 使用 renderExpand。自定义展开内容，接收 row 和 $index。 |
 
-### `cv-table-column` · `CvTableColumn`
+### `csdn-table-column` · `CsdnTableColumn`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `prop` | `string` | `—` | 行对象中的字段名。 |
+| `prop` | `string` | `—` | 行对象中的字段名。使用列模板直接读取 row 时可省略。按字段排序、筛选时应指定。 |
+| `property` | `string` | `—` | prop 的别名，同时设置时优先使用 prop。 |
 | `label` | `string` | `字段名` | 表头。 |
 | `type` | `selection \| index \| expand` | `数据列` | 勾选、序号、展开详情。 |
 | `index` | `number \| (index) => string \| number` | `1` | 序号起始值或按下标生成序号的函数。 |
@@ -699,14 +709,17 @@
 | `sort-by` | `string \| string[] \| function` | `—` | 用于排序的字段、多个排序字段或取值函数。 |
 | `sort-orders` | `(string \| null)[]` | `—` | 点击表头时的排序循环，null 表示取消排序。 |
 | `sort-method` | `(a, b) => number` | `—` | 同级行的排序比较函数。 |
-| `render-header` | `({ column, $index }) => unknown` | `—` | 自定义表头内容。 |
+| `cell-renderer` | `(scope: ColumnScope) => unknown` | `—` | 原生 HTML 通过列的 cellRenderer 属性返回文本或 DOM 节点。Vue 使用 #default，React 使用 renderCell 返回 JSX。 |
+| `render-header` | `(scope: ColumnHeaderScope) => unknown` | `—` | 原生 HTML 和 React 使用 renderHeader 自定义表头。Vue 使用 #header。 |
 | `formatter` | `(row, column, value, index) => unknown` | `—` | 格式化单元格展示值。 |
 | `selectable` | `(row, index) => boolean` | `—` | 选择列中允许用户勾选的行。 |
 | `reserve-selection` | `boolean` | `false` | 切换数据后按 row-key 保留之前的勾选，适用于跨页选择。 |
 | `filters` | `{ text, value }[]` | `—` | 列筛选候选项。 |
 | `filtered-value` | `unknown[]` | `—` | 列初始筛选条件。 |
 | `filter-method` | `(value, row, column) => boolean` | `—` | 匹配筛选值和行数据。 |
-| `filter-multiple` | `boolean` | `false` | 允许在原生列表中多选筛选条件。 |
+| `filter-multiple` | `boolean` | `true` | 多选模式点击确认后应用。关闭多选时，点击选项立即筛选。 |
+| `filter-placement` | `string` | `—` | 筛选面板相对触发按钮的位置，例如 top-start。 |
+| `filter-class-name` | `string` | `—` | 附加在筛选面板上的类名。 |
 | `tooltip-formatter` | `({ row, column, cellValue }) => string` | `—` | 覆盖当前列的悬浮提示文本。 |
 | `resizable` | `boolean` | `true` | 在开启 border 后允许调整本列宽度。 |
 | `fixed` | `left \| right \| boolean` | `—` | 固定到左右边缘，建议指定像素宽度。 |
@@ -714,27 +727,30 @@
 | `header-align` | `left \| center \| right` | `—` | 表头水平对齐，默认沿用 align。 |
 | `class-name` | `string` | `—` | 单元格类名。 |
 | `label-class-name` | `string` | `—` | 表头类名。 |
-| `show-overflow-tooltip` | `boolean` | `false` | 悬浮展示完整内容。 |
+| `show-overflow-tooltip` | `boolean \| object` | `—` | 单独启用、关闭或配置该列的溢出提示。 |
 | `min-width` | `number` | `—` | 未指定 width 时的参考宽度。 |
 | `width` | `number \| CSS 长度` | `auto` | 数字表示像素。 |
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 嵌套 cv-table-column 作为当前分组下的子列。 |
+| `默认` | Vue 用 #default="scope" 自定义整列。列前加 @vue-generic {User} 可指定 scope.row 的类型。column 是列配置，$index 和 rowIndex 是排序、筛选后的行下标，columnIndex 是列下标，cellData 是字段值。下标从 0 开始。嵌套子列可创建分组表头。 |
+| `header` | Vue 用 #header="{ column, $index }" 替换当前列表头。$index 和 columnIndex 表示从 0 开始的列下标。 |
+| `expand` | 自定义展开按钮内容。expanded 表示已展开，expandable 表示允许展开。行详情仍使用默认插槽。HTML 和 React 使用 renderExpand。 |
+| `filter-icon` | 自定义筛选图标。filterOpened 表示面板展开，filteredValue 是已应用的值。HTML 和 React 使用 renderFilterIcon。 |
 
 <a id="table-v2"></a>
 
 ## 虚拟化表格 Virtualized Table
 
-[文档示例](../../examples/table-v2.html) · [HTML](../../examples/html/table-v2.html) · [Vue](../../examples/vue/table-v2.vue) · [React](../../examples/react/table-v2.jsx)
+[文档示例](http://localhost:5173/examples/table-v2.html) · [HTML](../examples/html/table-v2.html) · [Vue](../examples/vue/table-v2.vue) · [React](../examples/react/table-v2.jsx)
 
-### `cv-table-v2` · `CvTableV2`
+### `csdn-table-v2` · `CsdnTableV2`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `v-model` | `Row[]` | `[]` | 选中行。请传入来自 data 的原始行对象，需配置 selection 列。 |
 | `data` | `object[]` | `[]` | 数据源。可通过 :data 或元素的 data 属性传入对象数组。 |
-| `columns` | `Column[]` | `自动推断` | 列定义优先于子标签。通过 children 嵌套列可生成分组表头。字段支持 prop、dataKey 或 key，表头支持 label 或 title。支持 formatter(row, column, value, index)、selectable(row, index)、filters、filteredValue、filterMethod、sortMethod、sortBy、sortOrders、renderHeader 和 renderExpanded。虚拟列可用 cellRenderer 和 headerCellRenderer 返回内容。 |
+| `columns` | `Column[]` | `自动推断` | 列定义优先于子标签。使用列插槽时请省略 columns。通过 children 嵌套列可生成分组表头。字段支持 prop、dataKey 或 key，表头支持 label 或 title。支持 formatter(row, column, value, index)、cellRenderer、selectable(row, index)、filters、filteredValue、filterMethod、sortMethod、sortBy、sortOrders、renderHeader 和 renderExpanded。虚拟列还可用 headerCellRenderer 返回表头内容。 |
 | `selection` | `Row[]` | `[]` | 通过 :selection 或 .selection 控制选中行。 |
 | `height` | `number` | `310` | 视口最大高度，单位 px。 |
 | `row-height` | `number` | `42` | 行高，最小 24px。 |
@@ -787,7 +803,11 @@
 | `default-expanded-row-keys` | `Key[]` | `—` | 默认展开行的键。 |
 | `sort-by` | `{ key, order }` | `—` | 按列排序，order 为 asc 或 desc。 |
 | `sort-state` | `Record<string, 'asc' \| 'desc' \| null>` | `—` | 按列 key 同时控制多个排序标记。传入后组件保留 data 的顺序，点击表头触发 column-sort，由调用方更新数据和标记。 |
-| `show-overflow-tooltip` | `boolean` | `false` | 为单元格提供完整内容的原生标题提示。 |
+| `show-overflow-tooltip` | `boolean \| object` | `—` | 鼠标移到被截断的单元格时显示完整内容，可传入提示配置。 |
+| `tooltip-effect` | `dark \| light` | `dark` | 溢出提示的配色。 |
+| `tooltip-options` | `object` | `—` | 可设置 placement、offset、effect、popperClass、popperStyle、showAfter、hideAfter、enterable。列上的同名选项优先。 |
+| `append-filter-panel-to` | `string` | `—` | 筛选面板挂载目标的 CSS 选择器。省略时挂载到表格内部。 |
+| `flexible` | `boolean` | `false` | 使表格所在的父容器允许收窄，避免在弹性布局中撑宽页面。 |
 | `highlight-current-row` | `boolean` | `false` | 点击时高亮当前行。 |
 | `stripe` | `boolean` | `false` | 交替行底色。 |
 | `border` | `boolean` | `false` | 显示单元格边框。 |
@@ -824,7 +844,7 @@
 | `select` | `{ selection, row }` | 手动勾选行。 |
 | `select-all` | `Row[]` | 切换全选。 |
 | `current-change` | `object` | 当前行和原来的行。 |
-| `expand-change` | `{ row, expanded }` | 展开状态变化。 |
+| `expand-change` | `{ row, expanded, expandedRows? }` | 普通表格的展开列提供当前已展开行数组 expandedRows，树形表格使用布尔值 expanded。 |
 | `scroll` | `{ scrollTop, scrollLeft }` | 表格滚动。 |
 
 | 方法 | 返回值 | 说明 |
@@ -851,7 +871,7 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 通过 cv-table-column 声明列。 |
+| `默认` | 通过 csdn-table-column 声明列。 |
 | `empty` | 空表格时替换提示。 |
 | `append` | 表格末尾追加内容。 |
 | `header-prop` | 覆盖指定列标题，prop 替换为实际字段名。 |
@@ -859,14 +879,17 @@
 | `expand-key` | 指定行的展开内容，key 替换为 row-key 值。 |
 | `footer` | 自定义表尾内容。 |
 | `overlay` | 加载或遮罩内容。 |
-| `cell` | Vue 作用域插槽。接收 cellData、rowData、rowIndex、column 和 columnIndex。 |
-| `header-cell` | Vue 作用域插槽。接收 column 和 columnIndex。 |
+| `cell` | Vue 使用 #cell，React 使用 renderCell。接收 cellData、rowData、rowIndex、column 和 columnIndex。 |
+| `header-cell` | Vue 使用 #header-cell，React 使用 renderHeaderCell。接收 column 和 columnIndex。 |
+| `row` | Vue 使用 #row，React 使用 renderRow。自定义整行，接收 cells、rowData、rowIndex、columns、depth、style 和 isScrolling。cells 是可重排的单元格节点数组。 |
+| `header` | Vue 使用 #header，React 使用 renderHeader。自定义整行表头，接收 cells、columns 和 headerIndex。 |
 
-### `cv-table-column` · `CvTableColumn`
+### `csdn-table-column` · `CsdnTableColumn`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `prop` | `string` | `—` | 行对象中的字段名。 |
+| `prop` | `string` | `—` | 行对象中的字段名。使用列模板直接读取 row 时可省略。按字段排序、筛选时应指定。 |
+| `property` | `string` | `—` | prop 的别名，同时设置时优先使用 prop。 |
 | `label` | `string` | `字段名` | 表头。 |
 | `type` | `selection \| index \| expand` | `数据列` | 勾选、序号、展开详情。 |
 | `index` | `number \| (index) => string \| number` | `1` | 序号起始值或按下标生成序号的函数。 |
@@ -875,14 +898,17 @@
 | `sort-by` | `string \| string[] \| function` | `—` | 用于排序的字段、多个排序字段或取值函数。 |
 | `sort-orders` | `(string \| null)[]` | `—` | 点击表头时的排序循环，null 表示取消排序。 |
 | `sort-method` | `(a, b) => number` | `—` | 同级行的排序比较函数。 |
-| `render-header` | `({ column, $index }) => unknown` | `—` | 自定义表头内容。 |
+| `cell-renderer` | `(scope: ColumnScope) => unknown` | `—` | 原生 HTML 通过列的 cellRenderer 属性返回文本或 DOM 节点。Vue 使用 #default，React 使用 renderCell 返回 JSX。 |
+| `render-header` | `(scope: ColumnHeaderScope) => unknown` | `—` | 原生 HTML 和 React 使用 renderHeader 自定义表头。Vue 使用 #header。 |
 | `formatter` | `(row, column, value, index) => unknown` | `—` | 格式化单元格展示值。 |
 | `selectable` | `(row, index) => boolean` | `—` | 选择列中允许用户勾选的行。 |
 | `reserve-selection` | `boolean` | `false` | 切换数据后按 row-key 保留之前的勾选，适用于跨页选择。 |
 | `filters` | `{ text, value }[]` | `—` | 列筛选候选项。 |
 | `filtered-value` | `unknown[]` | `—` | 列初始筛选条件。 |
 | `filter-method` | `(value, row, column) => boolean` | `—` | 匹配筛选值和行数据。 |
-| `filter-multiple` | `boolean` | `false` | 允许在原生列表中多选筛选条件。 |
+| `filter-multiple` | `boolean` | `true` | 多选模式点击确认后应用。关闭多选时，点击选项立即筛选。 |
+| `filter-placement` | `string` | `—` | 筛选面板相对触发按钮的位置，例如 top-start。 |
+| `filter-class-name` | `string` | `—` | 附加在筛选面板上的类名。 |
 | `tooltip-formatter` | `({ row, column, cellValue }) => string` | `—` | 覆盖当前列的悬浮提示文本。 |
 | `resizable` | `boolean` | `true` | 在开启 border 后允许调整本列宽度。 |
 | `fixed` | `left \| right \| boolean` | `—` | 固定到左右边缘，建议指定像素宽度。 |
@@ -890,21 +916,24 @@
 | `header-align` | `left \| center \| right` | `—` | 表头水平对齐，默认沿用 align。 |
 | `class-name` | `string` | `—` | 单元格类名。 |
 | `label-class-name` | `string` | `—` | 表头类名。 |
-| `show-overflow-tooltip` | `boolean` | `false` | 悬浮展示完整内容。 |
+| `show-overflow-tooltip` | `boolean \| object` | `—` | 单独启用、关闭或配置该列的溢出提示。 |
 | `min-width` | `number` | `—` | 未指定 width 时的参考宽度。 |
 | `width` | `number \| CSS 长度` | `auto` | 数字表示像素。 |
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 嵌套 cv-table-column 作为当前分组下的子列。 |
+| `默认` | Vue 用 #default="scope" 自定义整列。列前加 @vue-generic {User} 可指定 scope.row 的类型。column 是列配置，$index 和 rowIndex 是排序、筛选后的行下标，columnIndex 是列下标，cellData 是字段值。下标从 0 开始。嵌套子列可创建分组表头。 |
+| `header` | Vue 用 #header="{ column, $index }" 替换当前列表头。$index 和 columnIndex 表示从 0 开始的列下标。 |
+| `expand` | 自定义展开按钮内容。expanded 表示已展开，expandable 表示允许展开。行详情仍使用默认插槽。HTML 和 React 使用 renderExpand。 |
+| `filter-icon` | 自定义筛选图标。filterOpened 表示面板展开，filteredValue 是已应用的值。HTML 和 React 使用 renderFilterIcon。 |
 
 <a id="tag"></a>
 
 ## 标签 Tag
 
-[文档示例](../../examples/tag.html) · [HTML](../../examples/html/tag.html) · [Vue](../../examples/vue/tag.vue) · [React](../../examples/react/tag.jsx)
+[文档示例](http://localhost:5173/examples/tag.html) · [HTML](../examples/html/tag.html) · [Vue](../examples/vue/tag.vue) · [React](../examples/react/tag.jsx)
 
-### `cv-tag` · `CvTag`
+### `csdn-tag` · `CsdnTag`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -931,7 +960,7 @@
 | --- | --- |
 | `默认` | 标签内容。 |
 
-### `cv-check-tag` · `CvCheckTag`
+### `csdn-check-tag` · `CsdnCheckTag`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -952,9 +981,9 @@
 
 ## 时间线 Timeline
 
-[文档示例](../../examples/timeline.html) · [HTML](../../examples/html/timeline.html) · [Vue](../../examples/vue/timeline.vue) · [React](../../examples/react/timeline.jsx)
+[文档示例](http://localhost:5173/examples/timeline.html) · [HTML](../examples/html/timeline.html) · [Vue](../examples/vue/timeline.vue) · [React](../examples/react/timeline.jsx)
 
-### `cv-timeline` · `CvTimeline`
+### `csdn-timeline` · `CsdnTimeline`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -963,9 +992,9 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | 按顺序放置 cv-timeline-item。 |
+| `默认` | 按顺序放置 csdn-timeline-item。 |
 
-### `cv-timeline-item` · `CvTimelineItem`
+### `csdn-timeline-item` · `CsdnTimelineItem`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -988,9 +1017,9 @@
 
 ## 漫游式引导 Tour
 
-[文档示例](../../examples/tour.html) · [HTML](../../examples/html/tour.html) · [Vue](../../examples/vue/tour.vue) · [React](../../examples/react/tour.jsx)
+[文档示例](http://localhost:5173/examples/tour.html) · [HTML](../examples/html/tour.html) · [Vue](../examples/vue/tour.vue) · [React](../examples/react/tour.jsx)
 
-### `cv-tour` · `CvTour`
+### `csdn-tour` · `CsdnTour`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1030,9 +1059,9 @@
 | 插槽 | 说明 |
 | --- | --- |
 | `header` | 覆盖标题。 |
-| `indicators` | 自定义步骤指示器。 |
+| `indicators` | 自定义步骤指示器。Vue 接收 current 和 total。 |
 
-### `cv-tour-step` · `CvTourStep`
+### `csdn-tour-step` · `CsdnTourStep`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1055,9 +1084,9 @@
 
 ## 树形控件 Tree
 
-[文档示例](../../examples/tree.html) · [HTML](../../examples/html/tree.html) · [Vue](../../examples/vue/tree.vue) · [React](../../examples/react/tree.jsx)
+[文档示例](http://localhost:5173/examples/tree.html) · [HTML](../examples/html/tree.html) · [Vue](../examples/vue/tree.vue) · [React](../examples/react/tree.jsx)
 
-### `cv-tree` · `CvTree`
+### `csdn-tree` · `CsdnTree`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1143,16 +1172,16 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | Vue 作用域插槽。使用 node 和 data 渲染节点文本与操作。 |
+| `默认` | Vue 使用 #default，React 使用 renderNode。使用 node 和 data 渲染节点文本与操作。 |
 | `empty` | 空树内容。 |
 
 <a id="tree-v2"></a>
 
 ## 虚拟化树形控件 Virtualized Tree
 
-[文档示例](../../examples/tree-v2.html) · [HTML](../../examples/html/tree-v2.html) · [Vue](../../examples/vue/tree-v2.vue) · [React](../../examples/react/tree-v2.jsx)
+[文档示例](http://localhost:5173/examples/tree-v2.html) · [HTML](../examples/html/tree-v2.html) · [Vue](../examples/vue/tree-v2.vue) · [React](../examples/react/tree-v2.jsx)
 
-### `cv-tree-v2` · `CvTreeV2`
+### `csdn-tree-v2` · `CsdnTreeV2`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1235,16 +1264,16 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | Vue 作用域插槽。使用 node 和 data 渲染节点文本与操作。 |
+| `默认` | Vue 使用 #default，React 使用 renderNode。使用 node 和 data 渲染节点文本与操作。 |
 | `empty` | 空树内容。 |
 
 <a id="statistic"></a>
 
 ## 统计 Statistic
 
-[文档示例](../../examples/statistic.html) · [HTML](../../examples/html/statistic.html) · [Vue](../../examples/vue/statistic.vue) · [React](../../examples/react/statistic.jsx)
+[文档示例](http://localhost:5173/examples/statistic.html) · [HTML](../examples/html/statistic.html) · [Vue](../examples/vue/statistic.vue) · [React](../examples/react/statistic.jsx)
 
-### `cv-statistic` · `CvStatistic`
+### `csdn-statistic` · `CsdnStatistic`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1268,12 +1297,12 @@
 | `suffix` | 自定义后缀。 |
 | `title` | 自定义标题。 |
 
-### `cv-countdown` · `CvCountdown`
+### `csdn-countdown` · `CsdnCountdown`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `value` | `number \| Date` | `—` | 截止时间，数字表示毫秒时间戳。 |
-| `format` | `string` | `HH:mm:ss` | 按 D、H、m、s、S 显示天、时、分、秒和毫秒。 |
+| `format` | `string` | `HH:mm:ss` | 用 Y、M、D、H、m、s、S 表示年、月、日、时、分、秒和毫秒。方括号内的内容按原文显示。 |
 | `value-style` | `string \| object` | `—` | 数值行内样式。 |
 | `title` | `string` | `—` | 标题。 |
 | `prefix` | `string` | `—` | 前缀。 |
@@ -1298,9 +1327,9 @@
 
 ## 分段控制器 Segmented
 
-[文档示例](../../examples/segmented.html) · [HTML](../../examples/html/segmented.html) · [Vue](../../examples/vue/segmented.vue) · [React](../../examples/react/segmented.jsx)
+[文档示例](http://localhost:5173/examples/segmented.html) · [HTML](../examples/html/segmented.html) · [Vue](../examples/vue/segmented.vue) · [React](../examples/react/segmented.jsx)
 
-### `cv-segmented` · `CvSegmented`
+### `csdn-segmented` · `CsdnSegmented`
 
 | 属性 | 类型 / 可选值 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1311,7 +1340,7 @@
 | `size` | `small \| default \| large` | `default` | 控件尺寸，未指定时继承上层配置。 |
 | `block` | `boolean` | `false` | 占满可用宽度。 |
 | `direction` | `horizontal \| vertical` | `horizontal` | 排列方向。 |
-| `label` | `string` | `—` | 没有指定 aria-label 时作为分组名称。 |
+| `label` | `string` | `—` | 没有指定 aria-label 时作为分组名称。方向键依次选择可用项，Home 和 End 选择首末项。 |
 | `id` | `string` | `—` | 宿主标识。 |
 | `aria-label` | `string` | `—` | 无障碍名称。 |
 | `validate-event` | `boolean` | `true` | 参与表单交互校验。 |
@@ -1325,4 +1354,4 @@
 
 | 插槽 | 说明 |
 | --- | --- |
-| `默认` | Vue 作用域插槽。根据 item 渲染分段选项。 |
+| `默认` | Vue 使用 #default，React 使用 renderOption。根据 item 渲染分段选项。 |

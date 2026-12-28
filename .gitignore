@@ -9,13 +9,15 @@ lerna-debug.log*
 
 node_modules
 dist
-site-dist
-icons-dist
-/Civic-Icons.zip
-civicui-*.tgz
+docs/.vitepress/cache/
+docs/.vitepress/.temp/
+/CSDN-Icons.zip
+csdn-ui-*.tgz
 dist-ssr
 tests/.snippets/
-examples/.variants/
+tests/install-package-*/
+tests/start-app-*/
+docs/examples/.variants/
 *.local
 .env
 .env.*

@@ -8,11 +8,11 @@
     <pre id="results"></pre>
     <form>
       <input value="原值" />
-      <cv-button>默认</cv-button>
-      <cv-button type="primary" disabled="false">主要</cv-button>
-      <cv-button-group type="success" size="small">
-        <cv-button>继承</cv-button><cv-button type="danger" size="large">覆盖</cv-button>
-      </cv-button-group>
+      <csdn-button>默认</csdn-button>
+      <csdn-button type="primary" disabled="false">主要</csdn-button>
+      <csdn-button-group type="success" size="small">
+        <csdn-button>继承</csdn-button><csdn-button type="danger" size="large">覆盖</csdn-button>
+      </csdn-button-group>
     </form>
     <script type="module">
       import "/src/main.ts";
@@ -24,25 +24,25 @@
         if (!result) failures.push(label);
         results.textContent = [`${total - failures.length}/${total} 通过`, ...failures].join("\n");
       }
-      const [normal, button, first, last] = document.querySelectorAll("cv-button");
-      const group = document.querySelector("cv-button-group");
+      const [normal, button, first, last] = document.querySelectorAll("csdn-button");
+      const group = document.querySelector("csdn-button-group");
       const form = document.querySelector("form");
       const input = document.querySelector("input");
       const el = button.ref;
       const classes = el.classList;
       const style = getComputedStyle(el);
       el.style.transition = "none";
-      test("无类型使用基础样式", normal.ref.className === "cv-button");
+      test("无类型使用基础样式", normal.ref.className === "csdn-button");
       test("样式类型和原生类型分离", button.type === "primary" && !button.hasAttribute("type") && el.type === "button");
       test("可共享样式表", !button.shadowRoot.adoptedStyleSheets?.length ||
         button.shadowRoot.adoptedStyleSheets[0] === normal.shadowRoot.adoptedStyleSheets[0]);
       test("基础色", style.backgroundColor === "rgb(87, 84, 217)");
-      form.style.setProperty("--cv-color-primary", "#123456");
+      form.style.setProperty("--csdn-color-primary", "#123456");
       test("继承局部主题色", style.backgroundColor === "rgb(18, 52, 86)");
-      form.style.removeProperty("--cv-color-primary");
+      form.style.removeProperty("--csdn-color-primary");
       test("字符串 false 启用", !el.disabled);
       button.setAttribute("type", "warning");
-      test("动态类型", classes.contains("cv-button--warning") && !button.hasAttribute("type"));
+      test("动态类型", classes.contains("csdn-button--warning") && !button.hasAttribute("type"));
       button.setAttribute("color", "#6554c0");
       test("自定义颜色优先", style.backgroundColor === "rgb(101, 84, 192)");
       button.removeAttribute("color");
@@ -73,9 +73,9 @@
       button.disabled = false;
       button.loading = true;
       button.click();
-      test("加载态", !clicks && el.disabled && el.getAttribute("aria-busy") === "true" && el.querySelector(".cv-button__spinner"));
+      test("加载态", !clicks && el.disabled && el.getAttribute("aria-busy") === "true" && el.querySelector(".csdn-button__spinner"));
       button.setAttribute("loading-icon", "check");
-      test("自定义加载图标", el.querySelector(".cv-button__loading-icon svg"));
+      test("自定义加载图标", el.querySelector(".csdn-button__loading-icon svg"));
       const customIcon = document.createElement("span");
       customIcon.slot = "loading";
       button.append(customIcon);
@@ -85,6 +85,9 @@
       test("图标插槽", customIcon.assignedSlot?.name === "icon");
       customIcon.remove();
       button.setAttribute("icon", "search");
+      button.append(customIcon);
+      test("显式图标优先于图标插槽", !customIcon.assignedSlot && el.querySelector("svg"));
+      customIcon.remove();
       button.click();
       test("加载完成恢复图标和点击", clicks === 1 && !el.disabled && el.querySelector("svg"));
       button.setAttribute("auto-insert-space", "");
@@ -92,6 +95,12 @@
       button.textContent = "保存中";
       await Promise.resolve();
       test("动态更新中文间隔", !button.shouldAddSpace);
+      button.innerHTML = "<strong>保存</strong>";
+      await Promise.resolve();
+      test("自定义标签内容不自动分隔", !button.shouldAddSpace);
+      button.textContent = "  保存  ";
+      await Promise.resolve();
+      test("识别带首尾空白的两个汉字", button.shouldAddSpace);
       button.remove();
       form.append(button);
       test("重新挂载", button.ref === el && button.type === "warning");
@@ -99,10 +108,26 @@
       test("继承组属性", first.type === "success" && first.size === "small");
       group.type = "info";
       group.setAttribute("size", "large");
-      test("组状态联动", first.ref.classList.contains("cv-button--info") && first.ref.offsetHeight === 40);
+      test("组状态联动", first.ref.classList.contains("csdn-button--info") && first.ref.offsetHeight === 40);
       test("子属性优先", last.type === "danger" && last.size === "large");
+      last.type = "default";
+      test("显式默认类型覆盖按钮组", last.type === "default" && !last.ref.classList.contains("is-colored"));
+      last.type = "text";
+      test("兼容文字类型", last.ref.classList.contains("is-link"));
+      last.type = "danger";
       group.setAttribute("direction", "vertical");
       test("纵向按钮组", last.getBoundingClientRect().top > first.getBoundingClientRect().top);
+      const outer = document.createElement("csdn-form");
+      outer.setAttribute("disabled", "");
+      const child = document.createElement("csdn-button");
+      outer.append(child);
+      document.body.append(outer);
+      test("默认继承表单禁用", child.ref.disabled);
+      child.disabled = false;
+      test("显式启用覆盖表单禁用", !child.disabled && !child.ref.disabled);
+      child.removeAttribute("disabled");
+      test("清除显式设置后恢复继承", child.ref.disabled);
+      outer.remove();
 
       let submits = 0;
       const afterClick = () => new Promise(resolve => setTimeout(resolve, 0));

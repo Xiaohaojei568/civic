@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>统计 Statistic · CSDN UI</title>
+    <link rel="stylesheet" href="/csdn-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <csdn-space size="36" wrap>
+      <csdn-statistic title="今日访问" :value="visits"></csdn-statistic>
+      <csdn-statistic title="完成率" :value="percent" precision="2" suffix="%"></csdn-statistic>
+    </csdn-space>
+    <label>
+      访问量
+      <csdn-input-number v-model="visits" min="0" max="999999"></csdn-input-number>
+    </label>
+    <csdn-slider v-model="percent" label="完成率" step="0.01"></csdn-slider>
+    <script type="module">
+      import { bindModel } from "/csdn-ui/index.js";
+      bindModel(document, {
+        visits: 12580,
+        percent: 92.38,
+      });
+    </script>
+  </body>
+</html>

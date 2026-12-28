@@ -1,0 +1,11 @@
+<p class="intro">href 设置跳转地址。用 type 控制颜色，underline 控制下划线，disabled 禁止跳转。</p>
+<section data-script="link">
+  <h2>文字链接</h2>
+  <template>
+    <csdn-link :disabled="locked" href="/">组件目录</csdn-link>
+    <csdn-link :disabled="locked" type="success" href="/examples/button.html" underline="always">查看按钮</csdn-link>
+    <csdn-link disabled>暂不可用</csdn-link>
+    <csdn-switch v-model="locked" active-text="禁用链接"></csdn-switch>
+  </template>
+  <script setup src="../scripts/link.js"></script>
+</section>

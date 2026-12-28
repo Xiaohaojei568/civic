@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>图片 Image · CSDN UI</title>
+    <link rel="stylesheet" href="/csdn-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <csdn-image
+      src="/landscape.svg"
+      alt="蓝色山谷"
+      :preview="preview"
+      :fit="fit"
+      style="width: 340px; height: 190px"
+    ></csdn-image>
+    <csdn-segmented v-model="fit" options='["cover","contain","fill"]'></csdn-segmented>
+    <csdn-switch v-model="preview" active-text="允许放大"></csdn-switch>
+    <script type="module">
+      import { bindModel } from "/csdn-ui/index.js";
+      bindModel(document, {
+        fit: "cover",
+        preview: true,
+      });
+    </script>
+  </body>
+</html>

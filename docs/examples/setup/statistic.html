@@ -1,0 +1,13 @@
+<p class="intro">数值自动添加分组符。precision 设置小数位数，也可通过 prefix 和 suffix 添加单位。</p>
+<section data-script="statistic">
+  <h2>关键数据</h2>
+  <template>
+    <csdn-space size="36" wrap>
+      <csdn-statistic title="今日访问" :value="visits"></csdn-statistic>
+      <csdn-statistic title="完成率" :value="percent" precision="2" suffix="%"></csdn-statistic>
+    </csdn-space>
+    <label>访问量 <csdn-input-number v-model="visits" min="0" max="999999"></csdn-input-number></label>
+    <csdn-slider v-model="percent" label="完成率" step="0.01"></csdn-slider>
+  </template>
+  <script setup src="../scripts/statistic.js"></script>
+</section>

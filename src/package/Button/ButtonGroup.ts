@@ -1,10 +1,10 @@
 import { html } from "lit-html";
-import { CvComponent } from "../../utils/CvComponent";
+import { CsdnComponent } from "../../utils/CsdnComponent";
 import { buttonSizes, buttonTypes, option } from "./buttonOptions";
 import styles from "./ButtonGroup.css?inline";
 import { declareElement } from "../../utils/registry";
 
-export class ButtonGroup extends CvComponent {
+export class ButtonGroup extends CsdnComponent {
   static observedAttributes = ["type", "size", "direction"];
   protected styles = styles;
   state = { type: "", size: "", vertical: false };
@@ -41,10 +41,10 @@ export class ButtonGroup extends CvComponent {
   }
 }
 
-declareElement("cv-button-group", ButtonGroup);
+declareElement("csdn-button-group", ButtonGroup);
 
 declare global {
   interface HTMLElementTagNameMap {
-    "cv-button-group": ButtonGroup;
+    "csdn-button-group": ButtonGroup;
   }
 }

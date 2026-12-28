@@ -1,0 +1,11 @@
+<p class="intro">在没有数据时显示说明，默认插槽可放入创建或重试操作。</p>
+<section data-script="empty">
+  <h2>空状态</h2>
+  <template>
+    <csdn-empty :description="hint">
+      <csdn-link href="/">前往组件目录</csdn-link>
+    </csdn-empty>
+    <csdn-input v-model="hint" label="空状态文案" placeholder="空状态文案" clearable></csdn-input>
+  </template>
+  <script setup src="../scripts/empty.js"></script>
+</section>

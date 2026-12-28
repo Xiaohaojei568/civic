@@ -1,9 +1,10 @@
 import { PopupElement } from "../../utils/PopupElement";
-import { dayGrid, printDate, shiftedDay, validatedDateRange, type CalendarMove } from "./DateField";
+import { getLocale, startOfWeek } from "../../utils/locale";
+import { dayGrid, weekdays, monthName, printDate, shiftedDay, validatedDateRange, type CalendarMove } from "./DateField";
 import { styleMap } from "lit-html/directives/style-map.js";
 import { Select } from "./Select";
 import { renderIcon } from "../../icons/lit";
-import { CvElement, html, define, dateKey, clamp, nothing } from "../../utils/CvElement";
+import { CsdnElement, html, define, dateKey, clamp, nothing } from "../../utils/CsdnElement";
 import styles from "./Pickers.css?inline";
 
 type CalendarFormatter = (value: number, type: "year" | "month") => string | number;
@@ -13,7 +14,7 @@ type DateCell = (scope: { data: {
   day: string;
   date: Date;
 } }) => string | number | Node | ReturnType<typeof html> | null | undefined;
-class Calendar extends CvElement {
+class Calendar extends CsdnElement {
   protected styles = this.css(styles);
   private month = new Date();
   get range(): (Date | string)[] { return this.read("range", []); }
@@ -32,7 +33,7 @@ class Calendar extends CvElement {
     if (!Array.isArray(this.range) || this.range.length !== 2) return;
     const [start, end] = this.range.map(value =>
       value instanceof Date ? new Date(value) : new Date(value.slice(0, 10) + "T12:00:00"));
-    if (!validatedDateRange(start, end).length) return;
+    if (!this.calculateValidatedDateRange(start, end).length) return;
     start.setHours(12, 0, 0, 0);
     end.setHours(12, 0, 0, 0);
     return { start, end };
@@ -69,7 +70,7 @@ class Calendar extends CvElement {
     this.emit("select", key);
   }
   calculateValidatedDateRange(start: Date, end: Date) {
-    return validatedDateRange(start, end);
+    return validatedDateRange(start, end, startOfWeek(getLocale(this)));
   }
   selectDate(key: CalendarMove) {
     if (this.disabled) return;
@@ -82,6 +83,11 @@ class Calendar extends CvElement {
       m = this.month.getMonth();
     const today = dateKey(new Date());
     const period = this.period;
+    const locale = getLocale(this);
+    const date = period?.start ?? this.month;
+    const title = this.t("datepicker.yearMonth", "{year} 年 {month} 月", {
+      year: date.getFullYear(), month: date.getMonth() + 1, name: monthName(locale, date.getMonth()),
+    });
     const cell = (d: Date, key: string) => {
       const active = key === this.selected;
       const diff = 12 * (d.getFullYear() - year) + d.getMonth() - m;
@@ -100,20 +106,20 @@ class Calendar extends CvElement {
     if (period) {
       const dates = [];
       const start = new Date(period.start);
-      const first = start.getDay() === 1 ? 1 : 0;
-      start.setDate(start.getDate() - start.getDay() + first);
+      const first = startOfWeek(locale);
+      start.setDate(start.getDate() - (start.getDay() + 7 - first) % 7);
       for (const day = new Date(start); day <= period.end || day.getDay() !== first; day.setDate(day.getDate() + 1))
         dates.push(cell(new Date(day), dateKey(day)));
       return html`<section class="calendar">
-        <slot name="header"></slot>
+        <slot name="header">${this.scopedSlot("header", { date: title }, html`<header><strong>${title}</strong></header>`)}</slot>
         <div class="days">
-          ${[...(first ? "一二三四五六日" : "日一二三四五六")].map(s => html`<small>${s}</small>`)}
+          ${weekdays(locale, first).map(s => html`<small>${s}</small>`)}
           ${dates}
         </div>
       </section>`;
     }
     const controller = (type: "year" | "month") => {
-      const isYear = type === "year", suffix = isYear ? "年" : "月";
+      const isYear = type === "year", suffix = isYear ? this.t("datepicker.yearLabel", "年") : this.t("datepicker.monthLabel", "月");
       const start = isYear ? year - 50 : 1;
       return html`<select aria-label=${suffix} ?disabled=${this.disabled}
         @change=${(e: Event) => {
@@ -125,22 +131,22 @@ class Calendar extends CvElement {
           this.emit("panel-change", dateKey(this.month));
         }}>
         ${Array.from({ length: isYear ? 101 : 12 }, (_, i) => start + i).map(value =>
-          html`<option value=${value} .selected=${value === (isYear ? year : m + 1)}>${this.formatter?.(value, type) ?? value + suffix}</option>`)}
+          html`<option value=${value} .selected=${value === (isYear ? year : m + 1)}>${this.formatter?.(value, type) ?? (isYear ? this.t("datepicker.year", "{year}年", { year: value }) : monthName(locale, value - 1))}</option>`)}
       </select>`;
     };
     return html`<section class="calendar">
-      <slot name="header"><header>
-        <strong>${year} 年 ${m + 1} 月</strong>
+      <slot name="header">${this.scopedSlot("header", { date: title }, html`<header>
+        <strong>${title}</strong>
         ${this.str("controller-type") === "select" ? html`<div class="row">${controller("year")}${controller("month")}</div>` : html`<div class="row">
-          <button aria-label="上个月" ?disabled=${this.disabled} @click=${() => this.selectDate("prev-month")}>
+          <button aria-label=${this.t("datepicker.prevMonth", "上个月")} ?disabled=${this.disabled} @click=${() => this.selectDate("prev-month")}>
             ${renderIcon("arrow-left")}</button
-          ><button ?disabled=${!this.selectable(today)} @click=${() => this.selectDate("today")}>今天</button
-          ><button aria-label="下个月" ?disabled=${this.disabled} @click=${() => this.selectDate("next-month")}>
+          ><button ?disabled=${!this.selectable(today)} @click=${() => this.selectDate("today")}>${this.t("datepicker.today", "今天")}</button
+          ><button aria-label=${this.t("datepicker.nextMonth", "下个月")} ?disabled=${this.disabled} @click=${() => this.selectDate("next-month")}>
             ${renderIcon("arrow-right")}
           </button>
         </div>`}
-      </header></slot>
-      ${dayGrid(this.month, cell)}
+      </header>`)}</slot>
+      ${dayGrid(this.month, cell, false, locale)}
     </section>`;
   }
 }
@@ -158,7 +164,7 @@ class TimeSelect extends Select {
     this.syncId();
   }
   protected changed(key: string, value: string | null) {
-    super.changed(key, value);
+    super.changed(key === "value-format" ? "format" : key, value);
     if (key === "id") this.syncId();
   }
   protected hide() {
@@ -168,26 +174,34 @@ class TimeSelect extends Select {
   }
   get items() {
     const minutes = (key: string, fallback: number) => {
-      const parts = this.str(key).match(/^([01]?\d|2[0-3]):([0-5]\d)$/);
-      return parts ? Number(parts[1]) * 60 + Number(parts[2]) : fallback;
+      const parts = this.str(key).trim().match(/^([01]?\d|2[0-3]):([0-5]\d)\s*(AM|PM)?$/i);
+      if (!parts) return fallback;
+      let hour = Number(parts[1]);
+      if (parts[3]) {
+        if (hour < 1 || hour > 12 || key === "step") return fallback;
+        hour = hour % 12 + (parts[3].toLowerCase() === "pm" ? 12 : 0);
+      }
+      return hour * 60 + Number(parts[2]);
     };
     const start = minutes("start", 540), end = minutes("end", 1080);
     const step = minutes("step", 30) || 30;
-    const min = minutes("min-time", 0), max = minutes("max-time", 1439);
+    const min = minutes("min-time", -1), max = minutes("max-time", 1440);
     const times: number[] = [];
+    const format = this.str("format", "HH:mm");
+    const valueFormat = this.str("value-format", format);
     for (let i = start; i <= end; i += step) times.push(i);
     if (this.has("include-end-time") && start <= end && times.at(-1) !== end) times.push(end);
     return times.map(value => {
       const date = new Date(2020, 0, 1, 0, value);
       return {
-        label: printDate(date, this.str("format", "HH:mm")),
-        value: printDate(date, "HH:mm"),
-        disabled: value < min || value > max,
+        label: printDate(date, format),
+        value: printDate(date, valueFormat),
+        disabled: value <= min || value >= max,
       };
     });
   }
 }
-define("time-select", TimeSelect, "format start end min-time max-time include-end-time editable clear-icon prefix-icon effect popper-class popper-style empty-values value-on-clear aria-label tabindex id validate-event");
+define("time-select", TimeSelect, "format value-format start end min-time max-time include-end-time editable clear-icon prefix-icon effect popper-class popper-style empty-values value-on-clear aria-label tabindex id validate-event");
 
 type PickerStyle = string | Record<string, string>;
 type PickerClass = string | string[] | Record<string, boolean>;
@@ -269,6 +283,13 @@ function colorText(channels: Channels, format: string, alpha: boolean) {
   return hex;
 }
 class ColorPicker extends PopupElement {
+  private lastHue = 0;
+  private lastSaturation = 0;
+  private draft?: string;
+  private sourceValue?: unknown;
+  private get immediate() {
+    return this.localName === "csdn-color-picker-panel" || this.has("immediate");
+  }
   get validateEvent() { return this.str("validate-event") !== "false"; }
   set validateEvent(value: boolean) { this.setAttribute("validate-event", String(value)); }
   get valueOnClear(): unknown { return this.read("value-on-clear", ""); }
@@ -287,9 +308,19 @@ class ColorPicker extends PopupElement {
     return this.read("predefine", ["#409eff", "#67c23a", "#e6a23c", "#f56c6c", "#6554c0", "#303133"]);
   }
   set predefine(colors: string[]) { this.write("predefine", colors ?? []); }
-  private get empty() { return this.emptyValues.includes(this.value); }
-  get color() { return this.empty ? "#409eff" : String(this.value); }
-  get inputRef() { return this.shadowRoot?.querySelector<HTMLInputElement>("input:not([type=range])"); }
+  private get empty() { return this.draft === undefined && this.emptyValues.includes(this.value); }
+  get color() { return this.draft ?? (this.empty ? "#409eff" : String(this.value)); }
+  get inputRef() { return (this.panel ?? this.shadowRoot)?.querySelector<HTMLInputElement>("input:not([type=range])"); }
+  protected changed(name: string, value: string | null) {
+    super.changed(name, value);
+    if (!this.opened) return;
+    if ((name === "value" || name === "model-value") && !Object.is(this.sourceValue, this.value))
+      this.draft = undefined;
+    if (this.draft && (name === "color-format" || name === "show-alpha")) {
+      const channels = parseColor(this.draft);
+      if (channels) this.draft = this.formatColor(channels);
+    }
+  }
   show() { super.show(); }
   focus(options?: FocusOptions) {
     const trigger = this.shadowRoot?.querySelector<HTMLButtonElement>(".swatch-trigger");
@@ -298,18 +329,46 @@ class ColorPicker extends PopupElement {
   hide() {
     if (this.opened && this.panel?.contains(this.shadowRoot?.activeElement ?? null))
       this.focus({ preventScroll: true });
+    this.draft = undefined;
     super.hide();
+  }
+  disconnectedCallback() {
+    this.draft = undefined;
+    super.disconnectedCallback();
   }
   update() {
     if (this.inputRef) this.inputRef.value = this.color;
     this.refresh();
   }
+  private formatColor(channels: Channels) {
+    const alpha = this.has("show-alpha");
+    return colorText(channels, this.str("color-format", alpha ? "rgb" : "hex"), alpha);
+  }
   private applyColor(channels: Channels) {
     if (this.disabled || this.has("readonly")) return;
-    const alpha = this.has("show-alpha");
-    const text = colorText(channels, this.str("color-format", alpha ? "rgb" : "hex"), alpha);
+    const { hue, v, sv } = colorParts(channels);
+    if (sv) this.lastHue = hue;
+    if (v) this.lastSaturation = sv;
+    const text = this.formatColor(channels);
+    if (!this.immediate) {
+      this.sourceValue = this.value;
+      this.draft = text;
+      this.refresh();
+    }
     this.emit("active-change", text);
-    this.commit(text);
+    if (this.immediate) this.commit(text);
+  }
+  private confirm() {
+    if (this.disabled || this.has("readonly")) return;
+    if (!this.immediate) {
+      const pending = this.inputRef?.value.trim() ?? this.color;
+      const channels = parseColor(pending);
+      if (!pending || this.empty) {
+        const value = this.valueOnClear;
+        this.commit(typeof value === "function" ? value() : value);
+      } else if (channels) this.commit(this.formatColor(channels));
+    }
+    this.hide();
   }
   private clear() {
     if (this.disabled || this.has("readonly")) return;
@@ -321,33 +380,85 @@ class ColorPicker extends PopupElement {
   protected styles = this.css(styles);
   protected view() {
     const alpha = this.has("show-alpha");
-    const inline = this.localName === "cv-color-picker-panel";
+    const inline = this.localName === "csdn-color-picker-panel";
     const channels: Channels = parseColor(this.color) ?? [64, 158, 255, 255];
     const color = colorText(channels, "hex", alpha);
-    const { hue, sv, v } = colorParts(channels);
-    const label = this.str("aria-label", this.str("label", "选择颜色"));
+    const hsv = colorParts(channels);
+    const hue = hsv.sv ? hsv.hue : this.lastHue;
+    const sv = hsv.v ? hsv.sv : this.lastSaturation;
+    const v = hsv.v;
+    const label = this.str("aria-label", this.str("label", this.t("colorpicker.select", "选择颜色")));
     const disabled = this.disabled || this.has("readonly");
-    const content = html`<div class="colors stack">
+    const move = (saturation: number, brightness: number) => {
+      if (disabled) return;
+      // 黑色和灰色在 RGB 中丢失色相，恢复亮度或饱和度时仍应记住用户的选择。
+      this.lastHue = hue;
+      this.lastSaturation = clamp(saturation, 0, 1);
+      this.applyColor(hueColor(hue, this.lastSaturation, clamp(brightness, 0, 1), channels[3]));
+    };
+    const point = (e: PointerEvent) => {
+      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      if (rect.width && rect.height) move((e.clientX - rect.left) / rect.width, 1 - (e.clientY - rect.top) / rect.height);
+    };
+    const content = html`<div class="colors stack" @change=${(e: Event) => e.stopPropagation()}>
+      <div class="saturation" tabindex=${disabled ? -1 : 0} role="slider"
+        aria-label=${this.t("colorpicker.panel", "饱和度与明度")} aria-disabled=${disabled} aria-valuenow=${Math.round(sv * 100)}
+        aria-valuetext="${this.t("colorpicker.saturation", "饱和度")} ${Math.round(sv * 100)}% ${this.t("colorpicker.brightness", "明度")} ${Math.round(v * 100)}%"
+        style="--hue:${hue}"
+        @pointerdown=${(e: PointerEvent) => {
+          if (e.button !== 0 || disabled) return;
+          (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+          point(e);
+        }}
+        @pointermove=${(e: PointerEvent) => {
+          if ((e.currentTarget as HTMLElement).hasPointerCapture?.(e.pointerId)) point(e);
+        }}
+        @keydown=${(e: KeyboardEvent) => {
+          const step = e.shiftKey ? 0.1 : 0.01;
+          if (e.key === "ArrowLeft") move(sv - step, v);
+          else if (e.key === "ArrowRight") move(sv + step, v);
+          else if (e.key === "ArrowUp") move(sv, v + step);
+          else if (e.key === "ArrowDown") move(sv, v - step);
+          else return;
+          e.preventDefault();
+        }}>
+        <span style="left:${sv * 100}%;top:${(1 - v) * 100}%"></span>
+      </div>
       <div class="row">
         <span class="swatch" style="background:${color}"></span>
-        <input style="flex:1;min-width:0" aria-label="颜色值" id=${inline && this.id ? this.id : nothing}
+        <input style="flex:1;min-width:0" aria-label=${this.t("colorpicker.value", "颜色值")} id=${inline && this.id ? this.id : nothing}
           .value=${this.color} ?disabled=${disabled}
           @input=${(e: Event) => e.stopPropagation()}
+          @keydown=${(e: KeyboardEvent) => {
+            if (e.key !== "Enter" || e.isComposing) return;
+            e.preventDefault();
+            (e.target as HTMLInputElement).dispatchEvent(new Event("change"));
+            if (!inline) this.confirm();
+          }}
           @change=${(e: Event) => {
             e.stopPropagation();
             const input = e.target as HTMLInputElement;
             const value = parseColor(input.value);
             if (value) this.applyColor(value);
+            else if (!input.value.trim()) {
+              if (this.immediate) this.clear();
+              else {
+                this.sourceValue = this.value;
+                this.draft = "";
+                this.refresh();
+              }
+            }
             input.value = this.color;
           }} />
       </div>
-      <label>色相
+      <label>${this.t("colorpicker.hue", "色相")}
         <input class="hue ${classes(this.hueSliderClass)}" type="range"
           style=${cssValue(this.hueSliderStyle)}
           min="0" max="359" .value=${String(hue)} ?disabled=${disabled}
           @input=${(e: Event) => {
             e.stopPropagation();
-            this.applyColor(hueColor(+(e.target as HTMLInputElement).value, sv, v, channels[3]));
+            this.lastHue = +(e.target as HTMLInputElement).value;
+            this.applyColor(hueColor(this.lastHue, sv, v, channels[3]));
           }} />
         ${hue}°
       </label>
@@ -366,7 +477,7 @@ class ColorPicker extends PopupElement {
           const swatch = colorText(parsed, "hex", alpha);
           return html`<button style="background:${swatch}" aria-label=${s} type="button"
             ?disabled=${disabled} aria-pressed=${!this.empty && swatch === color}
-            @click=${() => { this.applyColor(parsed); this.hide(); }}></button>`;
+            @click=${() => { this.applyColor(parsed); if (this.immediate) this.hide(); }}></button>`;
         })}
       </div>
       ${inline ? html`<slot name="footer"></slot>` : nothing}
@@ -381,20 +492,21 @@ class ColorPicker extends PopupElement {
       ${content}
       <div class="palette-actions">
         ${this.str("clearable") === "false" ? nothing : html`<button type="button" class="btn"
-          @click=${() => this.clear()}>清空</button>`}
-        <button type="button" class="btn primary" @click=${() => this.hide()}>完成</button>
+          @click=${() => this.clear()}>${this.t("colorpicker.clear", "清空")}</button>`}
+        ${this.immediate ? nothing : html`<button type="button" class="btn" @click=${() => this.hide()}>${this.t("colorpicker.cancel", "取消")}</button>`}
+        <button type="button" class="btn primary" @click=${() => this.confirm()}>${this.immediate ? this.t("colorpicker.done", "完成") : this.t("colorpicker.confirm", "确定")}</button>
       </div>
     </div>` : nothing}`;
   }
 }
 for (const name of ["color-picker", "color-picker-panel"])
-  define(name, class extends ColorPicker {}, "persistent teleported append-to predefine show-alpha color-format popper-class popper-style hue-slider-class hue-slider-style empty-values value-on-clear aria-label tabindex border id validate-event");
+  define(name, class extends ColorPicker {}, "immediate persistent teleported append-to predefine show-alpha color-format popper-class popper-style hue-slider-class hue-slider-style empty-values value-on-clear aria-label tabindex border id validate-event");
 
 declare global {
   interface HTMLElementTagNameMap {
-    "cv-calendar": Calendar;
-    "cv-time-select": TimeSelect;
-    "cv-color-picker": ColorPicker;
-    "cv-color-picker-panel": ColorPicker;
+    "csdn-calendar": Calendar;
+    "csdn-time-select": TimeSelect;
+    "csdn-color-picker": ColorPicker;
+    "csdn-color-picker-panel": ColorPicker;
   }
 }

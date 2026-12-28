@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>提示 Alert · CSDN UI</title>
+    <link rel="stylesheet" href="/csdn-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <csdn-alert type="success" title="保存成功" :closable="closable" :show-icon="icons"></csdn-alert>
+    <csdn-alert
+      type="warning"
+      title="请检查表单"
+      description="请填写所有必填字段。"
+      :show-icon="icons"
+    ></csdn-alert>
+    <csdn-alert type="error" title="连接失败" closable="false" :show-icon="icons"></csdn-alert>
+    <csdn-switch v-model="icons" active-text="显示图标"></csdn-switch>
+    <csdn-switch v-model="closable" active-text="允许关闭第一条"></csdn-switch>
+    <script type="module">
+      import { bindModel } from "/csdn-ui/index.js";
+      bindModel(document, {
+        icons: true,
+        closable: true,
+      });
+    </script>
+  </body>
+</html>

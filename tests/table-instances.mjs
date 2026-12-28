@@ -1,6 +1,133 @@
 // 在成品包注册所有元素、创建浏览器文档后运行。
+export async function testVueTableColumns(assert, root, ui) {
+  const { createApp, nextTick, ref } = await import("vue");
+  const { CsdnTable, CsdnTableColumn, CsdnIcon, CsdnButton } = ui;
+  const rows = ref([
+    { id: 11, date: "2026-05-01", name: "李明", dept: "设计" },
+    { id: 22, date: "2026-05-02", name: "陈欣", dept: "研发" },
+  ]);
+  const clicks = [];
+  // 编译真实模板，同时验证两个没有 prop 的列各自收到对应行和插槽。
+  const app = createApp({
+    components: { CsdnTable, CsdnTableColumn, CsdnIcon, CsdnButton },
+    setup: () => ({ rows, choose: (row, index) => clicks.push([row.id, index]) }),
+    template: `
+      <CsdnTable :data="rows">
+        <CsdnTableColumn label="日期" width="180">
+          <template #default="scope">
+            <div><CsdnIcon name="clock" /><time>{{ scope.row.date }}</time></div>
+          </template>
+        </CsdnTableColumn>
+        <CsdnTableColumn label="人员">
+          <CsdnTableColumn prop="name" label="姓名" />
+          <CsdnTableColumn prop="dept" label="部门" />
+        </CsdnTableColumn>
+        <CsdnTableColumn label="操作">
+          <template #header="{ column, $index }"><strong>{{ column.label }} {{ $index }}</strong></template>
+          <template #default="{ row, $index }">
+            <CsdnButton @click.stop="choose(row, $index)">查看{{ row.name }}</CsdnButton>
+          </template>
+        </CsdnTableColumn>
+      </CsdnTable>`,
+  });
+  app.mount(root);
+  try {
+    await nextTick();
+    const table = root.querySelector("csdn-table").shadowRoot;
+    const cells = () => [...table.querySelectorAll("tbody tr")].map(tr =>
+      [...tr.cells].map(cell => cell.textContent.trim()));
+    const buttons = () => table.querySelectorAll("tbody csdn-button");
+    assert.equal(table.querySelector("col").style.width, "180px");
+    assert.equal(table.querySelector('th[colspan="2"]').textContent.trim(), "人员");
+    assert.equal(table.querySelector("th strong").textContent, "操作 3");
+    assert.equal(table.querySelectorAll("td:first-child csdn-icon").length, 2);
+    assert.deepEqual(cells(), [
+      ["2026-05-01", "李明", "设计", "查看李明"],
+      ["2026-05-02", "陈欣", "研发", "查看陈欣"],
+    ]);
+    buttons()[1].shadowRoot.querySelector("button").click();
+    rows.value[0].date = "2026-06-12";
+    await nextTick();
+    assert.equal(table.querySelector("time").textContent, "2026-06-12");
+    rows.value = [{ id: 33, date: "2026-07-09", name: "吴林", dept: "运营" }];
+    await nextTick();
+    assert.deepEqual(cells(), [["2026-07-09", "吴林", "运营", "查看吴林"]]);
+    buttons()[0].shadowRoot.querySelector("button").click();
+    assert.deepEqual(clicks, [[22, 1], [33, 0]]);
+  } finally {
+    app.unmount();
+  }
+
+  const records = [{ id: 1, name: "周依" }, { id: 2, name: "王一" }];
+  const events = {};
+  const demo = createApp({
+    components: { CsdnTable, CsdnTableColumn },
+    setup: () => ({
+      records, options: records.map(row => ({ text: row.name, value: row.name })),
+      track: (name, ...args) => { events[name] = args; },
+    }),
+    template: `
+      <CsdnTable :data="records" row-key="id" preserve-expanded-content
+        :row-expandable="row => row.id === 1"
+        @row-click="(...args) => track('row', ...args)" @cell-click="(...args) => track('cell', ...args)"
+        @selection-change="(...args) => track('selection', ...args)" @select="(...args) => track('select', ...args)"
+        @filter-change="(...args) => track('filter', ...args)" @expand-change="(...args) => track('expand', ...args)">
+        <CsdnTableColumn type="selection"/>
+        <CsdnTableColumn type="expand">
+          <template #expand="{ expanded, expandable }"><b>{{ expandable ? expanded ? '收起' : '展开' : '无' }}</b></template>
+          <template #default="{ row }"><input :aria-label="row.name"></template>
+        </CsdnTableColumn>
+        <CsdnTableColumn property="name" :filters="options" :filter-multiple="false" filter-class-name="filter-by-name">
+          <template #filter-icon="{ filterOpened }"><i>{{ filterOpened ? '关闭' : '筛选' }}</i></template>
+        </CsdnTableColumn>
+      </CsdnTable>`,
+  });
+  demo.mount(root);
+  try {
+    await nextTick();
+    const table = root.querySelector("csdn-table").shadowRoot;
+    const q = selector => table.querySelector(selector);
+    const name = q("tbody tr:first-child td:last-child");
+    assert.equal(name.textContent.trim(), "周依");
+    name.click();
+    assert.equal(events.row[0].name, "周依");
+    assert.equal(events.row[1].prop, "name");
+    assert.equal(events.row[2].type, "click");
+    assert.equal(events.cell[2], name);
+    assert.equal(events.cell[3], events.row[2]);
+    q('tbody input[type="checkbox"]').click();
+    assert.equal(events.selection[0][0].id, 1);
+    assert.equal(events.select[1].id, 1);
+    assert.equal(q(".disclosure:disabled b").textContent, "无");
+    q(".disclosure").click();
+    await nextTick();
+    assert.equal(q(".disclosure b").textContent, "收起");
+    assert.equal(events.expand[1][0].name, "周依");
+    const editor = q("tr.detail:not([hidden]) input");
+    editor.value = "草稿";
+    q(".disclosure").click();
+    await nextTick();
+    assert.equal(q("tr.detail").hidden, true);
+    assert.deepEqual(events.expand[1], []);
+    q(".disclosure").click();
+    await nextTick();
+    assert.equal(q("tr.detail input"), editor);
+    assert.equal(editor.value, "草稿");
+    q(".filter-trigger").click();
+    await nextTick();
+    assert.equal(q(".filter-trigger i").textContent, "关闭");
+    q(".filter-by-name button.filter-option:last-child").click();
+    await nextTick();
+    assert.deepEqual(events.filter[0], { name: ["王一"] });
+    assert.equal(q("tbody tr td:last-child").textContent.trim(), "王一");
+    assert.equal(q(".filter-trigger i").textContent, "筛选");
+  } finally {
+    demo.unmount();
+  }
+}
+
 export async function testTables(assert) {
-  const pager = document.createElement("cv-pagination");
+  const pager = document.createElement("csdn-pagination");
   pager.setAttribute("total", "600");
   pager.setAttribute("default-page-size", "20");
   pager.setAttribute("default-current-page", "3");
@@ -15,16 +142,24 @@ export async function testTables(assert) {
       pager.addEventListener(name, event => events.push(name + ":" + event.detail));
     assert.equal(pager.currentPage, 3);
     assert.equal(pager.pageSize, 20);
+    const current = () => q('[aria-current="page"]');
+    assert.equal(current().textContent.trim(), "3");
+    assert(!current().classList.contains("primary"), "普通页码不能继承实心按钮的悬停底色");
+    pager.setAttribute("background", "");
+    assert.equal(q(".btn.primary"), current());
+    pager.setAttribute("background", "false");
+    assert(!current().classList.contains("primary"));
+    pager.removeAttribute("background");
     assert.equal(q("slot").assignedElements()[0].textContent, "自定义");
     const mount = document.createElement("section");
     mount.id = "size-panel-mount";
     document.body.append(mount);
     try {
-      const selector = q("cv-select");
+      const selector = q("csdn-select");
       pager.setAttribute("append-size-to", "#size-panel-mount");
       assert.equal(selector.appendTo, "#size-panel-mount");
       selector.handleOpen();
-      assert.ok(mount.querySelector(".cv-popup-layer")?.shadowRoot.querySelector("[part=panel]"));
+      assert.ok(mount.querySelector(".csdn-popup-layer")?.shadowRoot.querySelector("[part=panel]"));
       pager.teleported = false;
       assert.equal(selector.popupVisible, false);
       assert.equal(mount.childElementCount, 0);
@@ -35,13 +170,15 @@ export async function testTables(assert) {
       pager.appendSizeTo = mount;
       assert.equal(selector.appendTo, mount);
       selector.handleOpen();
-      assert.ok(mount.querySelector(".cv-popup-layer"));
+      assert.ok(mount.querySelector(".csdn-popup-layer"));
       selector.handleClose();
       assert.equal(mount.childElementCount, 0);
     } finally {
       mount.remove();
     }
     q('[aria-label="继续"]').click();
+    assert.equal(current().textContent.trim(), "4");
+    assert(!current().classList.contains("primary"));
     q('[aria-label="上一页"]').click();
     assert.deepEqual(events, ["current-change:4", "next-click:4", "current-change:3", "prev-click:3"]);
     q(".skip").click();
@@ -51,7 +188,7 @@ export async function testTables(assert) {
     jump.dispatchEvent(new document.defaultView.Event("change"));
     assert.equal(pager.currentPage, 30);
     assert.equal(jump.value, "30");
-    q("cv-select").dispatchEvent(new CustomEvent("change", { detail: 100 }));
+    q("csdn-select").dispatchEvent(new CustomEvent("change", { detail: 100 }));
     assert.equal(pager.currentPage, 6);
     assert.equal(pager.pageSize, 100);
     assert.deepEqual(events.slice(-2), ["size-change:100", "current-change:6"]);
@@ -63,7 +200,7 @@ export async function testTables(assert) {
   } finally {
     pager.remove();
   }
-  for (const tag of ["cv-table", "cv-table-v2"]) {
+  for (const tag of ["csdn-table", "csdn-table-v2"]) {
     const host = document.createElement(tag);
     const rows = [
       { id: "g", name: "开发", children: [
@@ -127,13 +264,47 @@ export async function testTables(assert) {
       assert.ok(q("tbody tr").textContent.includes("二部"));
       host.clearSort();
       assert.ok(q("tbody tr").textContent.includes("一部"));
-      const select = q("thead select");
-      select.selectedIndex = 1;
-      select.dispatchEvent(new document.defaultView.Event("change"));
+      q(".filter-trigger").click();
+      q(".filter-option input").click();
+      assert.equal(host.shadowRoot.querySelectorAll("tbody tr").length, 2);
+      q(".filter-apply").click();
       assert.equal(host.shadowRoot.querySelectorAll("tbody tr").length, 1);
       assert.ok(q("tbody tr").textContent.includes("二部"));
+      q(".filter-trigger").click();
+      q(".filter-reset").click();
+      assert.equal(host.shadowRoot.querySelectorAll("tbody tr").length, 2);
+      q(".filter-trigger").click();
+      q(".filter-option input").click();
+      q(".filter-apply").click();
       host.clearFilter(["name"]);
       assert.equal(host.shadowRoot.querySelectorAll("tbody tr").length, 2);
+      const overlay = document.createElement("aside");
+      overlay.id = "table-filter-test";
+      document.body.append(overlay);
+      host.setAttribute("append-filter-panel-to", "#table-filter-test");
+      q(".filter-trigger").click();
+      const panel = overlay.querySelector("[data-csdn-table-filter]").shadowRoot;
+      panel.querySelector("input").click();
+      panel.querySelector(".filter-apply").click();
+      assert.equal(overlay.childElementCount, 0);
+      assert.equal(host.shadowRoot.querySelectorAll("tbody tr").length, 1);
+      host.removeAttribute("append-filter-panel-to");
+      overlay.remove();
+      host.clearFilter();
+      host.setAttribute("show-overflow-tooltip", "");
+      host.setAttribute("tooltip-options", '{"effect":"light","placement":"right"}');
+      host.tooltipFormatter = ({ cellValue }) => "名称 " + cellValue;
+      const td = q("tbody td");
+      td.dispatchEvent(new MouseEvent("mouseenter"));
+      assert.equal(q(".overflow-tip"), null);
+      Object.defineProperty(td, "scrollWidth", { value: 200 });
+      td.dispatchEvent(new MouseEvent("mouseenter"));
+      assert.equal(q(".overflow-tip").textContent, "名称 一部");
+      assert.equal(q(".overflow-tip").dataset.effect, "light");
+      q(".scroll").dispatchEvent(new Event("scroll"));
+      assert.equal(q(".overflow-tip"), null);
+      host.removeAttribute("show-overflow-tooltip");
+      host.tooltipFormatter = undefined;
       host.spanMethod = ({columnIndex}) => [1, columnIndex ? 0 : 2];
       assert.equal(q("tbody td").colSpan, 2);
       assert.equal(q("tbody tr").children.length, 1);
@@ -186,10 +357,10 @@ export async function testTables(assert) {
       host.removeAttribute("border");
       host.columns = [];
       host.innerHTML = `
-        <cv-table-column type="selection" reserve-selection></cv-table-column>
-        <cv-table-column label="分组">
-          <cv-table-column label="人员" prop="name"></cv-table-column>
-        </cv-table-column>`;
+        <csdn-table-column type="selection" reserve-selection></csdn-table-column>
+        <csdn-table-column label="分组">
+          <csdn-table-column label="人员" prop="name"></csdn-table-column>
+        </csdn-table-column>`;
       host.querySelector('[prop="name"]').formatter = row => "部门：" + row.name;
       host.data = [{ id: 31, name: "前端" }];
       assert.ok(q("tbody").textContent.includes("部门：前端"));
@@ -203,8 +374,20 @@ export async function testTables(assert) {
       assert.deepEqual(names(host.getSelectionRows()).sort(), ["前端组", "运营"].sort());
       host.clearSelection();
       assert.equal(host.getSelectionRows().length, 0);
+      const date = document.createElement("csdn-table-column");
+      date.setAttribute("label", "日期");
+      date.cellRenderer = ({ row, $index }) => {
+        const time = document.createElement("time");
+        time.textContent = row.date + "/" + $index;
+        return time;
+      };
+      date.renderHeader = ({ column, $index }) => column.label + $index;
+      host.replaceChildren(date);
+      host.data = [{ id: 32, date: "2026-05-12" }];
+      assert.equal(q("thead th").textContent.trim(), "日期0");
+      assert.equal(q("time").textContent, "2026-05-12/0");
       host.replaceChildren();
-      if (tag === "cv-table") {
+      if (tag === "csdn-table") {
         host.columns = [{ prop: "short", width: 91 }, { prop: "long", width: "113px" }];
         assert.equal(q("table").style.width, "100%");
         host.fit = false;
@@ -214,7 +397,7 @@ export async function testTables(assert) {
         host.removeAttribute("fit");
         assert.equal(q("table").style.width, "100%");
       }
-      if (tag === "cv-table-v2") {
+      if (tag === "csdn-table-v2") {
         let calls = 0;
         host.columns = [{ type: "selection", selectable: () => { calls++; return true; } }, { dataKey: "id" }];
         host.spanMethod = undefined;

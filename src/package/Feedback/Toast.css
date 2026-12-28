@@ -1,8 +1,8 @@
 :host {
   display: contents !important;
 }
-:host(cv-message:not([type])) {
-  --accent: var(--cv-color-info);
+:host(csdn-message:not([type])) {
+  --accent: var(--csdn-color-info);
 }
 .toast {
   position: fixed;
@@ -21,11 +21,11 @@
   border-radius: var(--radius);
   color: var(--accent-ink);
   font: inherit;
-  box-shadow: var(--cv-shadow-panel);
+  box-shadow: var(--csdn-shadow-panel);
   transition:
-    top var(--cv-ease),
-    bottom var(--cv-ease);
-  animation: appear var(--cv-ease);
+    top var(--csdn-ease),
+    bottom var(--csdn-ease);
+  animation: appear var(--csdn-ease);
 }
 .toast[data-side^="top"] {
   top: var(--distance, 16px);
@@ -48,13 +48,13 @@
   left: 50%;
   translate: -50% 0;
 }
-:host(cv-notification) .toast,
+:host(csdn-notification) .toast,
 :host([plain]:not([plain="false"])) .toast {
-  color: var(--cv-text-color-regular);
+  color: var(--csdn-text-color-regular);
   background: var(--surface);
   border-color: var(--line);
 }
-:host(cv-notification) .toast {
+:host(csdn-notification) .toast {
   width: 330px;
   padding: 15px 17px;
   gap: 12px;
@@ -87,7 +87,7 @@ button {
   font-size: 18px;
   color: var(--accent-ink);
 }
-:host(cv-notification) b {
+:host(csdn-notification) b {
   font-size: 22px;
 }
 button {
@@ -97,7 +97,7 @@ button {
   margin: 0 -3px 0 0;
 }
 button:hover {
-  background: var(--cv-fill-color-light);
+  background: var(--csdn-fill-color-light);
 }
 sup {
   position: absolute;
@@ -123,7 +123,7 @@ sup {
   flex: 1;
   overflow: hidden;
   border-radius: 10px;
-  background: var(--cv-fill-color);
+  background: var(--csdn-fill-color);
 }
 .meter i {
   display: block;

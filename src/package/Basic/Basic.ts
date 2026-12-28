@@ -1,6 +1,7 @@
 import { html as staticHtml, literal } from "lit-html/static.js";
-import { CvElement, define, html, nothing, clamp, type Row } from "../../utils/CvElement";
+import { CsdnElement, define, html, nothing, clamp, type Row } from "../../utils/CsdnElement";
 import { renderIcon } from "../../icons/lit";
+import { getLocale, setProviderLocale, type Locale } from "../../utils/locale";
 import styles from "./Basic.css?inline";
 
 const elements = {
@@ -30,12 +31,14 @@ const elements = {
   nav: literal`nav`,
 };
 const lengthOf = (value: string) => (/^\d+(\.\d+)?$/.test(value) ? value + "px" : value);
-class Basic extends CvElement {
+const alignments: Record<string, string> = { top: "flex-start", middle: "center", bottom: "flex-end" };
+const breakpoints = { xs: "(max-width: 767.98px)", sm: "(min-width: 768px)", md: "(min-width: 992px)", lg: "(min-width: 1200px)", xl: "(min-width: 1920px)" };
+class Basic extends CsdnElement {
   private get elementTag() {
     const name = this.str("tag");
     return Object.hasOwn(elements, name)
       ? elements[name as keyof typeof elements]
-      : this.localName === "cv-text"
+      : this.localName === "csdn-text"
         ? elements.span
         : elements.div;
   }
@@ -55,8 +58,10 @@ class Basic extends CvElement {
   private lastX = 0;
   private lastY = 0;
   private resize?: ResizeObserver;
+  protected externalScroll?: HTMLElement;
+  private stopScroll?: () => void;
   get wrapRef() {
-    return this.shadowRoot?.querySelector<HTMLElement>(".scroll");
+    return this.externalScroll ?? this.shadowRoot?.querySelector<HTMLElement>(".scroll");
   }
   update() {
     const box = this.wrapRef;
@@ -75,6 +80,7 @@ class Basic extends CvElement {
       thumb.style[vertical ? "height" : "width"] = size + "px";
       thumb.style[vertical ? "top" : "left"] = (length - size) * offset / (total - visible) + "px";
     }
+    if (this.externalScroll) return;
     const mask = this.str("mask", "false");
     const show = (side: string, condition: boolean) =>
       box.toggleAttribute(
@@ -109,7 +115,7 @@ class Basic extends CvElement {
       track.onlostpointercapture = () => { track.onpointermove = null; };
       move(event);
     };
-    return html`<span class="track ${vertical ? "y" : "x"}" aria-hidden="true" hidden
+    return html`<span class="track ${vertical ? "y" : "x"}" part=${vertical ? "track-y" : "track-x"} aria-hidden="true" hidden
       @pointerdown=${start}><span part="thumb"></span></span>`;
   }
   handleScroll() {
@@ -130,26 +136,77 @@ class Basic extends CvElement {
   }
   private trackScroll() {
     this.resize?.disconnect();
+    this.stopScroll?.();
+    this.stopScroll = undefined;
     const el = this.wrapRef;
     if (!this.isConnected || !el) return;
+    this.lastX = el.scrollLeft;
+    this.lastY = el.scrollTop;
+    const doc = el.ownerDocument;
+    const page = el === doc.scrollingElement;
+    if (this.externalScroll) {
+      // 页面滚动由 document 派发，忽略组件自己冒泡的 scroll 事件。
+      const source = page ? doc : el;
+      const sync = (event: Event) => {
+        if (event.target === source) this.handleScroll();
+      };
+      source.addEventListener("scroll", sync, { passive: true });
+      this.stopScroll = () => source.removeEventListener("scroll", sync);
+    }
     if (!this.has("noresize") && typeof ResizeObserver !== "undefined") {
       this.resize ??= new ResizeObserver(() => this.update());
       this.resize.observe(el);
-      if (el.firstElementChild) this.resize.observe(el.firstElementChild);
+      if (this.externalScroll) {
+        this.resize.observe(this);
+        if (page) this.resize.observe(doc.body);
+        else for (const child of el.children) this.resize.observe(child);
+      } else if (el.firstElementChild) this.resize.observe(el.firstElementChild);
     }
     this.update();
   }
   protected styles = this.css(styles);
   private observer?: MutationObserver;
+  private syncText = () => {
+    const el = this.shadowRoot?.querySelector<HTMLElement>(".text");
+    if (!el) return;
+    const clipped = this.has("truncated") ? el.offsetWidth > 0 && el.scrollWidth > el.offsetWidth
+      : this.has("line-clamp") && el.offsetHeight > 0 && el.scrollHeight > el.offsetHeight;
+    if (clipped && !this.title) el.title = this.textContent?.trim() ?? "";
+    else el.removeAttribute("title");
+  };
+  private syncColumn = () => {
+    const values: Row = { span: this.num("span", 24), offset: this.num("offset", 0),
+      push: this.num("push", 0), pull: this.num("pull", 0) };
+    for (const [key, query] of Object.entries(breakpoints)) {
+      if (!this.hasAttribute(key) || !window.matchMedia?.(query).matches) continue;
+      const config = this.read(key);
+      if (config && typeof config === "object") Object.assign(values, config);
+      else values.span = config;
+    }
+    const percent = (value: unknown) => clamp(Number(value) || 0, 0, 24) / 24 * 100;
+    const shift = percent(values.push) - percent(values.pull);
+    this.style.setProperty("--csdn-col-span", percent(values.span) + "%");
+    this.toggleAttribute("data-zero", Number(values.span) === 0);
+    this.style.marginInlineStart = percent(values.offset) + "%";
+    this.style.position = shift ? "relative" : "";
+    this.style.insetInlineStart = shift ? shift + "%" : "";
+  };
   connectedCallback() {
     super.connectedCallback();
     const tag = this.localName;
-    if (tag === "cv-container")
-      this.toggleAttribute(
-        "vertical",
-        !!this.querySelector(":scope > cv-header,:scope > cv-footer"),
-      );
-    if (tag === "cv-config-provider" || tag === "cv-row" || tag === "cv-container" || tag === "cv-space") {
+    if (tag === "csdn-col") {
+      for (const query of Object.values(breakpoints))
+        window.matchMedia?.(query).addEventListener?.("change", this.syncColumn, { signal: this.signal });
+    }
+    if (tag === "csdn-text") {
+      this.observer = new MutationObserver(this.syncText);
+      this.observer.observe(this, { childList: true, subtree: true, characterData: true });
+      if (typeof ResizeObserver !== "undefined") {
+        this.resize = new ResizeObserver(this.syncText);
+        this.resize.observe(this);
+      }
+    }
+    if (tag === "csdn-config-provider" || tag === "csdn-row" || tag === "csdn-container" || tag === "csdn-space") {
       this.observer = new MutationObserver(() => {
         this.refresh();
         this.configure();
@@ -160,6 +217,8 @@ class Basic extends CvElement {
   }
   disconnectedCallback() {
     this.resize?.disconnect();
+    this.stopScroll?.();
+    this.stopScroll = undefined;
     this.observer?.disconnect();
     super.disconnectedCallback();
   }
@@ -167,58 +226,62 @@ class Basic extends CvElement {
     if (this.isConnected) this.configure(key);
   }
   private configure(key?: string) {
-    if (this.localName === "cv-container")
+    if (this.localName === "csdn-container")
       this.toggleAttribute(
         "vertical",
-        !!this.querySelector(":scope > cv-header,:scope > cv-footer"),
+        this.str("direction") === "vertical" || (this.str("direction") !== "horizontal" &&
+          !!this.querySelector(":scope > csdn-header,:scope > csdn-footer")),
       );
-    if (this.localName === "cv-config-provider") {
-      this.style.setProperty("--cv-color-primary", this.str("color"));
+    if (this.localName === "csdn-config-provider") {
+      if (!key || key === "locale") setProviderLocale(this, this.read("locale", undefined));
+      this.style.setProperty("--csdn-color-primary", this.str("color"));
       const size = this.str("size");
       this.style.setProperty(
-        "--cv-component-size",
-        ["small", "large"].includes(size) ? `var(--cv-component-size-${size})` : "",
+        "--csdn-component-size",
+        ["small", "large"].includes(size) ? `var(--csdn-component-size-${size})` : "",
       );
       const z = this.getAttribute("z-index");
-      this.style.setProperty("--cv-z-index", z !== null && Number.isFinite(+z) ? z : "");
+      this.style.setProperty("--csdn-z-index", z !== null && Number.isFinite(+z) ? z : "");
       this.querySelectorAll("*").forEach((node) => {
-        if (node.localName.startsWith("cv-")) node.dispatchEvent(new CustomEvent("cv-config", { detail: key }));
+        if (node.localName.startsWith("csdn-")) node.dispatchEvent(new CustomEvent("csdn-config", { detail: key }));
       });
     }
-    if (this.localName === "cv-row")
-      this.style.setProperty("--cv-gutter", this.num("gutter", 0) / 2 + "px");
+    if (this.localName === "csdn-row")
+      this.style.setProperty("--csdn-gutter", this.num("gutter", 0) / 2 + "px");
   }
   private get length() {
     const size = this.read("size");
-    if (Array.isArray(size) && size.length) return lengthOf(String(size[1] ?? size[0])) + " " + lengthOf(String(size[0]));
+    if (Array.isArray(size)) return lengthOf(String(size[1] ?? 0)) + " " + lengthOf(String(size[0] ?? 0));
     const v = this.str("size", "8px");
-    return Number.isFinite(+v)
+    const gap = Number.isFinite(+v)
       ? v + "px"
       : (({ small: "8px", default: "12px", large: "16px" } as Record<string, string>)[v] ?? v);
+    return this.str("direction") === "vertical" ? gap + " 0px" :
+      this.has("wrap") || this.has("fill") ? gap : "0px " + gap;
   }
   private spaceItems() {
     const spacer = this.str("spacer");
-    const prefix = this.str("prefix-cls", "cv-space");
-    if (!spacer && !this.hasAttribute("prefix-cls")) {
-      for (const child of this.children) if (child.slot.startsWith("cv-space-")) child.removeAttribute("slot");
+    const prefix = this.str("prefix-cls", "csdn-space");
+    const hasSpacer = !!spacer || this.hasScope("spacer");
+    if (!hasSpacer && !this.hasAttribute("prefix-cls")) {
+      for (const child of this.children) if (child.slot.startsWith("csdn-space-")) child.removeAttribute("slot");
       return html`<slot></slot>`;
     }
     return Array.from(this.children, (child, index) => {
-      const name = "cv-space-" + index;
+      const name = "csdn-space-" + index;
       child.slot = name;
-      return html`${index && spacer ? html`<span class="${prefix}__spacer" aria-hidden="true">${spacer}</span>` : nothing}
+      return html`${index && hasSpacer ? html`<span class="${prefix}__spacer" aria-hidden="true">${this.scopedSlot("spacer", { index: index - 1 }, spacer)}</span>` : nothing}
         <slot name=${name} class="${prefix}__item"></slot>`;
     });
   }
-  private get box() {
-    return this.shadowRoot!.querySelector(".scroll")!;
-  }
   setScrollTop(value: number) {
-    this.box.scrollTop = value;
+    const box = this.wrapRef;
+    if (box) box.scrollTop = value;
     this.update();
   }
   setScrollLeft(value: number) {
-    this.box.scrollLeft = value;
+    const box = this.wrapRef;
+    if (box) box.scrollLeft = value;
     this.update();
   }
   scrollTo(x?: number | ScrollToOptions, y?: number) {
@@ -235,14 +298,16 @@ class Basic extends CvElement {
   protected view() {
     const { disabled } = this;
     switch (this.localName) {
-      case "cv-link":
+      case "csdn-link": {
+        const href = !disabled && this.str("href");
+        const underline = this.str("underline", "hover");
         return html`<a
           aria-disabled=${disabled}
-          href=${disabled ? nothing : this.str("href", "#")}
-          target=${this.str("target", "_self")}
+          href=${href || nothing}
+          target=${href ? this.str("target", "_self") : nothing}
           rel="noopener"
           data-tone=${this.str("type")}
-          class=${this.str("underline", "hover") || "always"}
+          class=${underline === "false" ? "never" : !underline || underline === "true" ? "hover" : underline}
           @click=${(e: Event) => {
             if (disabled) {
               e.preventDefault();
@@ -251,7 +316,9 @@ class Basic extends CvElement {
           }}
           ><slot name="icon">${renderIcon(this.str("icon"))}</slot><slot></slot
         ></a>`;
-      case "cv-text":
+      }
+      case "csdn-text":
+        queueMicrotask(this.syncText);
         return staticHtml`<${this.elementTag}
           class="text ${this.size}"
           style="color:${this.str(
@@ -260,8 +327,10 @@ class Basic extends CvElement {
           )};-webkit-line-clamp:${this.num("line-clamp", 1)}"
           ><slot></slot
         ></${this.elementTag}>`;
-      case "cv-scrollbar":
+      case "csdn-scrollbar": {
         queueMicrotask(() => this.trackScroll());
+        const tracks = this.has("native") ? nothing : [this.scrollTrack(false), this.scrollTrack(true)];
+        if (this.externalScroll) return html`${tracks}`;
         return staticHtml`<div part="wrap" class="scroll ${this.str("wrap-class")}"
           tabindex=${this.str("tabindex", "0")}
           style="height:${lengthOf(this.str("height", "auto"))};max-height:${lengthOf(this.str("max-height", "none"))};${this.styleText("wrap-style")}"
@@ -269,43 +338,33 @@ class Basic extends CvElement {
           <${this.elementTag} part="view" id=${this.id || nothing}
             role=${this.str("role", "region")} aria-label=${this.str("aria-label") || nothing}
             aria-orientation=${this.str("aria-orientation") || nothing} class=${this.str("view-class")} style=${this.styleText("view-style")}><slot></slot></${this.elementTag}>
-        </div>${this.has("native") ? nothing : [this.scrollTrack(false), this.scrollTrack(true)]}`;
-      case "cv-space":
-      case "cv-row":
+        </div>${tracks}`;
+      }
+      case "csdn-space":
+      case "csdn-row": {
+        const align = this.str("alignment", this.str("align", "center"));
         return staticHtml`<${this.elementTag}
           class="flex"
-          style="--fill-ratio:${clamp(this.num("fill-ratio", 100), 0, 100)}%;gap:${this.localName === "cv-row" ? "0" : this.length};flex-direction:${
+          style="--fill-ratio:${clamp(this.num("fill-ratio", 100), 0, 100)}%;gap:${this.localName === "csdn-row" ? "0" : this.length};flex-direction:${
             this.str("direction") === "vertical" ? "column" : "row"
-          };align-items:${this.str(
-            "alignment",
-            this.str("align", "center"),
-          )};justify-content:${this.str("justify", "flex-start")};flex-wrap:${
-            this.has("wrap") || this.has("fill") || this.localName === "cv-row" ? "wrap" : "nowrap"
+          };align-items:${alignments[align] ?? align};justify-content:${this.str("justify", "flex-start")};flex-wrap:${
+            this.has("wrap") || this.has("fill") || this.localName === "csdn-row" ? "wrap" : "nowrap"
           }"
         >
-          ${this.localName === "cv-space" ? this.spaceItems() : html`<slot></slot>`}
+          ${this.localName === "csdn-space" ? this.spaceItems() : html`<slot></slot>`}
         </${this.elementTag}>`;
-      case "cv-col":
-        for (const key of ["span", "xs", "sm", "md", "lg", "xl"])
-          this.style.setProperty(
-            "--cv-col-" + key,
-            key === "span" || this.has(key)
-              ? (clamp(this.num(key, 24), 0, 24) / 24) * 100 + "%"
-              : "",
-          );
-        this.style.marginInlineStart = `${(this.num("offset", 0) / 24) * 100}%`;
-        this.style.position = this.has("push") || this.has("pull") ? "relative" : "";
-        this.style.insetInlineStart =
-          ((this.num("push", 0) - this.num("pull", 0)) / 24) * 100 + "%";
+      }
+      case "csdn-col":
+        this.syncColumn();
         return staticHtml`<${this.elementTag}><slot></slot></${this.elementTag}>`;
-      case "cv-header":
-      case "cv-footer":
+      case "csdn-header":
+      case "csdn-footer":
         this.style.height = this.str("height", "60px");
         break;
-      case "cv-aside":
+      case "csdn-aside":
         this.style.width = this.str("width", "300px");
         break;
-      case "cv-border":
+      case "csdn-border":
         return html`<div
           style="border:${this.str("width", "1px")} ${this.str("type", "solid")} ${this.str(
             "color",
@@ -314,7 +373,7 @@ class Basic extends CvElement {
         >
           <slot></slot>
         </div>`;
-      case "cv-color":
+      case "csdn-color":
         return html`<button
           class="swatch"
           style="background:${this.str("color", "var(--accent)")}"
@@ -326,7 +385,7 @@ class Basic extends CvElement {
         >
           <slot>${this.str("color")}</slot>
         </button>`;
-      case "cv-typography":
+      case "csdn-typography":
         return html`<div
           style="font-size:${this.num("size", 16)}px;font-weight:${this.str(
             "weight",
@@ -339,7 +398,18 @@ class Basic extends CvElement {
     return html`<slot></slot>`;
   }
 }
+class Scrollbar extends Basic {
+  get scrollTarget() { return this.externalScroll; }
+  set scrollTarget(target: HTMLElement | undefined | null) {
+    if (target != null && !(target instanceof HTMLElement)) return;
+    if (this.externalScroll === (target ?? undefined)) return;
+    this.externalScroll = target ?? undefined;
+    this.refresh();
+  }
+}
 class ConfigProvider extends Basic {
+  get locale(): Locale { return getLocale(this); }
+  set locale(value: Locale | undefined) { this.write("locale", value); }
   private group(key: string): Row {
     const parent = this.settings as Row | null;
     const value = this.read(key);
@@ -376,7 +446,7 @@ class ConfigProvider extends Basic {
     else this.setAttribute("z-index", String(value));
   }
 }
-define("config-provider", ConfigProvider, "z-index empty-values value-on-clear button link card dialog table message");
+define("config-provider", ConfigProvider, "locale z-index empty-values value-on-clear button link card dialog table message");
 
 for (const tag of [
   "container",
@@ -397,28 +467,28 @@ for (const tag of [
 ]) {
   define(
     tag,
-    class extends Basic {},
+    tag === "scrollbar" ? Scrollbar : class extends Basic {},
     "href target underline icon line-clamp truncated max-height gutter alignment align wrap justify span xs sm md lg xl offset push pull tag fill fill-ratio prefix-cls spacer id always min-size wrap-class wrap-style view-style view-class native noresize mask distance tabindex role aria-label aria-orientation radius weight line-height",
   );
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    "cv-container": Basic;
-    "cv-aside": Basic;
-    "cv-main": Basic;
-    "cv-header": Basic;
-    "cv-footer": Basic;
-    "cv-layout": Basic;
-    "cv-row": Basic;
-    "cv-col": Basic;
-    "cv-link": Basic;
-    "cv-text": Basic;
-    "cv-space": Basic;
-    "cv-scrollbar": Basic;
-    "cv-border": Basic;
-    "cv-color": Basic;
-    "cv-typography": Basic;
-    "cv-config-provider": ConfigProvider;
+    "csdn-container": Basic;
+    "csdn-aside": Basic;
+    "csdn-main": Basic;
+    "csdn-header": Basic;
+    "csdn-footer": Basic;
+    "csdn-layout": Basic;
+    "csdn-row": Basic;
+    "csdn-col": Basic;
+    "csdn-link": Basic;
+    "csdn-text": Basic;
+    "csdn-space": Basic;
+    "csdn-scrollbar": Scrollbar;
+    "csdn-border": Basic;
+    "csdn-color": Basic;
+    "csdn-typography": Basic;
+    "csdn-config-provider": ConfigProvider;
   }
 }

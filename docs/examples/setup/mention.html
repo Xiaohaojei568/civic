@@ -1,0 +1,9 @@
+<p class="intro">输入 @ 后筛选候选项，按上下键切换并按回车插入，也可以直接点击候选项。</p>
+<section data-script="mention">
+  <h2>提及成员</h2>
+  <template>
+    <csdn-mention placeholder="输入 @ 选择成员" v-model="text" :options="items"></csdn-mention>
+    <output>输入内容 <b v-text="text"></b></output>
+  </template>
+  <script setup src="../scripts/mention.js"></script>
+</section>

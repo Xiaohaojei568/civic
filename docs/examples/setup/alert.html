@@ -1,0 +1,12 @@
+<p class="intro">type 选择消息类型。show-icon 显示图标，closable 设置为 false 后隐藏关闭按钮。</p>
+<section data-script="alert">
+  <h2>状态提示</h2>
+  <template>
+    <csdn-alert type="success" title="保存成功" :closable="closable" :show-icon="icons"></csdn-alert>
+    <csdn-alert type="warning" title="请检查表单" description="请填写所有必填字段。" :show-icon="icons"></csdn-alert>
+    <csdn-alert type="error" title="连接失败" closable="false" :show-icon="icons"></csdn-alert>
+    <csdn-switch v-model="icons" active-text="显示图标"></csdn-switch>
+    <csdn-switch v-model="closable" active-text="允许关闭第一条"></csdn-switch>
+  </template>
+  <script setup src="../scripts/alert.js"></script>
+</section>

@@ -3,34 +3,39 @@
     "src/main.ts",
     "src/vue.ts",
     "src/react.ts",
-    "src/docs/{catalog-page,icons,example,developer}.ts",
+    "src/icons/index.ts",
+    "docs/.vitepress/config.ts",
+    "docs/.vitepress/theme/{index.ts,Catalog.vue,IconGallery.vue,ComponentPage.vue}",
+    "docs/examples/[[]slug[]].paths.ts",
     "scripts/{build-library,build-icons,icon-types,build-docs,public-types}.mjs",
-    "tests/{build-consumer,install-tags,prepare-snippets}.mjs",
+    "tests/{build-consumer,install-package,instances,prepare-snippets}.mjs",
+    "tests/vite.config.ts",
     "tests/usage.js",
-    "examples/scripts/*.js",
-    "examples/react/*.jsx",
-    "examples/vue/*.vue",
-    "src/docs/mount-*.ts"
+    "docs/examples/scripts/*.js",
+    "docs/examples/react/*.jsx",
+    "docs/examples/vue/*.vue"
   ],
   "project": [
     "src/**/*.ts",
     "scripts/**/*.mjs",
-    "examples/*.mjs",
-    "examples/guides/*.mjs",
-    "examples/{vue,react,scripts}/**/*.{vue,jsx,js}",
-    "tests/*.{mjs,js}"
+    "docs/data/**/*.ts",
+    "docs/.vitepress/{*.ts,theme/**/*.{ts,vue}}",
+    "docs/examples/*.{mjs,ts}",
+    "docs/examples/guides/*.mjs",
+    "docs/examples/{vue,react,scripts}/**/*.{vue,jsx,js}",
+    "tests/*.{mjs,js,ts}"
   ],
   "paths": {
     "/src/*": [
       "src/*"
     ],
-    "civicui/vue": [
+    "csdn-ui/vue": [
       "./src/vue.ts"
     ],
-    "civicui/react": [
+    "csdn-ui/react": [
       "./src/react.ts"
     ],
-    "civicui/style.css": [
+    "csdn-ui/style.css": [
       "./src/styles/theme.css"
     ]
   }

@@ -1,0 +1,10 @@
+<p class="intro">选择颜色后通过 change 事件读取六位十六进制颜色。</p>
+<section data-script="color-picker">
+  <h2>动态换色</h2>
+  <template>
+    <csdn-color-picker v-model="color"></csdn-color-picker>
+    <csdn-button id="preview" :color="color">颜色预览</csdn-button>
+    <output>颜色 <b v-text="color"></b></output>
+  </template>
+  <script setup src="../scripts/color-picker.js"></script>
+</section>

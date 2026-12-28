@@ -4,44 +4,44 @@
   <title>动态绑定与图标回归测试</title>
   <pre id="results">测试中</pre>
   <div id="scope">
-    <cv-input id="name" v-module="user.name"></cv-input><span v-text="user.name"></span>
+    <csdn-input id="name" v-module="user.name"></csdn-input><span v-text="user.name"></span>
     <input id="native" v-model.trim.lazy="user.name" />
     <input id="num" v-module.number="list[0].amount" />
-    <cv-input-number v-model="list[0].amount"></cv-input-number>
-    <cv-slider v-module="list[0].amount"></cv-slider>
-    <cv-progress :percentage="list[0].amount"></cv-progress>
-    <cv-switch v-model="busy"></cv-switch>
-    <cv-button :type="kind" :loading="busy" :disabled="busy">测试</cv-button>
-    <cv-checkbox v-module="busy">忙</cv-checkbox>
-    <cv-select :options="names" v-model="choice"></cv-select>
-    <cv-pagination
+    <csdn-input-number v-model="list[0].amount"></csdn-input-number>
+    <csdn-slider v-module="list[0].amount"></csdn-slider>
+    <csdn-progress :percentage="list[0].amount"></csdn-progress>
+    <csdn-switch v-model="busy"></csdn-switch>
+    <csdn-button :type="kind" :loading="busy" :disabled="busy">测试</csdn-button>
+    <csdn-checkbox v-module="busy">忙</csdn-checkbox>
+    <csdn-select :options="names" v-model="choice"></csdn-select>
+    <csdn-pagination
       v-model:current-page="page"
       v-module:page-size="size"
       total="200"
-    ></cv-pagination>
-    <cv-table
+    ></csdn-pagination>
+    <csdn-table
       :data="rows"
       columns='[{"type":"selection"},{"prop":"title"}]'
       v-model="chosen"
-    ></cv-table>
-    <cv-dialog v-model="open"></cv-dialog>
-    <cv-upload v-model="files"></cv-upload>
-    <cv-loading v-model="busy"></cv-loading>
-    <cv-popover trigger="click" v-model:visible="popover" content="内容"
-      ><button>打开</button></cv-popover
+    ></csdn-table>
+    <csdn-dialog v-model="open"></csdn-dialog>
+    <csdn-upload v-model="files"></csdn-upload>
+    <csdn-loading v-model="busy"></csdn-loading>
+    <csdn-popover trigger="click" v-model:visible="popover" content="内容"
+      ><button>打开</button></csdn-popover
     >
-    <cv-splitter v-model="panels"
+    <csdn-splitter v-model="panels"
       ><div>A</div>
-      <div>B</div></cv-splitter
+      <div>B</div></csdn-splitter
     >
-    <cv-radio value="a" v-model="radio">A</cv-radio
-    ><cv-radio value="b" v-model="radio">B</cv-radio>
-    <cv-checkbox value="x" v-module="tags">X</cv-checkbox
-    ><cv-checkbox value="y" v-module="tags">Y</cv-checkbox>
-    <cv-form v-model="form"
-      ><cv-form-item prop="name"><cv-input></cv-input></cv-form-item
-    ></cv-form>
-    <cv-tree show-checkbox :data="rows" v-model="keys"></cv-tree>
+    <csdn-radio value="a" v-model="radio">A</csdn-radio
+    ><csdn-radio value="b" v-model="radio">B</csdn-radio>
+    <csdn-checkbox value="x" v-module="tags">X</csdn-checkbox
+    ><csdn-checkbox value="y" v-module="tags">Y</csdn-checkbox>
+    <csdn-form v-model="form"
+      ><csdn-form-item prop="name"><csdn-input></csdn-input></csdn-form-item
+    ></csdn-form>
+    <csdn-tree show-checkbox :data="rows" v-model="keys"></csdn-tree>
     <div id="child"><input v-model="user.name" /></div>
   </div>
   <script type="module">
@@ -97,71 +97,71 @@
       fire(el("#num"));
       ok(
         state.list[0].amount === 38 &&
-          el("cv-slider").value === 38 &&
-          el("cv-progress").getAttribute("percentage") === "38",
+          el("csdn-slider").value === 38 &&
+          el("csdn-progress").getAttribute("percentage") === "38",
         "数字与数组",
       );
-      inner("cv-input-number", "button:last-of-type").click();
+      inner("csdn-input-number", "button:last-of-type").click();
       ok(state.list[0].amount === 39, "数字组件");
-      inner("cv-switch", "button").click();
-      ok(state.busy === true && el("cv-checkbox").checked && el("cv-button").ref.disabled, "禁用");
-      inner("cv-checkbox", "input").click();
-      ok(!state.busy && !el("cv-button").ref.disabled, "恢复");
+      inner("csdn-switch", "button").click();
+      ok(state.busy === true && el("csdn-checkbox").checked && el("csdn-button").ref.disabled, "禁用");
+      inner("csdn-checkbox", "input").click();
+      ok(!state.busy && !el("csdn-button").ref.disabled, "恢复");
       state.kind = "danger";
       ok(
-        el("cv-button").ref.classList.contains("cv-button--danger") &&
-          el("cv-button").ref.type === "button",
+        el("csdn-button").ref.classList.contains("csdn-button--danger") &&
+          el("csdn-button").ref.type === "button",
         "按钮样式",
       );
-      ok(inner("cv-select", ".fill").textContent.includes("白"), "选择");
+      ok(inner("csdn-select", ".fill").textContent.includes("白"), "选择");
       state.names.push("灰");
-      inner("cv-select", ".field").click();
-      inner("cv-select", ".item:last-of-type").click();
+      inner("csdn-select", ".field").click();
+      inner("csdn-select", ".item:last-of-type").click();
       ok(state.choice === "灰", "选项更新");
-      ok(el("cv-pagination").pageSize === 20 && el("cv-pagination").currentPage === 2, "具名参数");
-      el("cv-pagination").shadowRoot.querySelectorAll(".btn")[0].click();
+      ok(el("csdn-pagination").pageSize === 20 && el("csdn-pagination").currentPage === 2, "具名参数");
+      el("csdn-pagination").shadowRoot.querySelectorAll(".btn")[0].click();
       ok(state.page === 1, "具名参数回写");
-      inner("cv-table", "tbody input").click();
-      ok(state.chosen[0] === state.rows[0] && inner("cv-table", "tbody input").checked, "选择行");
+      inner("csdn-table", "tbody input").click();
+      ok(state.chosen[0] === state.rows[0] && inner("csdn-table", "tbody input").checked, "选择行");
       state.chosen = [];
-      ok(!inner("cv-table", "tbody input").checked, "取消选择");
+      ok(!inner("csdn-table", "tbody input").checked, "取消选择");
       state.open = true;
       await tick();
-      ok(inner("cv-dialog", "dialog").open, "弹窗打开");
-      el("cv-dialog").close();
+      ok(inner("csdn-dialog", "dialog").open, "弹窗打开");
+      el("csdn-dialog").close();
       ok(!state.open, "弹窗关闭");
-      el("cv-dialog").show();
+      el("csdn-dialog").show();
       ok(state.open, "弹窗方法");
-      el("cv-dialog").close();
+      el("csdn-dialog").close();
       state.files.push(new File(["a"], "test.txt"));
-      ok(el("cv-upload").fileList.length === 1, "上传列表");
-      el("cv-upload").clearFiles();
+      ok(el("csdn-upload").fileList.length === 1, "上传列表");
+      el("csdn-upload").clearFiles();
       ok(!state.files.length, "清空列表");
       state.busy = true;
-      el("cv-loading").close();
+      el("csdn-loading").close();
       ok(state.busy === false, "关闭加载");
-      el("cv-popover button").click();
+      el("csdn-popover button").click();
       ok(state.popover, "浮层回写");
       state.popover = false;
-      const panel = inner("cv-popover", "section");
+      const panel = inner("csdn-popover", "section");
       ok(panel.hidden && !panel.matches(":popover-open"), "浮层隐藏且保留面板");
-      inner("cv-splitter", ".bar").dispatchEvent(
+      inner("csdn-splitter", ".bar").dispatchEvent(
         new KeyboardEvent("keydown", { key: "ArrowRight" }),
       );
       ok(state.panels[0] === 120, "面板拖动");
-      inner("cv-radio[value=b]", "input").click();
-      ok(state.radio === "b" && !el("cv-radio").checked, "单选值");
-      inner("cv-checkbox[value=y]", "input").click();
+      inner("csdn-radio[value=b]", "input").click();
+      ok(state.radio === "b" && !el("csdn-radio").checked, "单选值");
+      inner("csdn-checkbox[value=y]", "input").click();
       ok(state.tags.join() === "x,y", "多选数组");
       state.tags = [];
-      ok(!el("cv-checkbox[value=x]").checked, "多选清空");
-      const nameField = inner("cv-form cv-input", "input");
+      ok(!el("csdn-checkbox[value=x]").checked, "多选清空");
+      const nameField = inner("csdn-form csdn-input", "input");
       ok(nameField.value === "小王", "表单绑定");
       nameField.value = "陈";
       fire(nameField);
       ok(state.form.name === "陈" && state.form.extra === 1, "表单保留附加数据");
-      ok(inner("cv-tree", "input").checked, "树的选中项");
-      inner("cv-tree", "input").click();
+      ok(inner("csdn-tree", "input").checked, "树的选中项");
+      inner("csdn-tree", "input").click();
       ok(!state.keys.length, "树回写");
       const added = document.createElement("input");
       added.setAttribute("v-module", "user.name");
@@ -197,7 +197,7 @@
           i.name,
         );
       }
-      const inputEl=document.createElement("cv-input");
+      const inputEl=document.createElement("csdn-input");
       document.body.append(inputEl);
       for (const type of ["text", "textarea"]) {
         inputEl.setAttribute("type", type);
@@ -250,7 +250,7 @@
       await tick();
       ok(inputEl.textarea.offsetHeight>short && inputEl.textarea.style.overflowY==="auto","自适应高度和最大行数");
       inputEl.remove();
-      const sw=document.createElement("cv-switch");
+      const sw=document.createElement("csdn-switch");
       sw.value=false;
       sw.beforeChange=()=>Promise.resolve(false);
       document.body.append(sw);
@@ -262,8 +262,8 @@
       await tick();
       ok(sw.value===true,"异步切换");
       sw.remove();
-      const editor=document.createElement("cv-form");
-      editor.innerHTML='<cv-form-item prop="user" required label="用户名"><cv-input></cv-input></cv-form-item>';
+      const editor=document.createElement("csdn-form");
+      editor.innerHTML='<csdn-form-item prop="user" required label="用户名"><csdn-input></csdn-input></csdn-form-item>';
       document.body.append(editor);
       editor.setAttribute("status-icon","");
       editor.setAttribute("inline-message","");
@@ -287,7 +287,7 @@
       editor.remove();
       {
         const container = document.createElement("div");
-        const pop = document.createElement("cv-select");
+        const pop = document.createElement("csdn-select");
         document.body.append(container, pop);
         pop.options = ["北京", "杭州"];
         pop.setAttribute("persistent", "");
@@ -305,7 +305,7 @@
         pop.remove();
         container.remove();
       }
-      const item = document.createElement("cv-icon");
+      const item = document.createElement("csdn-icon");
       item.name = "arrowRight";
       document.body.append(item);
       ok(item.shadowRoot.querySelector("path"), "图标兼容命名");

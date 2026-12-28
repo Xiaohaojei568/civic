@@ -1,0 +1,11 @@
+<p class="intro">点击左侧按钮触发 back。使用 content 指定标题，extra 插槽可放入右侧操作。</p>
+<section data-script="page-header">
+  <h2>详情页头</h2>
+  <template>
+    <csdn-page-header id="page" title="返回" :content="title">
+      <csdn-button slot="extra" type="primary">编辑</csdn-button>
+    </csdn-page-header>
+    <csdn-input v-model="title" label="标题" placeholder="标题" clearable></csdn-input>
+  </template>
+  <script setup src="../scripts/page-header.js"></script>
+</section>

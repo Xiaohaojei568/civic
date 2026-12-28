@@ -1,0 +1,9 @@
+<p class="intro">左侧勾选项目后点右箭头加入，右侧勾选后点左箭头移除。value 保存已选项目的 key。</p>
+<section data-script="transfer">
+  <h2>成员分配</h2>
+  <template>
+    <csdn-transfer :data="members" v-model="selected"></csdn-transfer>
+    <output>成员编号 <b v-text="selected"></b></output>
+  </template>
+  <script setup src="../scripts/transfer.js"></script>
+</section>

@@ -1,0 +1,15 @@
+<p class="intro">在局部容器设置语言、主题色、控件尺寸和禁用状态。切换语言后观察输入框的默认提示。支持该配置的表单控件会读取最近的配置。</p>
+<section data-script="config-provider">
+  <h2>局部配置</h2>
+  <template>
+    <csdn-config-provider :locale="locale" :color="color" :size="size" :disabled="locked">
+      <csdn-space wrap><csdn-input></csdn-input><csdn-button type="primary">保存</csdn-button></csdn-space>
+    </csdn-config-provider>
+    <csdn-config-provider disabled><csdn-input placeholder="此处禁用"></csdn-input></csdn-config-provider>
+    <csdn-segmented v-model="locale" options='["zh-CN","en"]'></csdn-segmented>
+    <csdn-color-picker v-model="color"></csdn-color-picker>
+    <csdn-segmented v-model="size" options='["small","default","large"]'></csdn-segmented>
+    <csdn-switch v-model="locked" active-text="整体禁用"></csdn-switch>
+  </template>
+  <script setup src="../scripts/config-provider.js"></script>
+</section>

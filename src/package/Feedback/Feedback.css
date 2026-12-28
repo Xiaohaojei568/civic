@@ -2,15 +2,15 @@
   display: inline-block;
   max-width: 100%;
 }
-:host(cv-loading),
-:host(cv-alert) {
+:host(csdn-loading),
+:host(csdn-alert) {
   display: block;
   width: 100%;
   position: relative;
 }
-:host(cv-dialog),
-:host(cv-drawer),
-:host(cv-message-box) {
+:host(csdn-dialog),
+:host(csdn-drawer),
+:host(csdn-message-box) {
   display: contents;
 }
 .alert {
@@ -56,13 +56,13 @@ header button {
   background: color-mix(in srgb, var(--surface) 85%, transparent);
   z-index: 30;
 }
-:host(cv-loading[data-service]) {
+:host(csdn-loading[data-service]) {
   position: absolute;
   inset: 0;
   z-index: 2000;
   width: auto;
 }
-:host(cv-loading[fullscreen][data-service]) {
+:host(csdn-loading[fullscreen][data-service]) {
   position: fixed;
 }
 .mask b,
@@ -102,9 +102,6 @@ dialog {
   border-radius: 10px;
   width: var(--width);
   color: inherit;
-}
-dialog::backdrop {
-  background: rgb(15 23 42 / 43%);
 }
 .sheet {
   display: flex;
@@ -156,12 +153,11 @@ dialog.drawer {
   margin: 0;
   inset: auto;
   overflow: visible;
+  white-space: normal;
   overflow-wrap: anywhere;
-  color: var(--cv-text-color-regular);
+  color: var(--csdn-text-color-regular);
   background: var(--surface);
   padding: 15px 18px;
-  border-radius: 12px;
-  box-shadow: 0 3px 18px #0f172a24;
   border: 1px solid var(--line);
   z-index: 2500;
   width: max-content;
@@ -180,7 +176,7 @@ dialog.drawer {
 }
 .floating,
 dialog[open] {
-  animation: cv-enter var(--cv-ease);
+  animation: csdn-enter var(--csdn-ease);
 }
 .floating[data-transition] { animation: none; }
 .floating:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -188,7 +184,7 @@ dialog[open] {
   border: 1px solid color-mix(in srgb, var(--accent) 19%, transparent);
 }
 .alert:not(.dark) strong + div {
-  color: var(--cv-text-color-regular);
+  color: var(--csdn-text-color-regular);
 }
 header button,
 .alert button {
@@ -205,7 +201,7 @@ dialog:not(.drawer) {
   border-radius: 18px;
 }
 dialog {
-  box-shadow: var(--cv-shadow-overlay);
+  box-shadow: var(--csdn-shadow-overlay);
 }
 dialog::backdrop {
   background: #10193669;
@@ -219,14 +215,14 @@ header {
   border-radius: var(--radius);
 }
 .floating {
-  box-shadow: var(--cv-shadow-panel);
+  box-shadow: var(--csdn-shadow-panel);
   border-radius: 12px;
 }
 :host([center]) .alert {
   justify-content: center;
   text-align: center;
 }
-:host(cv-message-box[center]:not([center="false"])) .sheet {
+:host(csdn-message-box[center]:not([center="false"])) .sheet {
   text-align: center;
 }
 :host([center]:not([center="false"])) .sheet :is(header, footer) {
@@ -248,7 +244,7 @@ header {
   min-height: 100%;
 }
 :host([effect="light"]) .tip {
-  color: var(--cv-text-color-regular);
+  color: var(--csdn-text-color-regular);
   background: var(--surface);
   border: 1px solid var(--line);
 }
@@ -285,12 +281,12 @@ header {
   border-right: none;
   border-top: none;
 }
-:host(cv-popconfirm) .floating,
-:host([data-cv-floating="cv-popconfirm"]) .floating {
+:host(csdn-popconfirm) .floating,
+:host([data-csdn-floating="csdn-popconfirm"]) .floating {
   min-width: 150px;
   padding: 12px;
 }
-:host(cv-popconfirm) .floating strong {
+:host(csdn-popconfirm) .floating strong {
   display: inline;
   font-weight: 400;
 }
@@ -304,22 +300,28 @@ header {
   font-size: 12px;
   padding: 0 9px;
 }
+.floating .btn.text {
+  background: transparent;
+  border-color: transparent;
+  color: var(--accent);
+}
+.floating .btn.text:hover { background: var(--csdn-color-primary-light-9, var(--soft)); }
 .btn:is(.danger, .warning, .success, .info) {
   color: white;
   background: var(--btn-color);
   border-color: var(--btn-color);
 }
 .btn.danger {
-  --btn-color: var(--cv-color-danger);
+  --btn-color: var(--csdn-color-danger);
 }
 .btn.warning {
-  --btn-color: var(--cv-color-warning);
+  --btn-color: var(--csdn-color-warning);
 }
 .btn.success {
-  --btn-color: var(--cv-color-success);
+  --btn-color: var(--csdn-color-success);
 }
 .btn.info {
-  --btn-color: var(--cv-color-info);
+  --btn-color: var(--csdn-color-info);
 }
 :host([effect="dark"]) .floating {
   background: #303133;
@@ -409,13 +411,13 @@ dialog[open][data-transition="none"] {
   animation: none;
 }
 dialog.drawer[open]:not([data-transition="none"]) {
-  animation-name: cv-drawer-enter;
+  animation-name: csdn-drawer-enter;
   --slide: 100% 0;
 }
 dialog.drawer.ltr[open] { --slide: -100% 0; }
 dialog.drawer.ttb[open] { --slide: 0 -100%; }
 dialog.drawer.btt[open] { --slide: 0 100%; }
-@keyframes cv-drawer-enter {
+@keyframes csdn-drawer-enter {
   from { translate: var(--slide); }
   to { translate: 0 0; }
 }
@@ -429,7 +431,11 @@ dialog.drawer.btt[open] { --slide: 0 100%; }
   display: inline-flex;
   margin-right: 8px;
 }
-main input {
+main textarea {
+  min-height: 5em;
+  resize: vertical;
+}
+main :is(input, textarea) {
   display: block;
   width: 100%;
   border: 1px solid var(--line);
@@ -437,15 +443,15 @@ main input {
   padding: 7px 10px;
   background: var(--surface);
 }
-main input:focus {
+main :is(input, textarea):focus {
   outline: 2px solid var(--soft);
   border-color: var(--accent);
 }
-main input[aria-invalid="true"] {
-  border-color: var(--cv-color-danger);
+main :is(input, textarea)[aria-invalid="true"] {
+  border-color: var(--csdn-color-danger);
 }
 .invalid {
-  color: var(--cv-color-danger);
+  color: var(--csdn-color-danger);
   font-size: 12px;
   margin-top: 5px;
 }

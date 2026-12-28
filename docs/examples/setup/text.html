@@ -1,0 +1,13 @@
+<p class="intro">用 type 或 color 设置文字颜色。限制宽度后，truncated 截断单行文字，line-clamp 控制最大行数。</p>
+<section data-script="text">
+  <h2>文字与省略</h2>
+  <template>
+    <csdn-text v-text="title"></csdn-text>
+    <csdn-text type="primary" size="large">主要文本</csdn-text>
+    <csdn-text type="danger">错误提示</csdn-text>
+    <csdn-text :truncated="truncate" style="width:140px">过长的单行文字会在这里自动省略</csdn-text>
+    <csdn-input v-model="title" label="输入文本" placeholder="输入文本" clearable></csdn-input>
+    <csdn-switch v-model="truncate" active-text="单行省略"></csdn-switch>
+  </template>
+  <script setup src="../scripts/text.js"></script>
+</section>

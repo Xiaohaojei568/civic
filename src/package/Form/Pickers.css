@@ -2,7 +2,7 @@
   display: inline-block;
   max-width: 100%;
 }
-:host(cv-calendar) {
+:host(csdn-calendar) {
   width: 100%;
   display: block;
 }
@@ -10,8 +10,8 @@
 .colors {
   padding: 16px;
   border: 1px solid var(--line);
-  border-radius: var(--cv-radius-panel);
-  box-shadow: var(--cv-shadow-control);
+  border-radius: var(--csdn-radius-panel);
+  box-shadow: var(--csdn-shadow-control);
   background: var(--surface);
   min-width: min(280px, 80vw);
 }
@@ -41,7 +41,6 @@ header button:nth-child(2) {
 .days button {
   height: 32px;
   min-width: 28px;
-  border-radius: 5px;
   font-size: 13px;
 }
 .days .today {
@@ -57,7 +56,7 @@ header button:nth-child(2) {
   background: var(--accent);
   color: white;
 }
-:host(cv-calendar) .days button {
+:host(csdn-calendar) .days button {
   height: 64px;
   align-content: start;
   text-align: left;
@@ -108,6 +107,33 @@ header button:nth-child(2) {
 .palette-actions .btn {
   font-size: 13px;
   min-height: 30px;
+}
+.colors .saturation {
+  position: relative;
+  height: clamp(92px, 17vh, 150px);
+  margin: 4px;
+  border-radius: 6px;
+  background: linear-gradient(transparent, #000), linear-gradient(to right, #fff, hsl(var(--hue) 100% 50%));
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%);
+  touch-action: none;
+  cursor: crosshair;
+}
+.saturation[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+.saturation:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.saturation span {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 35%), 0 1px 4px rgb(0 0 0 / 30%);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 .colors input[type="range"] {
   accent-color: var(--channel);
@@ -177,13 +203,13 @@ header button:hover {
 .dates.range {
   width: 318px;
 }
-:host(cv-time-picker) .dates {
+:host(csdn-time-picker) .dates {
   width: 156px;
 }
-:host(cv-time-picker) .range {
+:host(csdn-time-picker) .range {
   width: 232px;
 }
-:host(cv-datetime-picker) .range,
+:host(csdn-datetime-picker) .range,
 :host([type="datetimerange"]) .range {
   width: 398px;
 }
@@ -213,7 +239,7 @@ header button:hover {
   max-height: var(--available, 80vh);
   padding: 0;
   font-variant-numeric: tabular-nums;
-  box-shadow: var(--cv-shadow-panel);
+  box-shadow: var(--csdn-shadow-panel);
 }
 .picker-body {
   display: flex;
@@ -289,7 +315,7 @@ header button:hover {
 .shortcuts button {
   white-space: nowrap;
   border-radius: var(--radius);
-  background: var(--cv-fill-color-light);
+  background: var(--csdn-fill-color-light);
   padding: 5px 10px;
   font-size: 13px;
 }
@@ -308,7 +334,7 @@ header button:hover {
   font-size: 14px;
 }
 .days .muted {
-  color: var(--cv-text-color-disabled);
+  color: var(--csdn-text-color-disabled);
 }
 .days .inside,
 .periods .inside {
@@ -518,12 +544,12 @@ header button:hover {
   height: 27px;
   padding-inline: 6px;
 }
-:host(cv-color-picker-panel[border]) .colors {
+:host(csdn-color-picker-panel[border]) .colors {
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 12px;
 }
-:host(cv-color-picker-panel[border="false"]) .colors {
+:host(csdn-color-picker-panel[border="false"]) .colors {
   border: 0;
   box-shadow: none;
 }
@@ -533,7 +559,7 @@ header button:hover {
   min-width: 0;
   max-width: 100%;
   border: 1px solid var(--line);
-  border-radius: var(--cv-radius-panel);
+  border-radius: var(--csdn-radius-panel);
   font-variant-numeric: tabular-nums;
   background: var(--surface);
 }
@@ -557,5 +583,5 @@ header button:hover {
 }
 .inline-picker footer {
   position: static;
-  border-radius: 0 0 var(--cv-radius-panel) var(--cv-radius-panel);
+  border-radius: 0 0 var(--csdn-radius-panel) var(--csdn-radius-panel);
 }

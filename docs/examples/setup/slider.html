@@ -1,0 +1,20 @@
+<p class="intro">拖动滑块或使用键盘调整数值。开启 range 后，两个端点共用一条轨道。点击轨道可移动较近的一端，也可以按 Tab 切换端点，再用方向键微调。</p>
+<section data-script="slider">
+  <h2>数值与区间</h2>
+  <template>
+    <csdn-slider v-model="value" step="5" show-input></csdn-slider>
+    <csdn-slider range v-model="range"></csdn-slider>
+    <output>区间 <b v-text="range"></b></output>
+  </template>
+  <script setup src="../scripts/slider.js"></script>
+</section>
+<section data-script="slider-model">
+  <h2>动态绑定</h2>
+  <template>
+    <div id="slider-model" style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;max-width:100%">
+      <csdn-slider v-module="amount">
+      </csdn-slider><csdn-progress :percentage="amount"></csdn-progress>
+    </div>
+  </template>
+  <script setup src="../scripts/slider-model.js"></script>
+</section>

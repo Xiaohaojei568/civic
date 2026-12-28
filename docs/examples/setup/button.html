@@ -1,0 +1,146 @@
+<p class="intro">用于触发保存、删除、提交等操作。先选择按钮的外观，再按需要添加图标或加载状态。</p>
+<section data-script="button-basic">
+  <h2>动态切换按钮状态</h2>
+  <template>
+    <csdn-button :type="tone" :loading="busy" :disabled="locked" icon="check">保存项目</csdn-button>
+    <csdn-segmented v-model="tone" options='["primary","success","danger"]'></csdn-segmented>
+    <csdn-switch v-model="busy" active-text="加载"></csdn-switch>
+    <csdn-switch v-model="locked" active-text="禁用"></csdn-switch>
+  </template>
+  <script setup src="../scripts/button-basic.js"></script>
+</section>
+<section data-script="button-2">
+  <h2>比较各类按钮外观</h2>
+  <template>
+    <csdn-switch v-model="size" active-value="small" inactive-value="default" active-text="小号按钮"></csdn-switch>
+    <div class="demo-line">
+       <b>基础</b>
+       <csdn-button :size="size">默认按钮</csdn-button>
+       <csdn-button :size="size" type="primary">主要按钮</csdn-button>
+       <csdn-button :size="size" type="success">成功按钮</csdn-button>
+       <csdn-button :size="size" type="info">信息按钮</csdn-button>
+       <csdn-button :size="size" type="warning">警告按钮</csdn-button>
+       <csdn-button :size="size" type="danger">危险按钮</csdn-button>
+    </div>
+    <div class="demo-line">
+       <b>朴素</b>
+       <csdn-button :size="size" plain>默认按钮</csdn-button>
+       <csdn-button :size="size" type="primary" plain>主要按钮</csdn-button>
+       <csdn-button :size="size" type="success" plain>成功按钮</csdn-button>
+       <csdn-button :size="size" type="info" plain>信息按钮</csdn-button>
+       <csdn-button :size="size" type="warning" plain>警告按钮</csdn-button>
+       <csdn-button :size="size" type="danger" plain>危险按钮</csdn-button>
+    </div>
+    <div class="demo-line">
+       <b>圆角</b>
+       <csdn-button :size="size" round>默认按钮</csdn-button>
+       <csdn-button :size="size" type="primary" round>主要按钮</csdn-button>
+       <csdn-button :size="size" type="success" round>成功按钮</csdn-button>
+       <csdn-button :size="size" type="info" round>信息按钮</csdn-button>
+       <csdn-button :size="size" type="warning" round>警告按钮</csdn-button>
+       <csdn-button :size="size" type="danger" round>危险按钮</csdn-button>
+    </div>
+    <div class="demo-line">
+       <b>虚线</b>
+       <csdn-button :size="size" dashed>默认按钮</csdn-button>
+       <csdn-button :size="size" type="primary" dashed>主要按钮</csdn-button>
+       <csdn-button :size="size" type="success" dashed>成功按钮</csdn-button>
+       <csdn-button :size="size" type="info" dashed>信息按钮</csdn-button>
+       <csdn-button :size="size" type="warning" dashed>警告按钮</csdn-button>
+       <csdn-button :size="size" type="danger" dashed>危险按钮</csdn-button>
+    </div>
+    <div class="demo-line">
+       <b>文字</b>
+       <csdn-button :size="size" text>默认按钮</csdn-button>
+       <csdn-button :size="size" type="primary" text>主要按钮</csdn-button>
+       <csdn-button :size="size" type="success" text>成功按钮</csdn-button>
+       <csdn-button :size="size" type="info" text>信息按钮</csdn-button>
+       <csdn-button :size="size" type="warning" text>警告按钮</csdn-button>
+       <csdn-button :size="size" type="danger" text>危险按钮</csdn-button>
+    </div>
+    <div class="demo-line">
+       <b>链接</b>
+       <csdn-button :size="size" link>默认按钮</csdn-button>
+       <csdn-button :size="size" type="primary" link>主要按钮</csdn-button>
+       <csdn-button :size="size" type="success" link>成功按钮</csdn-button>
+       <csdn-button :size="size" type="info" link>信息按钮</csdn-button>
+       <csdn-button :size="size" type="warning" link>警告按钮</csdn-button>
+       <csdn-button :size="size" type="danger" link>危险按钮</csdn-button>
+    </div>
+    <div class="demo-line">
+       <b>禁用</b>
+       <csdn-button :size="size" disabled>默认按钮</csdn-button>
+       <csdn-button :size="size" type="primary" disabled>主要按钮</csdn-button>
+       <csdn-button :size="size" type="success" disabled>成功按钮</csdn-button>
+       <csdn-button :size="size" type="info" disabled>信息按钮</csdn-button>
+       <csdn-button :size="size" type="warning" disabled>警告按钮</csdn-button>
+       <csdn-button :size="size" type="danger" disabled>危险按钮</csdn-button>
+    </div>
+  </template>
+  <script setup src="../scripts/button-2.js"></script>
+</section>
+<section data-script="button-3">
+  <h2>尺寸与图标</h2>
+  <template>
+    <csdn-segmented v-model="symbol" options='["search","edit","star"]'></csdn-segmented>
+    <div class="demo-line">
+       <b>尺寸</b>
+       <csdn-button size="large" type="primary" :icon="symbol">大号按钮</csdn-button>
+       <csdn-button type="primary" :icon="symbol">默认按钮</csdn-button>
+       <csdn-button size="small" type="primary" :icon="symbol">小号按钮</csdn-button>
+       <csdn-button auto-insert-space>确认</csdn-button>
+    </div>
+    <div class="demo-line">
+       <b>图标</b>
+       <csdn-button circle :icon="symbol" :aria-label="symbol"></csdn-button>
+       <csdn-button circle type="primary" icon="edit" aria-label="编辑"></csdn-button>
+       <csdn-button circle type="success" icon="check" aria-label="确认"></csdn-button>
+       <csdn-button circle type="danger" icon="delete" aria-label="删除"></csdn-button>
+       <csdn-button icon="download">下载</csdn-button>
+       <csdn-button><span slot="icon">★</span>收藏</csdn-button>
+    </div>
+  </template>
+  <script setup src="../scripts/button-3.js"></script>
+</section>
+<section data-script="button">
+  <h2>状态与自定义颜色</h2>
+  <template>
+    <div class="demo-line">
+       <b>加载</b>
+       <csdn-button loading type="primary">加载中</csdn-button>
+       <csdn-button loading><span slot="loading">◷</span>等待中</csdn-button>
+       <csdn-button id="save" :loading="saving" v-text="label" type="success" icon="check"></csdn-button>
+    </div>
+    <div class="demo-line">
+       <b>自定义</b><csdn-color-picker v-model="accent"></csdn-color-picker>
+       <csdn-button :color="accent">自定义颜色</csdn-button>
+       <csdn-button :color="accent" plain>朴素</csdn-button>
+       <csdn-button :color="accent" text bg>带背景文字</csdn-button>
+       <csdn-button :color="accent" link>链接</csdn-button>
+    </div>
+  </template>
+  <script setup src="../scripts/button.js"></script>
+</section>
+<section data-script="button-5">
+  <h2>动态排列按钮组</h2>
+  <template>
+    <csdn-segmented v-model="direction" options='["horizontal","vertical"]'></csdn-segmented>
+    <div class="demo-line">
+       <b>组合</b>
+       <csdn-button-group :direction="direction" type="primary">
+         <csdn-button icon="arrow-left">上一页</csdn-button>
+         <csdn-button>下一页 <csdn-icon name="arrow-right"></csdn-icon></csdn-button>
+       </csdn-button-group>
+       <csdn-button-group :direction="direction">
+         <csdn-button icon="edit">编辑</csdn-button>
+         <csdn-button icon="download">下载</csdn-button>
+         <csdn-button icon="delete">删除</csdn-button>
+       </csdn-button-group>
+       <csdn-button-group :direction="direction" size="small">
+         <csdn-button>上移</csdn-button>
+         <csdn-button>下移</csdn-button>
+       </csdn-button-group>
+    </div>
+  </template>
+  <script setup src="../scripts/button-5.js"></script>
+</section>

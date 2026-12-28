@@ -1,0 +1,9 @@
+<p class="intro">在下拉面板中按层级查找选项，适合选择部门、地区或分类。展开箭头查看下级，点击名称选中节点。</p>
+<section data-script="tree-select">
+  <h2>按路径选择</h2>
+  <template>
+    <csdn-tree-select filterable clearable :data="departments" v-model="id"></csdn-tree-select>
+    <output>部门编号 <b v-text="id"></b></output>
+  </template>
+  <script setup src="../scripts/tree-select.js"></script>
+</section>

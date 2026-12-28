@@ -1,11 +1,12 @@
-import { placePanel } from "./position";
-import { CvElement } from "./CvElement";
+import { panelDestination, placePanel } from "./position";
+import { localeOrigins } from "./locale";
+import { CsdnElement } from "./CsdnElement";
 
 type PanelOptions = {
   placement?: string;
   modifiers?: { name: string; enabled?: boolean; options?: { offset?: [number, number]; fallbackPlacements?: string[] } }[];
 };
-export abstract class PopupElement extends CvElement {
+export abstract class PopupElement extends CsdnElement {
   protected opened = false;
   private releasePanel?: () => void;
   private host?: HTMLElement;
@@ -27,7 +28,8 @@ export abstract class PopupElement extends CvElement {
     try { return document.querySelector(parent); } catch { return; }
   }
   private checkFocus = () => queueMicrotask(() => {
-    if (!this.matches(":focus-within") && !this.host?.shadowRoot?.activeElement) this.hide();
+    if (!this.matches(":focus-within") && !this.host?.shadowRoot?.activeElement &&
+        !this.host?.contains(document.activeElement)) this.hide();
   });
   handleOpen() { this.show(); }
   handleClose() { this.hide(); }
@@ -72,7 +74,7 @@ export abstract class PopupElement extends CvElement {
     this.opened = false;
     this.refresh();
     this.emit("visible-change", false);
-    if (this.localName === "cv-cascader") this.emit("close");
+    if (this.localName === "csdn-cascader") this.emit("close");
   }
   protected changed(name: string, _value: string | null) {
     if (name === "disabled" || name === "readonly") this.hide();
@@ -81,14 +83,16 @@ export abstract class PopupElement extends CvElement {
     const panel = this.panel;
     if (!panel?.isConnected) return;
     // 让面板越过滚动容器和层叠上下文，旧浏览器仍可用 fixed 定位。
-    const parent = this.destination;
+    const destination = this.destination;
+    const parent = destination && panelDestination(this, destination);
     let marker: Comment | undefined;
     // 挂载时保留 Lit 的原始插入点，收起时先归位，再更新模板。
     if (parent?.isConnected && !this.contains(parent)) {
-      marker = document.createComment("cv-panel");
+      marker = document.createComment("csdn-panel");
       panel.before(marker);
       const host = this.host = document.createElement("div");
-      host.className = "cv-popup-layer";
+      localeOrigins.set(host, this);
+      host.className = "csdn-popup-layer";
       host.style.display = "contents";
       const root = host.attachShadow({ mode: "open" });
       const styles = document.createElement("style");
@@ -160,7 +164,10 @@ export abstract class PopupElement extends CvElement {
       panel.hidden = true;
       if (marker) {
         marker.replaceWith(panel);
-        this.host?.remove();
+        if (this.host) {
+          localeOrigins.delete(this.host);
+          this.host.remove();
+        }
         this.host = undefined;
       }
       this.releasePanel = undefined;

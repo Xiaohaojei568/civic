@@ -1,0 +1,9 @@
+<p class="intro">在时、分两列中选择时间，点击确定后更新。is-range 开启起止时间，min 和 max 限定范围。</p>
+<section data-script="time-picker">
+  <h2>时间范围</h2>
+  <template>
+    <csdn-time-picker is-range v-model="selected"></csdn-time-picker>
+    <output>当前值 <b v-text="selected"></b></output>
+  </template>
+  <script setup src="../scripts/time-picker.js"></script>
+</section>

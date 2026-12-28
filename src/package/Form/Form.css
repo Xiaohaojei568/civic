@@ -4,10 +4,10 @@
   min-width: 0;
 }
 :host([size="small"]) {
-  --cv-component-size: var(--cv-component-size-small);
+  --csdn-component-size: var(--csdn-component-size-small);
 }
 :host([size="large"]) {
-  --cv-component-size: var(--cv-component-size-large);
+  --csdn-component-size: var(--csdn-component-size-large);
 }
 .inline {
   display: flex;
@@ -15,11 +15,11 @@
   align-items: flex-start;
   gap: 14px 20px;
 }
-.inline ::slotted(cv-form-item) {
+.inline ::slotted(csdn-form-item) {
   margin: 0;
   flex: 1 1 230px;
 }
-.inline ::slotted(cv-form-item:not([prop], [name])) {
+.inline ::slotted(csdn-form-item:not([prop], [name])) {
   flex: 0 1 auto;
 }
 ::slotted(output) {
@@ -33,7 +33,7 @@
   display: none;
 }
 @media (max-width: 600px) {
-  .inline ::slotted(cv-form-item) {
+  .inline ::slotted(csdn-form-item) {
     flex-basis: 100%;
   }
 }

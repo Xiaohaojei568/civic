@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>菜单 Menu · CSDN UI</title>
+    <link rel="stylesheet" href="/csdn-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <csdn-menu mode="horizontal" v-model="current">
+      <csdn-menu-item index="overview">概览</csdn-menu-item>
+      <csdn-menu-item index="tasks">任务</csdn-menu-item>
+      <csdn-menu-item index="members">成员</csdn-menu-item>
+    </csdn-menu>
+    <output>
+      当前栏目
+      <b v-text="current"></b>
+    </output>
+    <script type="module">
+      import { bindModel } from "/csdn-ui/index.js";
+      bindModel(document, {
+        current: "overview",
+      });
+    </script>
+  </body>
+</html>

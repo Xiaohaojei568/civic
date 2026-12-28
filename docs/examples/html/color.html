@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>色彩 Color · CSDN UI</title>
+    <link rel="stylesheet" href="/csdn-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <csdn-color color="var(--csdn-color-primary)">primary</csdn-color>
+    <csdn-color color="var(--csdn-color-success)">success</csdn-color>
+    <csdn-color color="var(--csdn-color-warning)">warning</csdn-color>
+    <csdn-color color="var(--csdn-color-danger)">danger</csdn-color>
+    <csdn-color color="var(--csdn-color-info)">info</csdn-color>
+    <csdn-color-picker v-model="accent"></csdn-color-picker>
+    <csdn-color :color="accent" v-text="accent"></csdn-color>
+    <script type="module">
+      import { bindModel } from "/csdn-ui/index.js";
+      bindModel(document, {
+        accent: "#5754d9",
+      });
+    </script>
+  </body>
+</html>

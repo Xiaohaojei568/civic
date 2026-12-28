@@ -1,0 +1,16 @@
+<p class="intro">用 csdn-header、csdn-aside、csdn-main、csdn-footer 划分页面。存在页头或页脚时，容器默认纵向布局。</p>
+<section data-script="container">
+  <h2>侧栏与内容</h2>
+  <template>
+    <csdn-container :direction="direction">
+      <csdn-header style="background:#dbe9ff;line-height:60px;color:#214375">工作台</csdn-header>
+      <csdn-container>
+       <csdn-aside :width="width" style="background:#edf4ff;padding:20px;color:#214375">菜单</csdn-aside>
+       <csdn-main style="height:140px;background:var(--csdn-fill-color-light)">内容面板</csdn-main>
+      </csdn-container>
+    </csdn-container>
+    <csdn-segmented v-model="direction" options='["vertical","horizontal"]'></csdn-segmented>
+    <csdn-segmented v-model="width" options='["28%","45%"]'></csdn-segmented>
+  </template>
+  <script setup src="../scripts/container.js"></script>
+</section>

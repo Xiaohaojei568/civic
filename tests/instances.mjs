@@ -13,7 +13,7 @@ if (!mode) {
   let entryPoints;
   if (mode === "html") {
     const { runnerImport } = await import("vite");
-    const { module: { reference, componentTags } } = await runnerImport("./src/docs/api/registry.ts", { configFile: false });
+    const { module: { reference, componentTags } } = await runnerImport("./docs/data/api/registry.ts", { configFile: false });
     entryPoints = Object.entries(reference).flatMap(([slug, api]) =>
       componentTags(slug).filter(tag => !api.children?.[tag] || api.children[tag].methods?.length).map((tag) => [tag, (api.children?.[tag] ?? api).methods?.map(row => row.name) ?? []]));
   }
@@ -34,8 +34,27 @@ if (!mode) {
     this.scrollTop = typeof x === "object" ? x.top ?? this.scrollTop : y;
   };
   window.HTMLElement.prototype.scrollIntoView = function () {};
-  const ui = await import("../dist/" + mode + "/index.js");
+  const beforeImport = document.createElement("section");
   if (mode === "html") {
+    beforeImport.innerHTML = `
+      <csdn-descriptions column="4">
+        <csdn-descriptions-item span="2">部门</csdn-descriptions-item>
+        <csdn-descriptions-item>人数</csdn-descriptions-item>
+      </csdn-descriptions>
+      <csdn-avatar-group><csdn-avatar>宁</csdn-avatar></csdn-avatar-group>`;
+    document.body.append(beforeImport);
+  }
+  const ui = await import(mode === "html" ? "../dist/npm/index.js" : "../dist/npm/" + mode + "/index.js");
+  if (mode === "html") {
+    assert.deepEqual(browserErrors, [], "已有 HTML 在注册自定义元素时应能正常升级");
+    assert.equal(beforeImport.querySelector("csdn-descriptions-item:last-child").style.getPropertyValue("--filled-span"), "2");
+    beforeImport.remove();
+    const ns = ui.useNamespace("button");
+    assert.equal(ns.b(), "csdn-button");
+    assert.equal(ns.m("primary"), "csdn-button--primary");
+    assert.equal(ns.is("disabled"), "is-disabled");
+    assert.equal(ns.cssVarName("color-primary"), "--csdn-color-primary");
+    assert.equal(ui.useNamespace("button", "app").b(), "app-button");
     const missing = [];
     const entries = entryPoints;
     for (const [tag, rows] of entries) {
@@ -78,29 +97,29 @@ if (!mode) {
     const { createApp, h, ref, reactive, nextTick } = await import("vue");
     const binding = ref(), model = reactive(profile);
     const app = createApp({
-      render: () => h(ui.CvForm, {
+      render: () => h(ui.CsdnForm, {
         ref: binding, model, rules, onValidate: (...args) => events.push(args),
       }, { default: () => ["name", ["contacts","0","email"]].map(prop =>
-        h(ui.CvFormItem, { prop }, { default: () => h(ui.CvInput) })) }),
+        h(ui.CsdnFormItem, { prop }, { default: () => h(ui.CsdnInput) })) }),
     });
     app.mount(root);
     await nextTick();
     form = binding.value;
-    assert.equal(form.el, root.querySelector("cv-form"));
+    assert.equal(form.el, root.querySelector("csdn-form"));
     dispose = () => app.unmount();
   } else if (mode === "react") {
     const { createElement: h, createRef } = await import("react");
     const { createRoot } = await import("react-dom/client");
     const { flushSync } = await import("react-dom");
     const app = createRoot(root), binding = createRef();
-    flushSync(() => app.render(h(ui.CvForm, { ref: binding, model: profile, rules },
-      h(ui.CvFormItem, { prop: "name" }, h(ui.CvInput)),
-      h(ui.CvFormItem, { prop: ["contacts","0","email"] }, h(ui.CvInput)))));
+    flushSync(() => app.render(h(ui.CsdnForm, { ref: binding, model: profile, rules },
+      h(ui.CsdnFormItem, { prop: "name" }, h(ui.CsdnInput)),
+      h(ui.CsdnFormItem, { prop: ["contacts","0","email"] }, h(ui.CsdnInput)))));
     form = binding.current;
     dispose = () => app.unmount();
   } else {
-    root.innerHTML = '<cv-form><cv-form-item prop="name"><cv-input></cv-input></cv-form-item><cv-form-item prop="contacts.0.email"><cv-input></cv-input></cv-form-item></cv-form>';
-    form = root.querySelector("cv-form");
+    root.innerHTML = '<csdn-form><csdn-form-item prop="name"><csdn-input></csdn-input></csdn-form-item><csdn-form-item prop="contacts.0.email"><csdn-input></csdn-input></csdn-form-item></csdn-form>';
+    form = root.querySelector("csdn-form");
     form.model = profile;
     form.rules = rules;
     dispose = () => root.replaceChildren();
@@ -158,20 +177,67 @@ if (!mode) {
   await late;
   assert.equal(name.validateState, "");
   dispose();
+  if (mode === "react") {
+    const { testReactLocaleSlots } = await import("./locale-instances.mjs");
+    await testReactLocaleSlots(assert, root, ui);
+    const { testReactSelectSlots } = await import("./select-slots.mjs");
+    await testReactSelectSlots(assert, root, ui);
+    const { testReactTableColumns, testReactVirtualSlots } = await import("./react-columns.mjs");
+    await testReactTableColumns(assert, root, ui);
+    await testReactVirtualSlots(assert, root, ui);
+    const { testReactTabs } = await import("./navigation-instances.mjs");
+    await testReactTabs(assert, root, ui);
+  }
   if (mode === "vue") {
-    const { createApp, h, ref, nextTick } = await import("vue");
+    const { createApp, h, ref, reactive, nextTick } = await import("vue");
+    // 组件核心和 Vue 即使来自不同构建，也必须响应用户对行内字段的原地更新。
+    const rows = reactive([{ dept: "设计" }]);
+    let parentRenders = 0;
+    const tableApp = createApp({
+      render() {
+        parentRenders++;
+        return h(ui.CsdnTable, { data: rows, columns: [{ prop: "dept", label: "部门" }] });
+      },
+    });
+    tableApp.mount(root);
+    await nextTick();
+    const cell = () => root.querySelector("csdn-table").shadowRoot.querySelector("tbody td")?.textContent.trim();
+    assert.equal(cell(), "设计");
+    rows[0].dept = "研发";
+    await nextTick();
+    assert.equal(cell(), "研发");
+    assert.equal(parentRenders, 1);
+    tableApp.unmount();
+
+    const { testVueTableColumns } = await import("./table-instances.mjs");
+    await testVueTableColumns(assert, root, ui);
+    const { testVueFormSlots } = await import("./form-slots.mjs");
+    await testVueFormSlots(assert, root, ui);
+    const { testVueLocales } = await import("./locale-instances.mjs");
+    await testVueLocales(assert, root, ui);
+    const { testVueUpload } = await import("./upload-instances.mjs");
+    await testVueUpload(assert, root, ui);
+    const { testVueSelectSlots } = await import("./select-slots.mjs");
+    await testVueSelectSlots(assert, root, ui);
+    const { testVueFeedbackSlots } = await import("./feedback-slots.mjs");
+    await testVueFeedbackSlots(assert, root, ui);
+    const { testVueDataSlots } = await import("./data-slots.mjs");
+    await testVueDataSlots(assert, root, ui);
+    const { testVueNavigation } = await import("./navigation-instances.mjs");
+    await testVueNavigation(assert, root, ui);
+
     const suffix = ref("甲"), items = ref([{ id: 1, label: "研发" }]);
     const scoped = createApp({ render: () => h("div", [
-      h(ui.CvTree, { data: items.value, nodeKey: "id" },
+      h(ui.CsdnTree, { data: items.value, nodeKey: "id" },
         { default: ({ data }) => h("b", data.label + suffix.value) }),
-      h(ui.CvCalendar, { modelValue: "2026-03-11" },
+      h(ui.CsdnCalendar, { modelValue: "2026-03-11" },
         { "date-cell": ({ data }) => h("time", data.day) }),
-      h(ui.CvTableV2, { data: items.value, columns: [{ key: "label", dataKey: "label", title: "名称" }] },
+      h(ui.CsdnTableV2, { data: items.value, columns: [{ key: "label", dataKey: "label", title: "名称" }] },
         { cell: ({ rowData }) => h("strong", rowData.label) }),
     ]) });
     scoped.mount(root);
     await nextTick();
-    const content = (name, selector) => root.querySelector("cv-" + name).shadowRoot.querySelector(selector);
+    const content = (name, selector) => root.querySelector("csdn-" + name).shadowRoot.querySelector(selector);
     assert.equal(content("tree", "b")?.textContent, "研发甲");
     assert.equal(content("calendar", '[aria-label="2026-03-11"] time')?.textContent, "2026-03-11");
     assert.equal(content("table-v2", "strong")?.textContent, "研发");
@@ -188,7 +254,7 @@ if (!mode) {
   }
   if (mode === "html") {
     const mount = (tag, props = {}) => {
-      const el = Object.assign(document.createElement("cv-" + tag), props);
+      const el = Object.assign(document.createElement("csdn-" + tag), props);
       root.append(el);
       return el;
     };
@@ -200,14 +266,22 @@ if (!mode) {
     const { testModals } = await import("./modal-instances.mjs");
     const { testChoices } = await import("./choices-instances.mjs");
     await testChoices(assert);
-    await testModals(assert);
+    await testModals(assert, ui);
     await testDisplay(assert);
     await testNavigation(assert);
     await testDates(assert);
     await testTrees(assert);
     await testTables(assert);
+    const { testInfiniteScroll } = await import("./infinite-scroll.mjs");
+    await testInfiniteScroll(assert, root);
+    const { testFields } = await import("./field-interactions.mjs");
+    await testFields(assert, root);
+    const { testLocales } = await import("./locale-instances.mjs");
+    await testLocales(assert, root, ui);
+    const { testUpload } = await import("./upload-instances.mjs");
+    await testUpload(assert, root, ui);
     const required = mount("form");
-    required.innerHTML = '<cv-form-item label="昵称" prop="nick" required><cv-input></cv-input></cv-form-item>';
+    required.innerHTML = '<csdn-form-item label="昵称" prop="nick" required><csdn-input></csdn-input></csdn-form-item>';
     await assert.rejects(required.validate(), err => err.nick[0].message === "请填写昵称");
     const group = mount("checkbox-group");
     group.setAttribute("tag", "fieldset");
@@ -230,7 +304,7 @@ if (!mode) {
     const scroller = document.createElement("div");
     scroller.style.overflowY = "auto";
     root.append(scroller);
-    const affix = document.createElement("cv-affix");
+    const affix = document.createElement("csdn-affix");
     scroller.append(affix);
     let scrollCount = 0;
     affix.addEventListener("scroll", () => scrollCount++);
@@ -254,7 +328,7 @@ if (!mode) {
     ] });
     tour.setAttribute("target-area-clickable", "false");
     tour.start();
-    const layer = portal.querySelector(".cv-tour-layer").shadowRoot;
+    const layer = portal.querySelector(".csdn-tour-layer").shadowRoot;
     assert.equal(layer.querySelector(".tour-target").style.pointerEvents, "auto");
     assert.equal(layer.querySelector(".primary").textContent.trim(), "继续");
     layer.querySelector(".primary").click();
@@ -264,7 +338,8 @@ if (!mode) {
     const upload = mount("upload");
     const file = new File(["hello"], "demo.txt");
     upload.handleStart(file);
-    assert.equal(upload.fileList[0], file);
+    assert.equal(upload.fileList[0].raw, file);
+    assert.equal(upload.value[0], file);
     let uploaded, uploadSuccess;
     upload.onSuccess = (reply, file, files) => { uploadSuccess = [reply.ok, file.name, files.length]; };
     upload.httpRequest = async ({ file, data, onProgress }) => {
@@ -276,7 +351,9 @@ if (!mode) {
     upload.beforeUpload = () => false;
     await upload.submit();
     assert.equal(uploaded, undefined);
+    assert.equal(upload.fileList.length, 0);
     upload.beforeUpload = () => true;
+    upload.handleStart(file);
     await upload.submit();
     assert.deepEqual(uploaded, ["demo.txt","李明"]);
     assert.deepEqual(uploadSuccess, [true, "demo.txt", 1]);
@@ -302,10 +379,10 @@ if (!mode) {
     assert.equal(aborted, 1);
     assert.equal(success, 0);
     upload.clearFiles();
-    const collapse = mount("collapse", { innerHTML: '<cv-collapse-item name="first">A</cv-collapse-item>' });
+    const collapse = mount("collapse", { innerHTML: '<csdn-collapse-item name="first">A</csdn-collapse-item>' });
     collapse.setActiveNames(["first"]);
     assert(collapse.firstElementChild.isActive);
-    const tabs = mount("tabs", { innerHTML: '<cv-tab-pane name="first">A</cv-tab-pane>' });
+    const tabs = mount("tabs", { innerHTML: '<csdn-tab-pane name="first">A</csdn-tab-pane>' });
     assert.equal(tabs.currentName, "first");
     assert.equal(tabs.tabNavRef.tabBarRef.ref.getAttribute("aria-selected"), "true");
     const menu = mount("menu", { options: [{ value: "region", label: "区域", children: [{ value: "a", label: "甲" }] }] });
@@ -315,6 +392,18 @@ if (!mode) {
     assert(!menu.shadowRoot.querySelector("details").open);
     const stat = mount("statistic", { value: 12345 });
     assert.equal(stat.displayValue, "12,345");
+  }
+  if (mode !== "html") {
+    const app = mode === "vue" ? (await import("vue")).createApp({}).use(ui.default) : null;
+    for (const [name, component] of Object.entries(ui)) {
+      if (!name.startsWith("Csdn")) continue;
+      assert.equal(app ? app.component(name) : ui.default[name], component, name + " 全量与按需入口应复用同一组件");
+    }
+    for (const slug of ["select", "tree-select", "table-v2"]) {
+      const group = await import("../dist/npm/" + mode + "/" + slug + ".js");
+      for (const [name, component] of Object.entries(group))
+        assert.equal(component, ui[name], slug + " 的 " + name + " 应与根入口一致");
+    }
   }
   assert.deepEqual(browserErrors, []);
   window.close();

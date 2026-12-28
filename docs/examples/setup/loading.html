@@ -1,0 +1,11 @@
+<p class="intro">将内容放入组件即可显示遮罩。loading 为 false 时关闭，fullscreen 可覆盖整个视口。</p>
+<section data-script="loading">
+  <h2>区域加载</h2>
+  <template>
+    <csdn-switch id="toggle" active-text="显示加载层" v-model="busy"></csdn-switch>
+    <csdn-loading v-model="busy" id="area" text="正在读取…">
+      <csdn-card><div style="height:105px">内容已就绪</div></csdn-card>
+    </csdn-loading>
+  </template>
+  <script setup src="../scripts/loading.js"></script>
+</section>

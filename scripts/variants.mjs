@@ -1,7 +1,14 @@
 import { formSource } from "./form-examples.mjs";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { variants } from "../examples/variants.mjs";
-import { usage } from "../examples/usage.mjs";
+import { parse } from "parse5";
+import { compileDemo } from "./csdn-setup.mjs";
+import { variants } from "../docs/examples/variants.mjs";
+import { usage } from "../docs/examples/usage.mjs";
+
+const { name: packageName } = JSON.parse(readFileSync("package.json", "utf8"));
+function frameworkImports(mode, imports) {
+  return `import { ${[...imports].sort().join(", ")} } from "${packageName}/${mode}";`;
+}
 
 const upper = (name) => name[0].toUpperCase() + name.slice(1);
 const camel = (name) => name.replace(/-(\w)/g, (_, c) => c.toUpperCase());
@@ -41,8 +48,27 @@ const modelNames = {
   "radio-group": "team",
 };
 
+function nativePage(template, code, key) {
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${key}</title>
+</head>
+<body>
+${indent(template, 2)}
+  <script type="module">
+${indent(code, 4)}
+  </script>
+</body>
+</html>`;
+}
+
 // 编译和复制都使用同一份源码，各小节的变量相互独立。
 function source(mode, key, demo) {
+  if (demo.source)
+    return demo.source(mode, { packageName, indent, nativePage: (template, code) => nativePage(template, code, key) });
   const { nodes } = demo;
   const react = mode === "react",
     vue = mode === "vue",
@@ -55,13 +81,13 @@ function source(mode, key, demo) {
     output = "";
   function component(tag) {
     if (tag === "div") return tag;
-    if (!react && !vue) return "cv-" + tag;
-    const name = "Cv" + upper(camel(tag));
+    if (!react && !vue) return "csdn-" + tag;
+    const name = "Csdn" + upper(camel(tag));
     imports.add(name);
     return name;
   }
   if (demo.formDemo)
-    return formSource(mode, key, demo, { pretty, indent, component, imports, quote });
+    return formSource(mode, key, demo, { pretty, indent, component, imports, quote, frameworkImports, packageName });
   let actionIndex = 0,
     hasRef = false;
   function node({ tag, props, children, model, trigger, targetRef, command }) {
@@ -213,10 +239,10 @@ function source(mode, key, demo) {
   const declarations = [...variables.values()].join("\n");
   if (native) {
     const init = imports.size
-      ? `import { ${[...imports].join(", ")} } from "/civic-ui/index.js";`
+      ? `import { ${[...imports].join(", ")} } from "/csdn-ui/index.js";`
       : variables.size
-        ? 'import { bindModel } from "/civic-ui/index.js";'
-        : 'import "/civic-ui/index.js";';
+        ? 'import { bindModel } from "/csdn-ui/index.js";'
+        : 'import "/csdn-ui/index.js";';
     const bind = variables.size
       ? (actions.length ? "const { state } = " : "") +
         "bindModel(document, { " +
@@ -224,28 +250,14 @@ function source(mode, key, demo) {
         " });"
       : "";
     const code = [init, declarations, bind, ...actions].filter(Boolean).join("\n");
-    return `<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${key}</title>
-  <link rel="stylesheet" href="/civic-ui/style.css">
-</head>
-<body>
-${indent(template, 2)}
-  <script type="module">
-${indent(code, 4)}
-  </script>
-</body>
-</html>`;
+    return nativePage(template, code, key);
   }
   if (!vue && !react && imports.size)
     actions.unshift(`import { ${[...imports].join(", ")} } from "/src/main.ts";`);
   const script = [declarations, ...actions].filter(Boolean).join("\n");
   if (!react && !vue)
     return template + (script ? "\n\n<script setup>\n" + indent(script, 2) + "\n</script>" : "");
-  const deps = `import { ${[...imports].sort().join(", ")} } from "civicui/${mode}";\nimport "civicui/style.css";`;
+  const deps = frameworkImports(mode, imports);
   if (vue)
     return `<script setup>
 ${modelName || hasRef ? 'import { ref } from "vue";\n' : ""}${deps}${script ? "\n\n" + script : ""}
@@ -278,60 +290,97 @@ function write(path, code) {
   if (!existsSync(path) || readFileSync(path, "utf8") !== code) writeFileSync(path, code);
 }
 
-export function variantExamples() {
-  const pages = new Map();
-  for (const [slug, samples] of Object.entries(variants)) {
-    const root = "examples/.variants/" + slug;
-    mkdirSync(root, { recursive: true });
-    const html = [];
-    const sections = samples.map((sample, i) => {
-      const key = slug + "-" + (i + 1);
-      const code = source("html", key, sample);
-      html.push({ code, native: source("native", key, sample) });
-      const text = usage[slug][sample.name];
-      if (!text) throw Error("缺少示例说明 " + slug + " " + sample.name);
-      const description = escape(text)
-        .replaceAll("\n", "</p><p>")
-        .replace(/`([^`]+)`/g, "<code>$1</code>");
-      return `<section class="variant-cell" id="example-${i + 1}">
-        <h2>${escape(sample.name)}</h2>
-        <p>${description}</p>
-        <div class="demo"><div class="variant-preview">${code}</div></div>
-      </section>`;
+const examples = "docs/examples";
+const read = path => readFileSync(examples + "/" + path, "utf8").replaceAll("\r\n", "\n");
+
+// 组合示例保留可编辑的 HTML 和独立脚本，页面只预渲染标题和使用说明。
+function combinedExamples(slug) {
+  const page = read("setup/" + slug + ".html");
+  const sections = [];
+  function visit(node) {
+    const attr = name => node.attrs?.find(item => item.name === name)?.value;
+    const script = attr("data-script");
+    if (node.tagName !== "section" || !script) {
+      node.childNodes?.forEach(visit);
+      return;
+    }
+    const body = name => {
+      const child = node.childNodes.find(item => item.tagName === name);
+      if (!child) return "";
+      const { startTag, endTag } = child.sourceCodeLocation;
+      return page.slice(startTag.endOffset, endTag.startOffset).trim();
+    };
+    const id = attr("id") || (sections.length ? "demo-" + script : "examples");
+    const description = body("p").replace(/<\/?code>/g, "`");
+    const template = body("template").replace(/^ {4}/gm, "");
+    const setup = read("scripts/" + script + ".js").trim();
+    const bindings = [];
+    function inspect(element) {
+      for (const { name, value } of element.attrs ?? []) {
+        if (/^(v-model|v-module|v-text|v-bind:|:)/.test(name))
+          bindings.push([element.tagName, name + '="' + value + '"']);
+      }
+      (element.content ?? element).childNodes?.forEach(inspect);
+    }
+    if (!sections.length && slug !== "start") inspect(node);
+    sections.push({
+      meta: { id, title: body("h2"), description, script, bindings },
+      code: template + "\n\n<script setup>\n" + indent(setup, 2) + "\n</script>",
+      native: sections.length ? undefined : read("html/" + slug + ".html").trim(),
     });
-    pages.set(slug, sections.join("\n"));
-    write(root + "/html.js", "export default " + quote(html) + ";\n");
-    for (const [mode, ext] of [
-      ["vue", "vue"],
-      ["react", "jsx"],
-    ]) {
-      const entries = samples.map((sample, i) => {
-        const file = `${i + 1}.${ext}`;
+  }
+  visit(parse(page, { sourceCodeLocationInfo: true }));
+  if (!sections.length) throw Error("缺少组合示例 " + slug);
+  return sections;
+}
+
+// 每个组件按环境加载一个模块，运行代码与复制代码使用同一份模板。
+function writeHtml(root, items) {
+  const imports = [];
+  const rows = items.map(({ code, native }, index) => {
+    const [markup, script] = code.split("<script setup>");
+    const key = "setup" + index;
+    if (script) {
+      const filename = root + "/" + key + ".js";
+      write(filename, compileDemo(markup, script.replace(/<\/script>\s*$/, ""), filename) + "\n");
+      imports.push(`import ${key} from "./${key}.js";`);
+    }
+    return `{ code: ${quote(code)}, native: ${quote(native)}, template: ${quote(markup.trim())}, setup: ${script ? key : "undefined"} }`;
+  });
+  return { imports, rows };
+}
+
+export function variantExamples() {
+  for (const [slug, samples] of Object.entries({ ...variants, start: [] })) {
+    const root = examples + "/.variants/" + slug;
+    mkdirSync(root, { recursive: true });
+    const combined = combinedExamples(slug);
+    const metadata = samples.map(({ name }, i) => {
+      const description = usage[slug][name];
+      if (!description) throw Error("缺少示例说明 " + slug + " " + name);
+      return { id: "example-" + (i + 1), title: name, description };
+    });
+    write(root + "/meta.json", quote({ variants: metadata, combined: combined.map(item => item.meta) }));
+    const group = (rows) => `export const variants = [${rows.slice(0, samples.length).join(",\n")}];\n` +
+      `export const combined = [${rows.slice(samples.length).join(",\n")}];\n`;
+    const html = samples.map((sample, i) => {
+      const key = slug + "-" + (i + 1);
+      return { code: source("html", key, sample), native: source("native", key, sample) };
+    });
+    const { imports, rows } = writeHtml(root, [...html, ...combined]);
+    write(root + "/html.js", ['import "/src/main.ts";', ...imports, group(rows)].join("\n"));
+
+    for (const [mode, ext] of [["vue", "vue"], ["react", "jsx"]]) {
+      const files = samples.map((sample, i) => {
+        const file = (i + 1) + "." + ext;
         write(root + "/" + file, source(mode, slug + "-" + (i + 1), sample) + "\n");
-        return `import Component${i} from "./${file}";\nimport code${i} from "./${file}?raw";`;
+        return "./" + file;
       });
-      const list = samples.map((_, i) => `{ Component:Component${i}, code:code${i} }`);
-      write(
-        root + "/" + mode + ".js",
-        entries.join("\n") + "\nexport default [" + list.join(",\n") + "];\n",
-      );
+      files.push("../../" + mode + "/" + slug + "." + ext);
+      const imports = files.map((file, i) =>
+        `import Component${i} from "${file}";\nimport code${i} from "${file}?raw";`);
+      const rows = files.map((_, i) => `{ Component: Component${i}, code: code${i}.trim() }`);
+      write(root + "/" + mode + ".js", [...imports, group(rows)].join("\n"));
     }
   }
-  return {
-    name: "civic:variants",
-    enforce: "pre",
-    transformIndexHtml: {
-      order: "pre",
-      handler(html, ctx) {
-        const slug = ctx.path.match(/^\/examples\/([\w-]+)\.html$/)?.[1];
-        if (!slug || slug === "start") return;
-        const page = pages.get(slug);
-        if (!page) throw Error("缺少示例 " + slug);
-        return html.replace(
-          /<section data-script=/,
-          () => `<div id="variants">${page}</div>\n    <section data-script=`,
-        );
-      },
-    },
-  };
 }

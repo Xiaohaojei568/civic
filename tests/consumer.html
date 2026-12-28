@@ -8,11 +8,21 @@
     <div class="stage" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center"></div>
     <script type="module">
       const params = new URLSearchParams(location.search);
-      const adapter =
-        params.get("framework") === "vue"
-          ? await import("../src/docs/mount-vue")
-          : await import("../src/docs/mount-react");
-      await adapter.mount(params.get("slug"), document.querySelector(".stage"));
+      const slug = params.get("slug");
+      const stage = document.querySelector(".stage");
+      if (params.get("framework") === "vue") {
+        const pages = import.meta.glob("../docs/examples/vue/*.vue", { import: "default" });
+        const { createApp } = await import("vue");
+        createApp(await pages["../docs/examples/vue/" + slug + ".vue"]()).mount(stage);
+      } else {
+        const pages = import.meta.glob("../docs/examples/react/*.jsx", { import: "default" });
+        const { createElement } = await import("react");
+        const { createRoot } = await import("react-dom/client");
+        const { flushSync } = await import("react-dom");
+        const Component = await pages["../docs/examples/react/" + slug + ".jsx"]();
+        const root = createRoot(stage);
+        flushSync(() => root.render(createElement(Component)));
+      }
       document.documentElement.dataset.ready = "true";
     </script>
   </body>

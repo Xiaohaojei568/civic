@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>表单 Form · CSDN UI</title>
+    <link rel="stylesheet" href="/csdn-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <csdn-form id="profile" v-model="profile" :rules="rules">
+      <csdn-form-item label="姓名" prop="name" required>
+        <csdn-input placeholder="请输入姓名"></csdn-input>
+      </csdn-form-item>
+      <csdn-form-item label="部门" prop="team" required>
+        <csdn-select options='["设计","研发"]'></csdn-select>
+      </csdn-form-item>
+      <csdn-form-item>
+        <csdn-button id="submit-profile" type="primary">校验</csdn-button>
+        <csdn-button native-type="reset">重置</csdn-button>
+        <output aria-live="polite" v-text="feedback"></output>
+      </csdn-form-item>
+    </csdn-form>
+    <script type="module">
+      import { bindModel } from "/csdn-ui/index.js";
+      const { state } = bindModel(document, {
+        profile: { name: "", team: "" },
+        rules: { name: [{ min: 2, message: "姓名至少两个字" }] },
+        feedback: "",
+      });
+      const form = document.querySelector("#profile");
+      async function submitForm(formEl) {
+        await formEl.validate((valid, fields) => {
+          state.feedback = valid ? formEl.model.name + "，校验通过" :
+            Object.values(fields).flat().map(error => error.message).join("、");
+        });
+      }
+      document.querySelector("#submit-profile").onclick = () => submitForm(form);
+      form.addEventListener("reset", () => {
+        state.feedback = "";
+      });
+    </script>
+  </body>
+</html>

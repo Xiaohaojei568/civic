@@ -1,0 +1,9 @@
+<p class="intro">按回车添加标签，点击叉号移除标签。空输入框中按退格可删除末项。</p>
+<section data-script="input-tag">
+  <h2>标签输入</h2>
+  <template>
+    <csdn-input-tag v-model="selected" max="6" placeholder="输入后按回车"></csdn-input-tag>
+    <output>当前值 <b v-text="selected"></b></output>
+  </template>
+  <script setup src="../scripts/input-tag.js"></script>
+</section>

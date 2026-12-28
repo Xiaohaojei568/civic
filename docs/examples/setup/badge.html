@@ -1,0 +1,12 @@
+<p class="intro">value 设置数字，超过 max 时折叠展示。is-dot 只显示圆点。</p>
+<section data-script="badge">
+  <h2>未读状态</h2>
+  <template>
+    <csdn-badge :value="count" :hide="hide"><csdn-button>评论</csdn-button></csdn-badge>
+    <csdn-badge value="123" max="99" type="warning"><csdn-button>消息</csdn-button></csdn-badge>
+    <csdn-badge is-dot><csdn-button>通知</csdn-button></csdn-badge>
+    <label>评论数 <csdn-input-number v-model="count" min="0" max="150"></csdn-input-number></label>
+    <csdn-switch v-model="hide" active-text="隐藏评论数"></csdn-switch>
+  </template>
+  <script setup src="../scripts/badge.js"></script>
+</section>

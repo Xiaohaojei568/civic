@@ -1,4 +1,4 @@
-// Civic Icons · 24 × 24 网格。最后一段路径用于第二种颜色。
+// CSDN Icons · 24 × 24 网格。最后一段路径用于第二种颜色。
 const circle = "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0";
 const square = "M3 6q0-3 3-3h12q3 0 3 3v12q0 3-3 3H6q-3 0-3-3z";
 // prettier-ignore

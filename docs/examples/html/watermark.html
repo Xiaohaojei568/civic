@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>水印 Watermark · CSDN UI</title>
+    <link rel="stylesheet" href="/csdn-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <csdn-watermark :content="text" :rotate="angle" gap="[50,40]">
+      <div style="height: 220px; background: var(--csdn-fill-color-light); padding: 24px">
+        产品设计稿
+      </div>
+    </csdn-watermark>
+    <csdn-input v-model="text" label="水印内容" placeholder="水印内容" clearable></csdn-input>
+    <label>
+      角度
+      <csdn-input-number v-model="angle" min="-90" max="90"></csdn-input-number>
+    </label>
+    <script type="module">
+      import { bindModel } from "/csdn-ui/index.js";
+      bindModel(document, {
+        text: "CSDN UI · 预览",
+        angle: -18,
+      });
+    </script>
+  </body>
+</html>

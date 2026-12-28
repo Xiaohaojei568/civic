@@ -1,6 +1,7 @@
 import { renderIcon } from "../../icons/lit";
 import { styleMap } from "lit-html/directives/style-map.js";
-import { html, nothing, dateKey, define } from "../../utils/CvElement";
+import { html, nothing, dateKey, define } from "../../utils/CsdnElement";
+import { getLocale, startOfWeek, translate, type Locale } from "../../utils/locale";
 import { PopupElement } from "../../utils/PopupElement";
 import styles from "./Pickers.css?inline";
 
@@ -9,16 +10,30 @@ const timeOf = (date: Date) => pad(date.getHours()) + ":" + pad(date.getMinutes(
 const atNoon = (day: string) => new Date(day + "T12:00:00");
 const offset = (date: Date) => (date.getDay() + 6) % 7;
 
-export function dayGrid(month: Date, cell: (date: Date, key: string) => ReturnType<typeof html>, weeks = false) {
+const days = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+export function weekdays(locale: Locale, first = startOfWeek(locale)) {
+  return days.map((_, i) => {
+    const day = (first + i) % 7;
+    return translate(locale, "datepicker.weeks." + days[day], "日一二三四五六"[day]);
+  });
+}
+
+export function monthName(locale: Locale, index: number) {
+  return translate(locale, "datepicker.months." + months[index], (index + 1) + " 月");
+}
+
+export function dayGrid(month: Date, cell: (date: Date, key: string) => ReturnType<typeof html>, weeks = false, locale = getLocale()) {
   const first = new Date(month.getFullYear(), month.getMonth(), 1);
-  const start = 1 - offset(first);
+  const start = 1 - (first.getDay() + 7 - startOfWeek(locale)) % 7;
   return html`<div class="days ${weeks ? "with-weeks" : ""}">
-    ${weeks ? html`<small>周</small>` : nothing}
-    ${[..."一二三四五六日"].map((s) => html`<small>${s}</small>`)}
+    ${weeks ? html`<small>${translate(locale, "datepicker.week", "周")}</small>` : nothing}
+    ${weekdays(locale).map((s) => html`<small>${s}</small>`)}
     ${Array.from({ length: 42 }, (_, i) => {
       const date = new Date(first.getFullYear(), first.getMonth(), start + i);
       const content = cell(date, dateKey(date));
-      return weeks && !(i % 7) ? html`<small>${weekKey(date).slice(-2)}</small>${content}` : content;
+      return weeks && !(i % 7) ? html`<small>${gridWeek(date, locale).slice(-2)}</small>${content}` : content;
     })}
   </div>`;
 }
@@ -34,18 +49,19 @@ export function shiftedDay(date: Date, key: CalendarMove) {
   return last;
 }
 
-export function validatedDateRange(start: Date, end: Date): [Date, Date][] {
+export function validatedDateRange(start: Date, end: Date, weekStart = 0): [Date, Date][] {
   const dates: [Date, Date][] = [];
   if (!Number.isFinite(+start) || !Number.isFinite(+end) || start > end) return dates;
   const delta = (end.getFullYear() - start.getFullYear()) * 12 + end.getMonth() - start.getMonth();
   if (delta > 1) return dates;
   const first = new Date(start), last = new Date(end);
-  first.setDate(first.getDate() - first.getDay());
-  last.setDate(last.getDate() + 6 - last.getDay());
+  const column = (date: Date) => (date.getDay() + 7 - weekStart) % 7;
+  first.setDate(first.getDate() - column(first));
+  last.setDate(last.getDate() + 6 - column(last));
   let cursor = first;
   while (cursor <= last) {
     const boundary = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0);
-    boundary.setDate(boundary.getDate() + 6 - boundary.getDay());
+    boundary.setDate(boundary.getDate() + 6 - column(boundary));
     dates.push([cursor, boundary < last ? boundary : last]);
     cursor = new Date(boundary);
     cursor.setDate(cursor.getDate() + 1);
@@ -64,6 +80,12 @@ function weekKey(date: Date) {
   thursday.setDate(date.getDate() + 3 - offset(date));
   const year = thursday.getFullYear();
   return year + "-W" + pad(1 + Math.floor((+thursday - +weekStart(year, 1)) / 604800000));
+}
+// 以每行的星期四确定 ISO 周号。切换首日后同一行仍对应同一个周值。
+function gridWeek(date: Date, locale: Locale) {
+  const first = startOfWeek(locale);
+  const index = (date.getDay() + 7 - first) % 7;
+  return weekKey(new Date(date.getFullYear(), date.getMonth(), date.getDate() - index + (11 - first) % 7));
 }
 function valid(value: string, mode: string) {
   if (!value) return true;
@@ -193,8 +215,8 @@ class DateField extends PopupElement {
     return this.mode === "time" && this.str("save-on-blur") !== "false";
   }
   private get mode() {
-    if (this.localName === "cv-time-picker") return "time";
-    if (this.localName === "cv-datetime-picker") return "datetime";
+    if (this.localName === "csdn-time-picker") return "time";
+    if (this.localName === "csdn-datetime-picker") return "datetime";
     return this.str("type").replace(/(range|s)$/, "") || "date";
   }
   private get range() {
@@ -315,11 +337,25 @@ class DateField extends PopupElement {
       max: this.range && !index && to && (!max || to < max) ? to : max,
     };
   }
+  private periodDisabled(date: Date, months: number) {
+    const blocked = this.disabledDate;
+    if (!blocked) return false;
+    const end = new Date(date.getFullYear(), date.getMonth() + months, 1);
+    for (const day = new Date(date); day < end; day.setDate(day.getDate() + 1))
+      if (!blocked(new Date(day))) return false;
+    return true;
+  }
+  private dateBlocked(value: string) {
+    if (this.mode === "time" || !this.disabledDate) return false;
+    const date = this.asDate(value);
+    const months = this.mode === "year" ? 12 : this.mode === "quarter" ? 3 : this.mode === "month" ? 1 : 0;
+    return months ? this.periodDisabled(date, months) : this.disabledDate(date);
+  }
   private allowed(value: string, index = this.active) {
     const { min, max } = this.limits(index);
     if (!value) return true;
     if ((min && value < min) || (max && value > max)) return false;
-    if (this.mode !== "time" && this.disabledDate?.(this.asDate(value))) return false;
+    if (this.dateBlocked(value)) return false;
     if (this.mode !== "time" && this.mode !== "datetime") return true;
     return !this.timeBlocked(value, index);
   }
@@ -352,7 +388,7 @@ class DateField extends PopupElement {
       case "month":
         return day.slice(0, 7);
       case "week":
-        return weekKey(date);
+        return gridWeek(date, getLocale(this));
       default:
         return day;
     }
@@ -424,7 +460,7 @@ class DateField extends PopupElement {
     if (!this.opened || !this.saveOnBlur || this.disabled || this.has("readonly")) return;
     const value = this.values[this.active] ?? "";
     const input = this.shadowRoot?.querySelectorAll("input")[this.active];
-    const displayed = this.display(value || (this.allowed(this.draft) ? this.draft : ""));
+    const displayed = this.display(this.allowed(this.draft) ? this.draft : value);
     if (input && input.value !== displayed) {
       this.edit(input, this.active, displayed);
       return;
@@ -457,7 +493,7 @@ class DateField extends PopupElement {
   }
   connectedCallback() {
     if (this.inline) this.prepare(0);
-    if (this.localName === "cv-time-picker") {
+    if (this.localName === "csdn-time-picker") {
       // 外部点击先于原生 blur 发生，面板关闭前需要读取尚未确认的时间。
       const signal = this.signal;
       document.addEventListener("pointerdown", event => {
@@ -521,7 +557,7 @@ class DateField extends PopupElement {
     if (this.range && list[0] > list[1]) return;
     const min = this.normalizeValue(this.str("min")), max = this.normalizeValue(this.str("max"));
     if (list.some((v, i) => !v || !valid(v, this.mode) || (min && v < min) || (max && v > max)
-      || (this.mode !== "time" && this.disabledDate?.(this.asDate(v)))
+      || this.dateBlocked(v)
       || ((this.mode === "time" || this.mode === "datetime") && this.timeBlocked(v, i)))) return;
     const values = list.map((v, i) => this.output(v, i));
     this.discardRange();
@@ -544,6 +580,10 @@ class DateField extends PopupElement {
     const text = input.value.trim();
     if (text === previous) return;
     if (!text && !this.range) return this.clear();
+    if (!text && this.mode === "time") {
+      input.value = previous;
+      return;
+    }
     if (!this.save(this.normalizeValue(text, this.displayFormat), index, false)) input.value = previous;
     else input.value = this.display(this.values[index] ?? "");
   }
@@ -556,18 +596,40 @@ class DateField extends PopupElement {
     this.refresh();
     this.centerTime();
   }
-  private moveFocus(event: KeyboardEvent) {
+  private moveFocus(event: KeyboardEvent, stepPanel: (date: Date) => void) {
     const button = event.target;
     if (!(button instanceof HTMLButtonElement) || !button.closest(".days, .periods")) return;
     const cells = Array.from(button.parentElement!.querySelectorAll("button"));
     const width = button.closest(".days") ? 7 : 3;
+    const index = cells.indexOf(button);
+    if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      const first = index - index % width;
+      const row = cells.slice(first, first + width).filter(cell => !cell.disabled);
+      row.at(event.key === "Home" ? 0 : -1)?.focus();
+      return;
+    }
+    if (button.dataset.day && (event.key === "PageUp" || event.key === "PageDown")) {
+      event.preventDefault();
+      const prev = event.key === "PageUp";
+      const next = shiftedDay(atNoon(button.dataset.day), event.shiftKey
+        ? prev ? "prev-year" : "next-year" : prev ? "prev-month" : "next-month");
+      const key = dateKey(next);
+      const { min, max } = this.limits();
+      if (this.mode !== "week" && ((min && key < min.slice(0, 10)) || (max && key > max.slice(0, 10)))) return;
+      if (this.disabledDate?.(next)) return;
+      const container = button.closest(".pick-calendar")!;
+      stepPanel(next);
+      container.querySelector<HTMLButtonElement>('[data-day="' + key + '"]:enabled')?.focus();
+      return;
+    }
     const delta: Record<string, number> = {
       ArrowLeft: -1, ArrowRight: 1, ArrowUp: -width, ArrowDown: width,
     };
     const step = delta[event.key];
     if (!step) return;
     event.preventDefault();
-    for (let i = cells.indexOf(button) + step; cells[i]; i += step) {
+    for (let i = index + step; cells[i]; i += step) {
       if (!cells[i].disabled) {
         cells[i].focus();
         break;
@@ -586,7 +648,9 @@ class DateField extends PopupElement {
     const year = cursor.getFullYear(), month = cursor.getMonth();
     const years = page === "years", months = page === "months", quarters = page === "quarters";
     const base = year - (year % 10);
+    const unit = years ? "Decade" : months || quarters ? "Year" : "Month";
     const label = years ? "十年" : months || quarters ? "一年" : "个月";
+    const locale = getLocale(this);
     const step = (target: Date) => {
       this.movePanel(right, target, page);
       const date = this.dual ? [new Date(this.cursor), new Date(this.rightCursor)] : new Date(target);
@@ -608,21 +672,21 @@ class DateField extends PopupElement {
       const target = new Date(year, month + delta * this.span(page), 1);
       const overlap = this.dual && this.has("unlink-panels") && page === this.initialPage &&
         (right ? this.period(target) <= this.period(this.cursor) : this.period(target) >= this.period(this.rightCursor));
-      return html`<button type="button" aria-label=${(delta < 0 ? "上" : "下") + label}
+      return html`<button type="button" aria-label=${this.t((delta < 0 ? "datepicker.prev" : "datepicker.next") + unit, (delta < 0 ? "上" : "下") + label)}
         ?disabled=${overlap} @click=${() => step(target)}>
         <slot name=${name}>${renderIcon(delta < 0 ? "arrow-left" : "arrow-right", "17")}</slot>
       </button>`;
     };
-    return html`<div class="pick-calendar" role="group" aria-label=${this.dual ? right ? "右侧日期" : "左侧日期" : "日期"}
-      @keydown=${(event: KeyboardEvent) => this.moveFocus(event)}>
+    return html`<div class="pick-calendar" role="group" aria-label=${this.dual ? right ? this.t("datepicker.right", "右侧日期") : this.t("datepicker.left", "左侧日期") : this.t("datepicker.date", "日期")}
+      @keydown=${(event: KeyboardEvent) => this.moveFocus(event, step)}>
       <header class="pick-heading">
         ${nav(-1)}
         <strong>${
           years
-            ? `${base} – ${base + 9} 年`
+            ? this.t("datepicker.year", "{year} 年", { year: `${base} – ${base + 9}` })
             : html`
-          <button type="button" @click=${() => switchPage("years")}>${year} 年</button>
-          ${months || quarters ? nothing : html`<button type="button" @click=${() => switchPage("months")}>${month + 1} 月</button>`}`
+          <button type="button" @click=${() => switchPage("years")}>${this.t("datepicker.year", "{year} 年", { year })}</button>
+          ${months || quarters ? nothing : html`<button type="button" @click=${() => switchPage("months")}>${monthName(locale, month)}</button>`}`
         }
         </strong>
         ${nav(1)}
@@ -634,34 +698,43 @@ class DateField extends PopupElement {
           const key = years ? String(base + i) : quarters ? year + "-Q" + (i + 1) : year + "-" + pad(i + 1);
           const final = this.mode === (years ? "year" : quarters ? "quarter" : "month");
           const selected = this.many ? this.batch.includes(key) : this.range && final ? endpoint(key) : this.draft.startsWith(key);
+          const date = new Date(years ? base + i : year, years ? 0 : quarters ? i * 3 : i, 1);
+          const disabled = final ? !this.allowed(key) : !!((min && key < min.slice(0, key.length)) ||
+            (max && key > max.slice(0, key.length)) || this.periodDisabled(date, years ? 12 : 1));
+          const renderText = years ? base + i : quarters ? this.t("datepicker.quarter", "第 {quarter} 季度", { quarter: i + 1 }) : monthName(locale, i);
+          const current = today.startsWith(key);
           return html`<button type="button" class=${selected ? "active" : final && inside(key) ? "inside" : ""}
             aria-pressed=${selected} aria-label=${key}
-            ?disabled=${final ? !this.allowed(key) : !!((min && key < min.slice(0, key.length)) || (max && key > max.slice(0, key.length)))}
+            ?disabled=${disabled}
             @mouseenter=${() => final && this.preview(key)}
             @focus=${() => final && this.preview(key)}
             @click=${() => {
               if (final) return this.save(key);
               this.movePanel(right, new Date(years ? base + i : year, years ? month : i, 1),
                 years ? (this.mode === "quarter" ? "quarters" : "months") : "days");
-            }}>${years ? base + i : quarters ? "第 " + (i + 1) + " 季度" : i + 1 + " 月"}</button>`;
+            }}>${this.scopedSlot("default", {
+              date, text: years ? base + i : i, renderText, isCurrent: selected, disabled,
+              type: current ? "today" : "normal", inRange: inside(key),
+            }, renderText)}</button>`;
         })}
       </div>`
           : dayGrid(cursor, (date, day) => {
               if (this.dual && date.getMonth() !== month &&
                   this.period(date) === this.period(right ? this.cursor : this.rightCursor))
                 return html`<button type="button" disabled aria-hidden="true" class="placeholder"></button>`;
-              const key = this.mode === "week" ? weekKey(date) : day;
+              const key = this.mode === "week" ? gridWeek(date, locale) : day;
               const selected = this.many ? this.batch.includes(key) : this.range ?
                 endpoint(key) || (this.mode === "datetime" && this.draft.startsWith(key)) : this.draft.startsWith(key);
-              return html`<button type="button" aria-label=${key} aria-pressed=${selected}
+              const disabled = !!((min && key < min.slice(0, 10)) || (max && key > max.slice(0, 10)) || this.disabledDate?.(new Date(date)));
+              return html`<button type="button" data-day=${day} aria-label=${key} aria-pressed=${selected}
           class="${date.getMonth() !== month ? "muted" : ""} ${inside(key) ? "inside" : ""} ${day === today ? "today" : ""} ${selected ? "active" : ""} ${this.cellClassName?.(new Date(date)) ?? ""}"
-          ?disabled=${!!((min && key < min.slice(0, 10)) || (max && key > max.slice(0, 10)) || this.disabledDate?.(new Date(date)))}
+          ?disabled=${disabled}
           @mouseenter=${() => this.preview(key)} @focus=${() => this.preview(key)}
           @click=${() => this.selectDay(key)}>${this.scopedSlot("default", {
-            date: new Date(date), text: date.getDate(), isCurrent: selected, type: date.getMonth() === month
-              ? "normal" : date < cursor ? "prev-month" : "next-month",
+            date: new Date(date), text: date.getDate(), isCurrent: selected, disabled, inRange: inside(key),
+            type: date.getMonth() === month ? day === today ? "today" : "normal" : date < cursor ? "prev-month" : "next-month",
           }, date.getDate())}<slot name=${day}></slot></button>`;
-            }, this.has("show-week-number"))
+            }, this.has("show-week-number"), locale)
       }
     </div>`;
   }
@@ -669,7 +742,13 @@ class DateField extends PopupElement {
     const parts = this.draft.split("T").at(-1)!.split(":");
     const prefix = this.mode === "datetime" ? this.draft.slice(0, 11) : "";
     const { min, max } = this.limits();
-    const units = this.seconds ? ["时", "分", "秒"] : ["时", "分"];
+    const units = this.seconds ? [this.t("datepicker.hour", "时"), this.t("datepicker.minute", "分"), this.t("datepicker.second", "秒")] : [this.t("datepicker.hour", "时"), this.t("datepicker.minute", "分")];
+    const meridiem = this.displayFormat.replace(/\[[^\]]*\]/g, "").match(/[Aa]/)?.[0];
+    const clockText = (index: number, part: string) => {
+      if (index || !meridiem) return part;
+      const suffix = +part >= 12 ? "PM" : "AM";
+      return pad(+part % 12 || 12) + " " + (meridiem === "a" ? suffix.toLowerCase() : suffix);
+    };
     const choose = (next: string) => {
       this.draft = this.clampDraft(next);
       if (!this.confirm) {
@@ -702,9 +781,9 @@ class DateField extends PopupElement {
     if (this.has("arrow-control")) {
       return html`<div class="clock arrows">
         ${units.map((unit, index) => html`<div>
-          <button type="button" aria-label=${"增加" + unit} @click=${() => arrow(index, 1)}>${renderIcon("arrow-up")}</button>
-          <b>${parts[index]}</b><small>${unit}</small>
-          <button type="button" aria-label=${"减少" + unit} @click=${() => arrow(index, -1)}>${renderIcon("arrow-down")}</button>
+          <button type="button" aria-label=${this.t("datepicker.increase", "增加{unit}", { unit })} @click=${() => arrow(index, 1)}>${renderIcon("arrow-up")}</button>
+          <b>${clockText(index, parts[index])}</b><small>${unit}</small>
+          <button type="button" aria-label=${this.t("datepicker.decrease", "减少{unit}", { unit })} @click=${() => arrow(index, -1)}>${renderIcon("arrow-down")}</button>
         </div>`)}
       </div>`;
     }
@@ -737,7 +816,7 @@ class DateField extends PopupElement {
               }}
               @click=${() => {
                 choose(next);
-              }}>${n}</button>`;
+              }}>${clockText(index, n)}</button>`;
           })}
         </div>
       </div>`,
@@ -750,24 +829,24 @@ class DateField extends PopupElement {
     const blocked = this.disabled || this.has("readonly");
     const values = this.values;
     const fields = values.map(value => this.display(value));
-    if (this.opened && this.saveOnBlur && !values[this.active] && this.allowed(this.draft))
+    if (this.opened && mode === "time" && this.allowed(this.draft))
       fields[this.active] = this.display(this.draft);
     const names = this.read("name");
     const ids = this.read("id");
-    const labels = [this.str("start-placeholder", "开始"), this.str("end-placeholder", "结束")];
+    const labels = [this.str("start-placeholder", this.t("datepicker.start", "开始")), this.str("end-placeholder", this.t("datepicker.end", "结束"))];
     const now = this.forDay(new Date());
     const hint = this.str(
       "placeholder",
-      mode === "time" ? "选择时间" : mode === "datetime" ? "选择日期时间" : "选择日期",
+      mode === "time" ? this.t("datepicker.selectTime", "选择时间") : mode === "datetime" ? this.t("datepicker.selectDateTime", "选择日期时间") : this.t("datepicker.selectDate", "选择日期"),
     );
     const editor = html`<div class="field dates ${this.size} ${this.range ? "range" : ""}" aria-expanded=${this.opened}
       @click=${(e: MouseEvent) => {
         if (e.target === e.currentTarget) this.show();
       }}>
-      ${this.inline ? nothing : html`<button type="button" class="trigger" aria-label="打开选择面板" ?disabled=${blocked}
+      ${this.inline ? nothing : html`<button type="button" class="trigger" aria-label=${this.t("datepicker.open", "打开选择面板")} ?disabled=${blocked}
         @click=${() => (this.opened ? this.hide() : this.show())}>${renderIcon(this.str("prefix-icon", mode === "time" ? "clock" : "calendar"), "17")}</button>`}
       ${(this.many ? [fields.join("、")] : fields).map(
-        (value, i) => html`${i ? html`<span class="muted"><slot name="range-separator">${this.str("range-separator", "至")}</slot></span>` : nothing}
+        (value, i) => html`${i ? html`<span class="muted"><slot name="range-separator">${this.str("range-separator", this.t("datepicker.to", "至"))}</slot></span>` : nothing}
         <input type="text" role="combobox" autocomplete="off" aria-expanded=${this.opened && this.active === i}
           aria-haspopup="dialog" aria-label=${this.range ? labels[i] : this.str("aria-label", this.str("label", hint))}
           id=${(Array.isArray(ids) ? ids[i] : i && ids ? ids + "-end" : ids) || nothing}
@@ -789,9 +868,10 @@ class DateField extends PopupElement {
               const target = panel?.querySelector<HTMLButtonElement>(".active:enabled") ??
                 panel?.querySelector<HTMLButtonElement>(".days button:enabled, .periods button:enabled, .clock button:enabled");
               target?.focus();
-            } else if (e.key === "Enter") {
+            } else if (e.key === "Enter" && !e.isComposing) {
               e.preventDefault();
-              this.edit(input, i, value);
+              if (mode === "time" && this.opened && input.value === value) this.save(this.draft, i);
+              else this.edit(input, i, value);
             } else if (e.key === "Escape") {
               this.cancelEdit();
               input.value = this.many ? this.values.map(v => this.display(v)).join("、") : this.display(this.values[i]);
@@ -800,12 +880,21 @@ class DateField extends PopupElement {
           @input=${(e: Event) => e.stopPropagation()}
           @change=${(e: Event) => {
             e.stopPropagation();
-            this.edit(e.target as HTMLInputElement, i, value);
+            const input = e.target as HTMLInputElement;
+            if (mode === "time" && !this.saveOnBlur) {
+              const time = this.normalizeValue(input.value.trim(), this.displayFormat);
+              if (this.opened && time && valid(time, mode) && this.allowed(time, i)) {
+                this.draft = time;
+                this.refresh();
+                this.centerTime();
+              }
+              input.value = this.opened ? this.display(this.draft) : value;
+            } else this.edit(input, i, value);
           }}/>`,
       )}
       ${
         this.str("clearable") !== "false" && values.some(Boolean)
-          ? html`<button type="button" aria-label="清空" ?disabled=${blocked}
+          ? html`<button type="button" aria-label=${this.t("datepicker.clear", "清空")} ?disabled=${blocked}
         @click=${() => this.clear()}>${renderIcon(this.str("clear-icon", "close"), "15")}</button>`
           : nothing
       }
@@ -821,18 +910,18 @@ class DateField extends PopupElement {
       </div>
       ${!this.footer ? nothing : html`<footer>
         ${hasTime && this.str("show-now") === "false" ? nothing :
-          html`<button type="button" class="quick" ?disabled=${!this.allowed(now)} @click=${() => this.save(this.forDay(new Date()))}>${hasTime ? "此刻" : "今天"}</button>`}
+          html`<button type="button" class="quick" ?disabled=${!this.allowed(now)} @click=${() => this.save(this.forDay(new Date()))}>${hasTime ? this.t("datepicker.now", "此刻") : this.t("datepicker.today", "今天")}</button>`}
         ${
           this.many
-            ? html`<span class="muted">已选 ${this.batch.length} 项</span>
+            ? html`<span class="muted">${this.t("datepicker.selected", "已选 {count} 项", { count: this.batch.length })}</span>
               ${!this.confirm ? nothing : html`<button type="button" class="btn primary" @click=${() => {
                 this.commit(this.batch.map((v, i) => this.output(v, i)));
                 this.hide();
-              }}>确定</button>`}`
+              }}>${this.t("datepicker.confirm", "确定")}</button>`}`
             : hasTime && this.confirm
-            ? html`<button type="button" @click=${() => this.cancelEdit()}>取消</button>
-          <button type="button" class="btn primary" ?disabled=${!this.allowed(this.draft)} @click=${() => this.save(this.draft)}>确定</button>`
-            : html`<span class="muted">${this.range ? (this.active ? "选择结束" : "选择开始") : this.draft}</span>`
+            ? html`<button type="button" @click=${() => this.cancelEdit()}>${this.t("datepicker.cancel", "取消")}</button>
+          <button type="button" class="btn primary" ?disabled=${!this.allowed(this.draft)} @click=${() => this.save(this.draft)}>${this.t("datepicker.confirm", "确定")}</button>`
+            : html`<span class="muted">${this.range ? (this.active ? this.t("datepicker.selectEnd", "选择结束") : this.t("datepicker.selectStart", "选择开始")) : this.draft}</span>`
         }
       </footer>`}`;
     if (this.inline) return html`<fieldset ?disabled=${blocked}
@@ -879,9 +968,9 @@ define("date-picker-panel", DatePanel, attributes + " border");
 
 declare global {
   interface HTMLElementTagNameMap {
-    "cv-date-picker": DateField;
-    "cv-date-picker-panel": DatePanel;
-    "cv-datetime-picker": DateField;
-    "cv-time-picker": DateField;
+    "csdn-date-picker": DateField;
+    "csdn-date-picker-panel": DatePanel;
+    "csdn-datetime-picker": DateField;
+    "csdn-time-picker": DateField;
   }
 }

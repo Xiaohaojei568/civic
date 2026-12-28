@@ -5,8 +5,8 @@
 <pre id="status">检查中</pre>
 <main style="margin:120px 80px; width:180px;height:42px;transform:translateZ(0);overflow:hidden">
   <button id="trigger">保存</button>
-  <cv-message v-model="open" :message="text" duration="0" show-close></cv-message>
-  <cv-notification v-model="visible" duration="0" title="进度"><cv-progress percentage="68"></cv-progress></cv-notification>
+  <csdn-message v-model="open" :message="text" duration="0" show-close></csdn-message>
+  <csdn-notification v-model="visible" duration="0" title="进度"><csdn-progress percentage="68"></csdn-progress></csdn-notification>
 </main>
 <script type="module">
 import { message, notify, bindModel, messageBox, loading } from "/src/main.ts";
@@ -24,7 +24,7 @@ const width=()=>document.documentElement.clientWidth;
 const near=(a,b)=>Math.abs(a-b)<1.1;
 try {
   const main=document.querySelector("main");
-  const msg=main.querySelector("cv-message"), note=main.querySelector("cv-notification");
+  const msg=main.querySelector("csdn-message"), note=main.querySelector("csdn-notification");
   const {state}=bindModel(main,{open:false,visible:false,text:"保存成功"});
   const trigger=document.querySelector("#trigger");
   const before=trigger.getBoundingClientRect();
@@ -35,7 +35,7 @@ try {
   ok(rect(msg).height<=54 && rect(msg).height>=36,"单行消息高度");
   ok(near(rect(note).right,width()-16)&&near(rect(note).top,16),"声明式通知在视口右上角");
   ok(near(before.left,trigger.getBoundingClientRect().left)&&main.scrollWidth===main.clientWidth,"父元素裁剪和布局");
-  ok(note.querySelector("cv-progress").assignedSlot,"通知插槽保留");
+  ok(note.querySelector("csdn-progress").assignedSlot,"通知插槽保留");
   state.text="完成";
   ok(surface(msg).textContent.includes("完成"),"显示期间更新内容");
   surface(msg).querySelector("button").click();
@@ -103,7 +103,7 @@ try {
   surface(held).dispatchEvent(new Event("mouseleave"));
   await wait(410);
   ok(!held.isConnected,"恢复倒计时");
-  const float=document.createElement("cv-popover");
+  const float=document.createElement("csdn-popover");
   float.innerHTML='<button slot="reference">打开</button><strong>内容</strong>';
   float.setAttribute("trigger","contextmenu");
   float.setAttribute("placement","bottom-end");
@@ -127,7 +127,7 @@ try {
   float.setAttribute("persistent","false");
   ok(!float.popperRef,"关闭持久化销毁面板");
   const anchor=document.querySelector("#trigger");
-  const tip=document.createElement("cv-tooltip");
+  const tip=document.createElement("csdn-tooltip");
   tip.setAttribute("content","提示");
   tip.setAttribute("virtual-triggering","");
   tip.setAttribute("focus-on-target","");
@@ -153,12 +153,12 @@ try {
   tip.remove();
   nextAnchor.click();
   ok(!tip.popupVisible,"移除时释放事件");
-  const progress=note.querySelector("cv-progress");
+  const progress=note.querySelector("csdn-progress");
   progress.color=[{percentage:100,color:"red"},{percentage:70,color:"green"}];
   progress.format=n=>"完成"+n;
   ok(progress.shadowRoot.textContent.includes("完成68")&&progress.shadowRoot.querySelector(".progress").style.getPropertyValue("--bar").trim()==="green","分段颜色、格式化");
   const originalOverflow=document.body.style.overflow;
-  const modal=document.createElement("cv-dialog"), drawer=document.createElement("cv-drawer");
+  const modal=document.createElement("csdn-dialog"), drawer=document.createElement("csdn-drawer");
   modal.setAttribute("open-delay","70");
   modal.setAttribute("destroy-on-close","");
   modal.setAttribute("draggable","");
@@ -188,7 +188,7 @@ try {
   modal.remove();drawer.remove();
   const legacy=messageBox("保存文件？","确认");
   await wait();
-  const findBox=()=>document.querySelector("cv-message-box");
+  const findBox=()=>document.querySelector("csdn-message-box");
   findBox().dialog.querySelector("footer button").click();
   ok(await legacy===false,"原有取消返回值");
   let complete, submits=0;
@@ -249,7 +249,7 @@ try {
   const service=loading();
   const binding=bindModel(region,{busy:true,label:"更新"});
   await wait();
-  const directed=Array.from(document.querySelectorAll("body > cv-loading")).find(node=>node!==service);
+  const directed=Array.from(document.querySelectorAll("body > csdn-loading")).find(node=>node!==service);
   ok(directed?.shadowRoot.textContent.includes("更新")&&document.body.style.overflow==="hidden","全屏指令及滚动锁");
   binding.state.label="加载中…";
   await wait();
@@ -262,13 +262,13 @@ try {
     render:()=>withDirectives(h("div",{"element-loading-text":"正在读取"}),[[vLoading,busy.value]])
   });
   app.mount(region);
-  ok(region.querySelector("cv-loading")?.shadowRoot.textContent.includes("正在读取"),"Vue 指令显示加载遮罩");
+  ok(region.querySelector("csdn-loading")?.shadowRoot.textContent.includes("正在读取"),"Vue 指令显示加载遮罩");
   busy.value=false;
   await nextTick();
-  ok(!region.querySelector("cv-loading"),"Vue 指令恢复内容");
+  ok(!region.querySelector("csdn-loading"),"Vue 指令恢复内容");
   busy.value=true;
   await nextTick();
-  const vueMask=region.querySelector("cv-loading");
+  const vueMask=region.querySelector("csdn-loading");
   app.unmount();
   ok(vueMask&&!vueMask.isConnected&&!vueMask.activeMask,"Vue 卸载释放指令实例");
   region.remove();

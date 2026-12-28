@@ -1,0 +1,12 @@
+<p class="intro">type 切换颜色，effect 控制填充方式。设置 closable 后可以关闭，监听 close 并调用 preventDefault() 可阻止移除。</p>
+<section data-script="tag">
+  <h2>可关闭的标签</h2>
+  <template>
+    <csdn-tag :type="tone" :closable="closable">设计</csdn-tag>
+    <csdn-tag type="success" effect="dark" :closable="closable">完成</csdn-tag>
+    <csdn-tag type="warning" effect="plain" round>待确认</csdn-tag>
+    <csdn-switch v-model="closable" active-text="允许关闭"></csdn-switch>
+    <csdn-segmented v-model="tone" options='["primary","success","danger"]'></csdn-segmented>
+  </template>
+  <script setup src="../scripts/tag.js"></script>
+</section>

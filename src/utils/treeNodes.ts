@@ -1,4 +1,4 @@
-import type { Row } from "./CvElement";
+import type { Row } from "./CsdnElement";
 
 type Key = string | number;
 export type TreeTarget = Row | Key;

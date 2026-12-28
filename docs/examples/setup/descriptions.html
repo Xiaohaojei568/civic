@@ -1,0 +1,14 @@
+<p class="intro">column 是每行列数。为每个 csdn-descriptions-item 设置 label，值使用默认插槽。</p>
+<section data-script="descriptions">
+  <h2>项目详情</h2>
+  <template>
+    <csdn-descriptions title="项目资料" :column="count">
+      <csdn-descriptions-item label="项目">CSDN UI</csdn-descriptions-item>
+      <csdn-descriptions-item label="类型">组件库</csdn-descriptions-item>
+      <csdn-descriptions-item label="状态"><csdn-tag type="success">开发中</csdn-tag></csdn-descriptions-item>
+      <csdn-descriptions-item label="语言">TypeScript</csdn-descriptions-item>
+    </csdn-descriptions>
+    <label>每行列数 <csdn-input-number v-model="count" min="1" max="3"></csdn-input-number></label>
+  </template>
+  <script setup src="../scripts/descriptions.js"></script>
+</section>

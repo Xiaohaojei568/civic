@@ -1,0 +1,227 @@
+:root {
+  --paper: #fff;
+  --ink: #1b203b;
+  --muted: #68738d;
+  --line: #e5eaf2;
+  --blue: #5754d9;
+  --wash: #efefff;
+  --tint: #f7f8fc;
+  --art: #6966e6;
+  --pale: #dedaff;
+  --dark-art: #423fb1;
+  color-scheme: light;
+}
+:root.dark {
+  color-scheme: dark;
+  --paper: #151921;
+  --ink: #e4eaf7;
+  --muted: #9daac0;
+  --blue: #b3b1ff;
+  --line: #303948;
+  --wash: #2d2d53;
+  --tint: #1b2230;
+  --pale: #454778;
+  --dark-art: #aaa8ff;
+  --art: #908eff;
+  --csdn-color-primary: #625fdc;
+  --csdn-contrast-lift: 43%;
+  --csdn-text-color-secondary: var(--muted);
+  --csdn-text-color-regular: #d1d9e8;
+  --csdn-border-color: var(--line);
+  --csdn-fill-color-blank: var(--paper);
+  --csdn-fill-color-light: var(--tint);
+  --csdn-fill-color: var(--wash);
+  --csdn-fill-color-dark: #303948;
+}
+
+.stage:has(.demo-line) { container-type: inline-size; }
+.stage .demo-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.stage .demo-line > b {
+  width: 68px;
+  font-weight: 400;
+  color: var(--muted);
+}
+@container (max-width: 670px) {
+  .stage .demo-line > b { width: 100%; }
+}
+
+.stage > * {
+  max-width: 100%;
+  min-width: 0;
+}
+.stage > output {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: var(--tint);
+}
+.stage > output b {
+  color: var(--blue);
+  font-weight: 600;
+}
+.stage > output:empty {
+  display: none;
+}
+.stage > label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.variant-preview {
+  padding: 26px 28px;
+  min-height: 102px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  min-width: 0;
+}
+.variant-preview > * {
+  max-width: 100%;
+  min-width: 0;
+}
+.variant-preview > output {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  color: var(--muted);
+  background: var(--tint);
+  padding: 6px 12px;
+  font:
+    13px/1.65 Consolas,
+    "Microsoft YaHei",
+    monospace;
+  overflow-wrap: anywhere;
+  border-radius: 6px;
+  white-space: pre-wrap;
+}
+.variant-preview > output span {
+  color: var(--blue);
+}
+.variant-preview > output span:empty::after {
+  content: "空";
+  color: var(--muted);
+}
+.variant-preview csdn-image {
+  width: 200px;
+  height: 100px;
+}
+.variant-preview csdn-color {
+  min-width: 130px;
+}
+.variant-preview
+  :is(
+    csdn-row,
+    csdn-skeleton,
+    csdn-container,
+    csdn-card,
+    csdn-form,
+    csdn-table,
+    csdn-table-v2,
+    csdn-infinite-scroll,
+    csdn-carousel,
+    csdn-tabs,
+    csdn-collapse,
+    csdn-descriptions,
+    csdn-alert,
+    csdn-splitter,
+    csdn-watermark,
+    csdn-loading,
+    csdn-divider,
+    csdn-calendar
+  ) {
+  width: 100%;
+}
+.variant-preview:has(csdn-affix) {
+  display: block;
+  min-height: 210px;
+}
+.variant-preview:has(csdn-tooltip) {
+  justify-content: center;
+  min-height: 160px;
+}
+.variant-preview csdn-progress:not([type]) {
+  width: 100%;
+}
+.variant-preview:has(csdn-tree, csdn-tree-v2) {
+  align-items: flex-start;
+}
+.variant-preview :is(csdn-tree, csdn-tree-v2) {
+  width: min(350px, 100%);
+}
+
+
+:root {
+  --vp-font-family-base: Inter, "Segoe UI", "Microsoft YaHei", sans-serif;
+  --vp-c-brand-1: var(--blue);
+  --vp-c-brand-2: #6562e1;
+  --vp-c-brand-3: #504dc4;
+  --vp-c-brand-soft: var(--wash);
+  --vp-c-bg: var(--paper);
+  --vp-c-bg-soft: var(--tint);
+  --vp-c-text-1: var(--ink);
+  --vp-c-divider: var(--line);
+  /* VitePress 从 1440px 开始按布局宽度计算侧栏偏移，避免中等屏幕出现负偏移。 */
+  --vp-layout-max-width: clamp(1440px, 100vw, 1728px);
+  --vp-sidebar-width: 284px;
+  --vp-c-bg-alt: var(--paper);
+}
+.dark {
+  --vp-c-brand-2: #9895ef;
+  --vp-c-brand-3: #807cf4;
+}
+.VPNav .VPNavBarTitle .title { font-size: 19px; letter-spacing: -.4px; font-weight: 700; }
+.VPNav .VPNavBarTitle .logo { height: 31px; }
+.VPSidebar .VPSidebarItem.level-1 .text { font-weight: 400; font-size: 13px; }
+.VPSidebar .VPSidebarItem.level-1 .link { padding: 4px 10px; border-radius: 7px; }
+.VPSidebar .VPSidebarItem.level-1 .link:hover { background: var(--tint); }
+.VPSidebar .VPSidebarItem.level-1.is-active .link { background: var(--wash); }
+.VPSidebar .VPSidebarItem.level-1.is-active .text { font-weight: 600; }
+/* 两侧间距由文档外层和右侧目录提供，示例和 API 使用剩余的整列宽度。 */
+.VPDoc.has-sidebar > .container > .content { padding-inline: 0; min-width: 0; }
+.VPDoc.has-sidebar > .container > .content > .content-container { max-width: none; }
+.VPDoc .vp-doc .component-title { font-size: .74em; color: var(--muted); font-weight: 400; letter-spacing: -.3px; margin-left: 5px; }
+.VPDoc .vp-doc .intro { margin: 14px 0 22px; color: var(--vp-c-text-2); line-height: 1.9; }
+.VPDoc .vp-doc .component-doc { font-size: 14px; }
+.component-doc .environment,
+.component-doc .doc-shortcuts,
+.component-doc .binding-note { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.component-doc .environment { gap: 18px; margin: 20px 0 16px; }
+.component-doc .environment a, .component-doc .doc-shortcuts a { text-decoration: none; font-size: 13px; }
+.component-doc .environment a:hover, .component-doc .doc-shortcuts a:hover { text-decoration: underline; }
+.component-doc .doc-shortcuts { margin-bottom: 24px; gap: 8px 18px; }
+.component-doc .doc-shortcuts small { margin-left: 2px; color: var(--muted); }
+.component-doc .binding-note { font-size: 13px; line-height: 22px; color: var(--muted); margin: 12px 0; }
+.component-doc .variant-cell > h2, .component-doc .combined-examples section > h2 {
+  scroll-margin-top: calc(var(--vp-nav-height) + 24px);
+  font-size: 22px;
+  letter-spacing: -.3px;
+  border: none;
+  padding-top: 0;
+  margin-top: 40px;
+  margin-bottom: 12px;
+}
+.component-doc .variant-cell p, .component-doc .combined-examples section > p { line-height: 1.9; overflow-wrap: anywhere; }
+.component-doc .demo { border: 1px solid var(--vp-c-divider); background: var(--paper); border-radius: 11px; margin-top: 15px; }
+.component-doc .stage { display: flex; align-items: center; flex-wrap: wrap; padding: 26px; min-height: 106px; gap: 14px; }
+.component-doc :is(.stage, .variant-preview) { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.component-doc :is(.variant-preview, .stage) > csdn-form:not([inline]) { width: 100%; max-width: 675px; margin-inline: 0 auto; }
+.component-doc :is(.variant-preview, .stage) csdn-form-item:not(:last-child) { margin-bottom: 10px; }
+.component-doc :is(.variant-preview, .stage) output:empty { display: none; }
+.component-doc :is(.variant-preview, .stage) img { display: inline-block; }
+.component-doc :is(.variant-preview, .stage) p { margin: 0; }
+.component-doc :is(.stage, .variant-preview) input { min-width: 0; max-width: 100%; }
+@media (max-width: 640px) {
+  .component-doc .stage, .component-doc .variant-preview { padding: 18px 14px; gap: 10px; }
+  .component-doc .variant-cell > h2, .component-doc .combined-examples section > h2 { margin-top: 32px; font-size: 20px; }
+  .component-doc .environment { gap: 10px; }
+}

@@ -65,7 +65,7 @@ function bind(el: Target, attr: Attr, state: Dict) {
   const path = pathParts(attr.value);
   const getter = () => read(state, path);
   const option =
-    key === "checked" && el.matches("cv-checkbox,cv-radio")
+    key === "checked" && el.matches("csdn-checkbox,csdn-radio")
       ? (el.getAttribute(":value") ?? el.getAttribute("v-bind:value"))
       : null;
   const optionPath = option && pathParts(option);
@@ -81,7 +81,7 @@ function bind(el: Target, attr: Attr, state: Dict) {
   const controller = new AbortController();
   const { signal } = controller;
   if (model) {
-    const native = !el.localName.startsWith("cv-");
+    const native = !el.localName.startsWith("csdn-");
     const names = mods.includes(".lazy")
       ? ["change"]
       : native

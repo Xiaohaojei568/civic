@@ -1,0 +1,9 @@
+<p class="intro">设置固定的 height 和 row-height，滚动时只创建可见行和少量缓冲行。</p>
+<section data-script="table-v2">
+  <h2>一万行数据</h2>
+  <template>
+    <csdn-table-v2 v-model="selected" :data="rows" :columns="columns" height="300" row-height="40"></csdn-table-v2>
+    <output>已选行数 <b v-text="selected.length"></b></output>
+  </template>
+  <script setup src="../scripts/table-v2.js"></script>
+</section>

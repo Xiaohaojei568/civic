@@ -1,8 +1,8 @@
-# Civic UI 组件示例
+# CSDN UI 组件示例
 
-[快速上手](../examples/start.html) · [组件 API](api/README.md) · [开发手册](DEVELOPMENT.md)
+[快速上手](http://localhost:5173/examples/start.html) · [组件 API](api/README.md) · [开发手册](developer.md)
 
-共 7 个分类、82 个组件、528 个交互示例。每个组件提供 HTML、Vue 和 React 源码。
+共 7 个分类、82 个组件、533 个交互示例。每个组件提供 HTML、Vue 和 React 源码。
 
 运行 `pnpm dev` 后点击示例名称，可在本地预览并切换框架。链接使用默认端口 5173，实际端口以终端输出为准。
 
@@ -14,7 +14,7 @@
 
 ### 按钮 Button
 
-[API](api/basic.md#button) · [HTML](../examples/html/button.html) · [Vue](../examples/vue/button.vue) · [React](../examples/react/button.jsx)
+[API](api/basic.md#button) · [HTML](./examples/html/button.html) · [Vue](./examples/vue/button.vue) · [React](./examples/react/button.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -33,7 +33,7 @@
 
 ### 边框 Border
 
-[API](api/basic.md#border) · [HTML](../examples/html/border.html) · [Vue](../examples/vue/border.vue) · [React](../examples/react/border.jsx)
+[API](api/basic.md#border) · [HTML](./examples/html/border.html) · [Vue](./examples/vue/border.vue) · [React](./examples/react/border.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -44,7 +44,7 @@
 
 ### 色彩 Color
 
-[API](api/basic.md#color) · [HTML](../examples/html/color.html) · [Vue](../examples/vue/color.vue) · [React](../examples/react/color.jsx)
+[API](api/basic.md#color) · [HTML](./examples/html/color.html) · [Vue](./examples/vue/color.vue) · [React](./examples/react/color.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -57,7 +57,7 @@
 
 ### 布局容器 Container
 
-[API](api/basic.md#container) · [HTML](../examples/html/container.html) · [Vue](../examples/vue/container.vue) · [React](../examples/react/container.jsx)
+[API](api/basic.md#container) · [HTML](./examples/html/container.html) · [Vue](./examples/vue/container.vue) · [React](./examples/react/container.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -68,7 +68,7 @@
 
 ### 图标 Icon
 
-[API](api/basic.md#icon) · [HTML](../examples/html/icon.html) · [Vue](../examples/vue/icon.vue) · [React](../examples/react/icon.jsx)
+[API](api/basic.md#icon) · [HTML](./examples/html/icon.html) · [Vue](./examples/vue/icon.vue) · [React](./examples/react/icon.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -80,7 +80,7 @@
 
 ### 布局 Layout
 
-[API](api/basic.md#layout) · [HTML](../examples/html/layout.html) · [Vue](../examples/vue/layout.vue) · [React](../examples/react/layout.jsx)
+[API](api/basic.md#layout) · [HTML](./examples/html/layout.html) · [Vue](./examples/vue/layout.vue) · [React](./examples/react/layout.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -92,7 +92,7 @@
 
 ### 链接 Link
 
-[API](api/basic.md#link) · [HTML](../examples/html/link.html) · [Vue](../examples/vue/link.vue) · [React](../examples/react/link.jsx)
+[API](api/basic.md#link) · [HTML](./examples/html/link.html) · [Vue](./examples/vue/link.vue) · [React](./examples/react/link.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -103,7 +103,7 @@
 
 ### 文本 Text
 
-[API](api/basic.md#text) · [HTML](../examples/html/text.html) · [Vue](../examples/vue/text.vue) · [React](../examples/react/text.jsx)
+[API](api/basic.md#text) · [HTML](./examples/html/text.html) · [Vue](./examples/vue/text.vue) · [React](./examples/react/text.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -115,7 +115,7 @@
 
 ### 滚动条 Scrollbar
 
-[API](api/basic.md#scrollbar) · [HTML](../examples/html/scrollbar.html) · [Vue](../examples/vue/scrollbar.vue) · [React](../examples/react/scrollbar.jsx)
+[API](api/basic.md#scrollbar) · [HTML](./examples/html/scrollbar.html) · [Vue](./examples/vue/scrollbar.vue) · [React](./examples/react/scrollbar.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -127,7 +127,7 @@
 
 ### 间距 Space
 
-[API](api/basic.md#space) · [HTML](../examples/html/space.html) · [Vue](../examples/vue/space.vue) · [React](../examples/react/space.jsx)
+[API](api/basic.md#space) · [HTML](./examples/html/space.html) · [Vue](./examples/vue/space.vue) · [React](./examples/react/space.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -143,7 +143,7 @@
 
 ### 分隔面板 Splitter
 
-[API](api/basic.md#splitter) · [HTML](../examples/html/splitter.html) · [Vue](../examples/vue/splitter.vue) · [React](../examples/react/splitter.jsx)
+[API](api/basic.md#splitter) · [HTML](./examples/html/splitter.html) · [Vue](./examples/vue/splitter.vue) · [React](./examples/react/splitter.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -154,7 +154,7 @@
 
 ### 排版 Typography
 
-[API](api/basic.md#typography) · [HTML](../examples/html/typography.html) · [Vue](../examples/vue/typography.vue) · [React](../examples/react/typography.jsx)
+[API](api/basic.md#typography) · [HTML](./examples/html/typography.html) · [Vue](./examples/vue/typography.vue) · [React](./examples/react/typography.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -169,7 +169,7 @@
 
 ### 全局配置 Config Provider
 
-[API](api/config.md#config-provider) · [HTML](../examples/html/config-provider.html) · [Vue](../examples/vue/config-provider.vue) · [React](../examples/react/config-provider.jsx)
+[API](api/config.md#config-provider) · [HTML](./examples/html/config-provider.html) · [Vue](./examples/vue/config-provider.vue) · [React](./examples/react/config-provider.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -177,6 +177,7 @@
 | [自定义主题](http://localhost:5173/examples/config-provider.html#example-2) | 用 `color` 改变当前区域的主题色，并通过 `size` 放大按钮。适合在同一个页面中展示不同主题。 |
 | [全局禁用](http://localhost:5173/examples/config-provider.html#example-3) | 在容器上设置 `disabled`，范围内支持禁用的组件会一起锁定。试着点击下方的提交按钮。 |
 | [局部主题与链接](http://localhost:5173/examples/config-provider.html#example-4) | 在一个局部容器内修改主色，观察主色链接和按钮如何共同使用这组颜色。 |
+| [中英文与局部覆盖](http://localhost:5173/examples/config-provider.html#example-5) | 外层设置 `locale="en"`，日期和分页自动显示英文。内层改用 `zh-CN`，对比两个选择器的默认提示。语言切换不会改动你已选择的日期。 |
 
 <a id="form"></a>
 
@@ -184,7 +185,7 @@
 
 ### 自动补全 Autocomplete
 
-[API](api/form.md#autocomplete) · [HTML](../examples/html/autocomplete.html) · [Vue](../examples/vue/autocomplete.vue) · [React](../examples/react/autocomplete.jsx)
+[API](api/form.md#autocomplete) · [HTML](./examples/html/autocomplete.html) · [Vue](./examples/vue/autocomplete.vue) · [React](./examples/react/autocomplete.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -197,7 +198,7 @@
 
 ### 级联选择器 Cascader
 
-[API](api/form.md#cascader) · [HTML](../examples/html/cascader.html) · [Vue](../examples/vue/cascader.vue) · [React](../examples/react/cascader.jsx)
+[API](api/form.md#cascader) · [HTML](./examples/html/cascader.html) · [Vue](./examples/vue/cascader.vue) · [React](./examples/react/cascader.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -210,7 +211,7 @@
 
 ### 多选框 Checkbox
 
-[API](api/form.md#checkbox) · [HTML](../examples/html/checkbox.html) · [Vue](../examples/vue/checkbox.vue) · [React](../examples/react/checkbox.jsx)
+[API](api/form.md#checkbox) · [HTML](./examples/html/checkbox.html) · [Vue](./examples/vue/checkbox.vue) · [React](./examples/react/checkbox.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -226,7 +227,7 @@
 
 ### 颜色选择器面板 Color Picker Panel
 
-[API](api/form.md#color-picker-panel) · [HTML](../examples/html/color-picker-panel.html) · [Vue](../examples/vue/color-picker-panel.vue) · [React](../examples/react/color-picker-panel.jsx)
+[API](api/form.md#color-picker-panel) · [HTML](./examples/html/color-picker-panel.html) · [Vue](./examples/vue/color-picker-panel.vue) · [React](./examples/react/color-picker-panel.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -237,18 +238,18 @@
 
 ### 颜色选择器 Color Picker
 
-[API](api/form.md#color-picker) · [HTML](../examples/html/color-picker.html) · [Vue](../examples/vue/color-picker.vue) · [React](../examples/react/color-picker.jsx)
+[API](api/form.md#color-picker) · [HTML](./examples/html/color-picker.html) · [Vue](./examples/vue/color-picker.vue) · [React](./examples/react/color-picker.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
-| [自定义色板](http://localhost:5173/examples/color-picker.html#example-1) | 点击色块展开面板。可以直接点选 `predefine` 中的常用颜色，也可以拖动 RGB 滑块，观察六位十六进制值的变化。 |
+| [自定义色板](http://localhost:5173/examples/color-picker.html#example-1) | 点击色块展开面板，点选 `predefine` 中的常用颜色或在色板上拖动预览。点击确定保存颜色，按 Esc 放弃本次调整。 |
 | [禁用](http://localhost:5173/examples/color-picker.html#example-2) | 给选择器设置 `disabled`，只展示已选颜色。适合展示由主题统一决定、当前用户无权修改的配色。 |
 | [调整透明度](http://localhost:5173/examples/color-picker.html#example-3) | 拖动 A 通道调节透明度。绑定值采用八位十六进制格式，最后两位表示透明度。 |
 | [触发器尺寸](http://localhost:5173/examples/color-picker.html#example-4) | 将 `size` 设为 large、default 或 small，对比三种颜色选择按钮的高度。 |
 
 ### 日期选择器面板 Date Picker Panel
 
-[API](api/form.md#date-picker-panel) · [HTML](../examples/html/date-picker-panel.html) · [Vue](../examples/vue/date-picker-panel.vue) · [React](../examples/react/date-picker-panel.jsx)
+[API](api/form.md#date-picker-panel) · [HTML](./examples/html/date-picker-panel.html) · [Vue](./examples/vue/date-picker-panel.vue) · [React](./examples/react/date-picker-panel.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -259,7 +260,7 @@
 
 ### 日期选择器 Date Picker
 
-[API](api/form.md#date-picker) · [HTML](../examples/html/date-picker.html) · [Vue](../examples/vue/date-picker.vue) · [React](../examples/react/date-picker.jsx)
+[API](api/form.md#date-picker) · [HTML](./examples/html/date-picker.html) · [Vue](./examples/vue/date-picker.vue) · [React](./examples/react/date-picker.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -282,7 +283,7 @@
 
 ### 日期时间选择器 DateTime Picker
 
-[API](api/form.md#datetime-picker) · [HTML](../examples/html/datetime-picker.html) · [Vue](../examples/vue/datetime-picker.vue) · [React](../examples/react/datetime-picker.jsx)
+[API](api/form.md#datetime-picker) · [HTML](./examples/html/datetime-picker.html) · [Vue](./examples/vue/datetime-picker.vue) · [React](./examples/react/datetime-picker.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -295,7 +296,7 @@
 
 ### 表单 Form
 
-[API](api/form.md#form) · [HTML](../examples/html/form.html) · [Vue](../examples/vue/form.vue) · [React](../examples/react/form.jsx)
+[API](api/form.md#form) · [HTML](./examples/html/form.html) · [Vue](./examples/vue/form.vue) · [React](./examples/react/form.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -313,7 +314,7 @@
 
 ### 输入框 Input
 
-[API](api/form.md#input) · [HTML](../examples/html/input.html) · [Vue](../examples/vue/input.vue) · [React](../examples/react/input.jsx)
+[API](api/form.md#input) · [HTML](./examples/html/input.html) · [Vue](./examples/vue/input.vue) · [React](./examples/react/input.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -334,7 +335,7 @@
 
 ### 数字输入框 Input Number
 
-[API](api/form.md#input-number) · [HTML](../examples/html/input-number.html) · [Vue](../examples/vue/input-number.vue) · [React](../examples/react/input-number.jsx)
+[API](api/form.md#input-number) · [HTML](./examples/html/input-number.html) · [Vue](./examples/vue/input-number.vue) · [React](./examples/react/input-number.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -350,7 +351,7 @@
 
 ### 标签输入框 Input Tag
 
-[API](api/form.md#input-tag) · [HTML](../examples/html/input-tag.html) · [Vue](../examples/vue/input-tag.vue) · [React](../examples/react/input-tag.jsx)
+[API](api/form.md#input-tag) · [HTML](./examples/html/input-tag.html) · [Vue](./examples/vue/input-tag.vue) · [React](./examples/react/input-tag.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -366,20 +367,20 @@
 
 ### 验证码输入框 Input OTP
 
-[API](api/form.md#input-otp) · [HTML](../examples/html/input-otp.html) · [Vue](../examples/vue/input-otp.vue) · [React](../examples/react/input-otp.jsx)
+[API](api/form.md#input-otp) · [HTML](./examples/html/input-otp.html) · [Vue](./examples/vue/input-otp.vue) · [React](./examples/react/input-otp.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
 | [四位验证码](http://localhost:5173/examples/input-otp.html#example-1) | 通过 `length` 指定输入格数。继续输入两位数字，四个格子会合并为一个字符串，开头的零也能保留。 |
 | [隐藏内容](http://localhost:5173/examples/input-otp.html#example-2) | 设置 `mask` 后，每个格子里的内容会以密码形式显示。该属性只影响显示，业务代码仍能读取原字符串。 |
 | [禁用](http://localhost:5173/examples/input-otp.html#example-3) | 设置 `disabled` 可以同时锁定全部输入格。比如正在校验时，避免用户再次修改已提交的内容。 |
-| [分组显示验证码](http://localhost:5173/examples/input-otp.html#example-4) | 在两组数字间加入分隔符，粘贴时只保留数字，分隔符不计入验证码长度。 |
+| [验证码分隔符](http://localhost:5173/examples/input-otp.html#example-4) | 在相邻输入框间加入分隔符，粘贴时只保留数字，分隔符不计入验证码长度。 |
 | [验证码尺寸](http://localhost:5173/examples/input-otp.html#example-5) | 同为四位验证码时，用 `size` 比较三个尺寸的单格宽度和高度。 |
 | [只读模式](http://localhost:5173/examples/input-otp.html#example-6) | 只读时仍然可以聚焦和选择数字，但输入、删除和粘贴都不会修改它。 |
 
 ### 提及 Mention
 
-[API](api/form.md#mention) · [HTML](../examples/html/mention.html) · [Vue](../examples/vue/mention.vue) · [React](../examples/react/mention.jsx)
+[API](api/form.md#mention) · [HTML](./examples/html/mention.html) · [Vue](./examples/vue/mention.vue) · [React](./examples/react/mention.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -391,7 +392,7 @@
 
 ### 单选框 Radio
 
-[API](api/form.md#radio) · [HTML](../examples/html/radio.html) · [Vue](../examples/vue/radio.vue) · [React](../examples/react/radio.jsx)
+[API](api/form.md#radio) · [HTML](./examples/html/radio.html) · [Vue](./examples/vue/radio.vue) · [React](./examples/react/radio.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -404,7 +405,7 @@
 
 ### 评分 Rate
 
-[API](api/form.md#rate) · [HTML](../examples/html/rate.html) · [Vue](../examples/vue/rate.vue) · [React](../examples/react/rate.jsx)
+[API](api/form.md#rate) · [HTML](./examples/html/rate.html) · [Vue](./examples/vue/rate.vue) · [React](./examples/react/rate.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -418,7 +419,7 @@
 
 ### 选择器 Select
 
-[API](api/form.md#select) · [HTML](../examples/html/select.html) · [Vue](../examples/vue/select.vue) · [React](../examples/react/select.jsx)
+[API](api/form.md#select) · [HTML](./examples/html/select.html) · [Vue](./examples/vue/select.vue) · [React](./examples/react/select.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -438,7 +439,7 @@
 
 ### 虚拟化选择器 Virtualized Select
 
-[API](api/form.md#select-v2) · [HTML](../examples/html/select-v2.html) · [Vue](../examples/vue/select-v2.vue) · [React](../examples/react/select-v2.jsx)
+[API](api/form.md#select-v2) · [HTML](./examples/html/select-v2.html) · [Vue](./examples/vue/select-v2.vue) · [React](./examples/react/select-v2.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -459,7 +460,7 @@
 
 ### 滑块 Slider
 
-[API](api/form.md#slider) · [HTML](../examples/html/slider.html) · [Vue](../examples/vue/slider.vue) · [React](../examples/react/slider.jsx)
+[API](api/form.md#slider) · [HTML](./examples/html/slider.html) · [Vue](./examples/vue/slider.vue) · [React](./examples/react/slider.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -472,7 +473,7 @@
 
 ### 开关 Switch
 
-[API](api/form.md#switch) · [HTML](../examples/html/switch.html) · [Vue](../examples/vue/switch.vue) · [React](../examples/react/switch.jsx)
+[API](api/form.md#switch) · [HTML](./examples/html/switch.html) · [Vue](./examples/vue/switch.vue) · [React](./examples/react/switch.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -487,7 +488,7 @@
 
 ### 时间选择器 Time Picker
 
-[API](api/form.md#time-picker) · [HTML](../examples/html/time-picker.html) · [Vue](../examples/vue/time-picker.vue) · [React](../examples/react/time-picker.jsx)
+[API](api/form.md#time-picker) · [HTML](./examples/html/time-picker.html) · [Vue](./examples/vue/time-picker.vue) · [React](./examples/react/time-picker.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -499,7 +500,7 @@
 
 ### 时间选择 Time Select
 
-[API](api/form.md#time-select) · [HTML](../examples/html/time-select.html) · [Vue](../examples/vue/time-select.vue) · [React](../examples/react/time-select.jsx)
+[API](api/form.md#time-select) · [HTML](./examples/html/time-select.html) · [Vue](./examples/vue/time-select.vue) · [React](./examples/react/time-select.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -507,11 +508,11 @@
 | [限制时间](http://localhost:5173/examples/time-select.html#example-2) | `min-time` 和 `max-time` 控制哪些时刻可以选中。列表仍保留工作时间以外的选项，但这些选项显示为禁用。 |
 | [禁用](http://localhost:5173/examples/time-select.html#example-3) | 设置 `disabled` 锁定整个时间列表。页面保留已选的 15:00，无法打开其他候选项。 |
 | [固定时间范围](http://localhost:5173/examples/time-select.html#example-4) | 先选择开始时间，再展开结束时间列表。开始时间之前的选项将禁用，两个控件分别保存起止值。 |
-| [十二小时制](http://localhost:5173/examples/time-select.html#example-5) | 设置 `format` 分别显示上午和下午。点选下午时段，下方仍然保存 24 小时制的时间。 |
+| [十二小时制](http://localhost:5173/examples/time-select.html#example-5) | 用 `format` 显示上午和下午，用 `value-format` 保存 24 小时制的时间。 |
 
 ### 穿梭框 Transfer
 
-[API](api/form.md#transfer) · [HTML](../examples/html/transfer.html) · [Vue](../examples/vue/transfer.vue) · [React](../examples/react/transfer.jsx)
+[API](api/form.md#transfer) · [HTML](./examples/html/transfer.html) · [Vue](./examples/vue/transfer.vue) · [React](./examples/react/transfer.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -522,7 +523,7 @@
 
 ### 树形选择 Tree Select
 
-[API](api/form.md#tree-select) · [HTML](../examples/html/tree-select.html) · [Vue](../examples/vue/tree-select.vue) · [React](../examples/react/tree-select.jsx)
+[API](api/form.md#tree-select) · [HTML](./examples/html/tree-select.html) · [Vue](./examples/vue/tree-select.vue) · [React](./examples/react/tree-select.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -535,15 +536,16 @@
 
 ### 上传器 Upload
 
-[API](api/form.md#upload) · [HTML](../examples/html/upload.html) · [Vue](../examples/vue/upload.vue) · [React](../examples/react/upload.jsx)
+[API](api/form.md#upload) · [HTML](./examples/html/upload.html) · [Vue](./examples/vue/upload.vue) · [React](./examples/react/upload.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
 | [拖放多个文件](http://localhost:5173/examples/upload.html#example-1) | 使用 `drag` 显示投放区，`multiple` 允许一次选择多个文件，`limit` 将数量限制在三个。示例没有配置上传地址。 |
 | [仅限图片](http://localhost:5173/examples/upload.html#example-2) | 给 `accept` 传入 `image/*` 让文件选择器优先展示图片。正式上传时还需要在服务端检查文件类型。 |
 | [禁用](http://localhost:5173/examples/upload.html#example-3) | 使用 `disabled` 暂停选择和上传。可在用户权限不足或正在保存表单时使用。 |
-| [文件限制和提示](http://localhost:5173/examples/upload.html#example-4) | 使用默认插槽修改按钮文案，用 `tip` 说明格式及数量。示例只在本地选取文件，不发送请求。 |
-| [用按钮清空文件列表](http://localhost:5173/examples/upload.html#example-5) | 挑选一到三个本地文件，再调用 `clearFiles` 清空列表。这里没有配置上传地址，不会发送文件。 |
+| [回显已有附件](http://localhost:5173/examples/upload.html#example-4) | 编辑表单时把已有附件的 `name`、`url` 传给 `file-list`。已有记录默认上传成功，新选文件处于待上传状态。这里关闭自动上传，可安全试用移除操作。 |
+| [文件限制和提示](http://localhost:5173/examples/upload.html#example-5) | 使用默认插槽修改按钮文案，用 `tip` 说明格式及数量。示例只在本地选取文件，不发送请求。 |
+| [用按钮清空文件列表](http://localhost:5173/examples/upload.html#example-6) | 挑选一到三个本地文件，再调用 `clearFiles` 清空列表。这里没有配置上传地址，不会发送文件。 |
 
 <a id="data"></a>
 
@@ -551,7 +553,7 @@
 
 ### 头像 Avatar
 
-[API](api/data.md#avatar) · [HTML](../examples/html/avatar.html) · [Vue](../examples/vue/avatar.vue) · [React](../examples/react/avatar.jsx)
+[API](api/data.md#avatar) · [HTML](./examples/html/avatar.html) · [Vue](./examples/vue/avatar.vue) · [React](./examples/react/avatar.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -564,7 +566,7 @@
 
 ### 徽章 Badge
 
-[API](api/data.md#badge) · [HTML](../examples/html/badge.html) · [Vue](../examples/vue/badge.vue) · [React](../examples/react/badge.jsx)
+[API](api/data.md#badge) · [HTML](./examples/html/badge.html) · [Vue](./examples/vue/badge.vue) · [React](./examples/react/badge.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -575,7 +577,7 @@
 
 ### 日历 Calendar
 
-[API](api/data.md#calendar) · [HTML](../examples/html/calendar.html) · [Vue](../examples/vue/calendar.vue) · [React](../examples/react/calendar.jsx)
+[API](api/data.md#calendar) · [HTML](./examples/html/calendar.html) · [Vue](./examples/vue/calendar.vue) · [React](./examples/react/calendar.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -586,7 +588,7 @@
 
 ### 卡片 Card
 
-[API](api/data.md#card) · [HTML](../examples/html/card.html) · [Vue](../examples/vue/card.vue) · [React](../examples/react/card.jsx)
+[API](api/data.md#card) · [HTML](./examples/html/card.html) · [Vue](./examples/vue/card.vue) · [React](./examples/react/card.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -598,7 +600,7 @@
 
 ### 走马灯 Carousel
 
-[API](api/data.md#carousel) · [HTML](../examples/html/carousel.html) · [Vue](../examples/vue/carousel.vue) · [React](../examples/react/carousel.jsx)
+[API](api/data.md#carousel) · [HTML](./examples/html/carousel.html) · [Vue](./examples/vue/carousel.vue) · [React](./examples/react/carousel.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -611,7 +613,7 @@
 
 ### 折叠面板 Collapse
 
-[API](api/data.md#collapse) · [HTML](../examples/html/collapse.html) · [Vue](../examples/vue/collapse.vue) · [React](../examples/react/collapse.jsx)
+[API](api/data.md#collapse) · [HTML](./examples/html/collapse.html) · [Vue](./examples/vue/collapse.vue) · [React](./examples/react/collapse.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -623,7 +625,7 @@
 
 ### 描述列表 Descriptions
 
-[API](api/data.md#descriptions) · [HTML](../examples/html/descriptions.html) · [Vue](../examples/vue/descriptions.vue) · [React](../examples/react/descriptions.jsx)
+[API](api/data.md#descriptions) · [HTML](./examples/html/descriptions.html) · [Vue](./examples/vue/descriptions.vue) · [React](./examples/react/descriptions.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -635,7 +637,7 @@
 
 ### 空状态 Empty
 
-[API](api/data.md#empty) · [HTML](../examples/html/empty.html) · [Vue](../examples/vue/empty.vue) · [React](../examples/react/empty.jsx)
+[API](api/data.md#empty) · [HTML](./examples/html/empty.html) · [Vue](./examples/vue/empty.vue) · [React](./examples/react/empty.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -646,7 +648,7 @@
 
 ### 图片 Image
 
-[API](api/data.md#image) · [HTML](../examples/html/image.html) · [Vue](../examples/vue/image.vue) · [React](../examples/react/image.jsx)
+[API](api/data.md#image) · [HTML](./examples/html/image.html) · [Vue](./examples/vue/image.vue) · [React](./examples/react/image.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -659,7 +661,7 @@
 
 ### 无限滚动 Infinite Scroll
 
-[API](api/data.md#infinite-scroll) · [HTML](../examples/html/infinite-scroll.html) · [Vue](../examples/vue/infinite-scroll.vue) · [React](../examples/react/infinite-scroll.jsx)
+[API](api/data.md#infinite-scroll) · [HTML](./examples/html/infinite-scroll.html) · [Vue](./examples/vue/infinite-scroll.vue) · [React](./examples/react/infinite-scroll.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -669,7 +671,7 @@
 
 ### 分页 Pagination
 
-[API](api/data.md#pagination) · [HTML](../examples/html/pagination.html) · [Vue](../examples/vue/pagination.vue) · [React](../examples/react/pagination.jsx)
+[API](api/data.md#pagination) · [HTML](./examples/html/pagination.html) · [Vue](./examples/vue/pagination.vue) · [React](./examples/react/pagination.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -683,7 +685,7 @@
 
 ### 进度条 Progress
 
-[API](api/data.md#progress) · [HTML](../examples/html/progress.html) · [Vue](../examples/vue/progress.vue) · [React](../examples/react/progress.jsx)
+[API](api/data.md#progress) · [HTML](./examples/html/progress.html) · [Vue](./examples/vue/progress.vue) · [React](./examples/react/progress.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -700,7 +702,7 @@
 
 ### 结果 Result
 
-[API](api/data.md#result) · [HTML](../examples/html/result.html) · [Vue](../examples/vue/result.vue) · [React](../examples/react/result.jsx)
+[API](api/data.md#result) · [HTML](./examples/html/result.html) · [Vue](./examples/vue/result.vue) · [React](./examples/react/result.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -712,7 +714,7 @@
 
 ### 骨架屏 Skeleton
 
-[API](api/data.md#skeleton) · [HTML](../examples/html/skeleton.html) · [Vue](../examples/vue/skeleton.vue) · [React](../examples/react/skeleton.jsx)
+[API](api/data.md#skeleton) · [HTML](./examples/html/skeleton.html) · [Vue](./examples/vue/skeleton.vue) · [React](./examples/react/skeleton.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -725,7 +727,7 @@
 
 ### 表格 Table
 
-[API](api/data.md#table) · [HTML](../examples/html/table.html) · [Vue](../examples/vue/table.vue) · [React](../examples/react/table.jsx)
+[API](api/data.md#table) · [HTML](./examples/html/table.html) · [Vue](./examples/vue/table.vue) · [React](./examples/react/table.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -735,16 +737,19 @@
 | [空数据](http://localhost:5173/examples/table.html#example-4) | 当接口返回空数组时仍然保留列标题。用 `empty-text` 写出列表为空的具体含义，避免把暂无任务误解为加载中。 |
 | [固定表头与最大高度](http://localhost:5173/examples/table.html#example-5) | 设置 `height` 限制内容区。向下滚动时表头保持在顶部，行数较少时表格按内容收缩。 |
 | [单行高亮](http://localhost:5173/examples/table.html#example-6) | 打开 `highlight-current-row` 后，点击任意行，将高亮移到当前部门。 |
-| [超长文本提示](http://localhost:5173/examples/table.html#example-7) | 把鼠标移到省略的内容上，可以通过浏览器原生提示查看完整的原始值。 |
+| [超长文本提示](http://localhost:5173/examples/table.html#example-7) | 把鼠标移到省略的内容上查看全文。完整显示的单元格不会弹出提示。可用 `tooltip-options` 调整提示位置和延迟。 |
 | [序号列](http://localhost:5173/examples/table.html#example-8) | 在列配置最前面插入 `type` 为 index 的列。按人数重新排序后，序号保持连续。 |
 | [按关键字筛选](http://localhost:5173/examples/table.html#example-9) | 在输入框中键入部门名或人数。表格直接绑定搜索词，清空输入框即可恢复完整数据。 |
 | [格式化单元格](http://localhost:5173/examples/table.html#example-10) | 在列的 `formatter` 中给人数添加单位。点击表头仍然按原始数值排序。 |
 | [勾选和排序](http://localhost:5173/examples/table.html#example-11) | 先勾选一行，再点击人数表头切换排序。选择状态会跟随原始数据行，表头复选框显示半选状态。 |
 | [从表格外控制排序](http://localhost:5173/examples/table.html#example-12) | 使用表格实例的 `sort` 方法指定字段和方向。点击人数表头也可继续改变排序。 |
+| [自定义列模板](http://localhost:5173/examples/table.html#example-13) | 将鼠标移到姓名标签上，查看这一行的姓名和地址。点击 `Edit` 或 `Delete`，下方会显示操作和从 0 开始的行号。两个回调都会在控制台输出行号和行对象，示例保留原始数据。<br>Vue 的每一列都使用 `#default="scope"`。`scope.row` 是当前行，`scope.$index` 是行号。姓名列用气泡的 `#reference` 放置触发标签，用气泡的默认插槽显示详情。 |
+| [自定义表头与排序](http://localhost:5173/examples/table.html#example-14) | 成员列的表头显示记录总数。Vue 使用 `#header`，React 传入 `renderHeader`，HTML 绑定 `:render-header`。点击成员表头排序，再点「查看」，观察行号如何随顺序变化。 |
+| [展开行与列筛选](http://localhost:5173/examples/table.html#example-15) | 点击「部门」旁的筛选图标，勾选一个或多个部门后点「筛选」。重置可恢复所有行。<br>点击「展开」，在详情里填写备注。开启 `preserve-expanded-content` 后，折叠再展开仍能看到刚才输入的内容。Vue 列的 `#expand` 定义按钮内容，`#default` 定义行详情，`#filter-icon` 可根据面板的打开状态切换图标。 |
 
 ### 虚拟化表格 Virtualized Table
 
-[API](api/data.md#table-v2) · [HTML](../examples/html/table-v2.html) · [Vue](../examples/vue/table-v2.vue) · [React](../examples/react/table-v2.jsx)
+[API](api/data.md#table-v2) · [HTML](./examples/html/table-v2.html) · [Vue](./examples/vue/table-v2.vue) · [React](./examples/react/table-v2.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -756,12 +761,12 @@
 | [格式化单元格](http://localhost:5173/examples/table-v2.html#example-6) | 在列的 `formatter` 中给人数添加单位。点击表头仍然按原始数值排序。 |
 | [勾选和排序](http://localhost:5173/examples/table-v2.html#example-7) | 先勾选一行，再点击人数表头切换排序。选择状态会跟随原始数据行，表头复选框显示半选状态。 |
 | [随容器改变宽度](http://localhost:5173/examples/table-v2.html#example-8) | 让虚拟表格占满父级宽度。纵向限制视口高度，滚动时按行高替换进入可见区的数据。 |
-| [滚动到指定行](http://localhost:5173/examples/table-v2.html#example-9) | 虚拟表格采用固定行高。调用 `scrollToRow` 时传入从零开始的下标，直接跳到对应位置。 |
+| [滚动到指定行](http://localhost:5173/examples/table-v2.html#example-9) | 本例采用固定行高。调用 `scrollToRow` 时传入从零开始的下标，直接跳到对应位置。 |
 | [从表格外控制排序](http://localhost:5173/examples/table-v2.html#example-10) | 使用表格实例的 `sort` 方法指定字段和方向。点击人数表头也可继续改变排序。 |
 
 ### 标签 Tag
 
-[API](api/data.md#tag) · [HTML](../examples/html/tag.html) · [Vue](../examples/vue/tag.vue) · [React](../examples/react/tag.jsx)
+[API](api/data.md#tag) · [HTML](./examples/html/tag.html) · [Vue](./examples/vue/tag.vue) · [React](./examples/react/tag.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -772,7 +777,7 @@
 
 ### 时间线 Timeline
 
-[API](api/data.md#timeline) · [HTML](../examples/html/timeline.html) · [Vue](../examples/vue/timeline.vue) · [React](../examples/react/timeline.jsx)
+[API](api/data.md#timeline) · [HTML](./examples/html/timeline.html) · [Vue](./examples/vue/timeline.vue) · [React](./examples/react/timeline.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -783,7 +788,7 @@
 
 ### 漫游式引导 Tour
 
-[API](api/data.md#tour) · [HTML](../examples/html/tour.html) · [Vue](../examples/vue/tour.vue) · [React](../examples/react/tour.jsx)
+[API](api/data.md#tour) · [HTML](./examples/html/tour.html) · [Vue](./examples/vue/tour.vue) · [React](./examples/react/tour.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -795,7 +800,7 @@
 
 ### 树形控件 Tree
 
-[API](api/data.md#tree) · [HTML](../examples/html/tree.html) · [Vue](../examples/vue/tree.vue) · [React](../examples/react/tree.jsx)
+[API](api/data.md#tree) · [HTML](./examples/html/tree.html) · [Vue](./examples/vue/tree.vue) · [React](./examples/react/tree.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -810,7 +815,7 @@
 
 ### 虚拟化树形控件 Virtualized Tree
 
-[API](api/data.md#tree-v2) · [HTML](../examples/html/tree-v2.html) · [Vue](../examples/vue/tree-v2.vue) · [React](../examples/react/tree-v2.jsx)
+[API](api/data.md#tree-v2) · [HTML](./examples/html/tree-v2.html) · [Vue](./examples/vue/tree-v2.vue) · [React](./examples/react/tree-v2.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -824,7 +829,7 @@
 
 ### 统计 Statistic
 
-[API](api/data.md#statistic) · [HTML](../examples/html/statistic.html) · [Vue](../examples/vue/statistic.vue) · [React](../examples/react/statistic.jsx)
+[API](api/data.md#statistic) · [HTML](./examples/html/statistic.html) · [Vue](./examples/vue/statistic.vue) · [React](./examples/react/statistic.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -835,7 +840,7 @@
 
 ### 分段控制器 Segmented
 
-[API](api/data.md#segmented) · [HTML](../examples/html/segmented.html) · [Vue](../examples/vue/segmented.vue) · [React](../examples/react/segmented.jsx)
+[API](api/data.md#segmented) · [HTML](./examples/html/segmented.html) · [Vue](./examples/vue/segmented.vue) · [React](./examples/react/segmented.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -852,7 +857,7 @@
 
 ### 固钉 Affix
 
-[API](api/navigation.md#affix) · [HTML](../examples/html/affix.html) · [Vue](../examples/vue/affix.vue) · [React](../examples/react/affix.jsx)
+[API](api/navigation.md#affix) · [HTML](./examples/html/affix.html) · [Vue](./examples/vue/affix.vue) · [React](./examples/react/affix.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -863,7 +868,7 @@
 
 ### 锚点 Anchor
 
-[API](api/navigation.md#anchor) · [HTML](../examples/html/anchor.html) · [Vue](../examples/vue/anchor.vue) · [React](../examples/react/anchor.jsx)
+[API](api/navigation.md#anchor) · [HTML](./examples/html/anchor.html) · [Vue](./examples/vue/anchor.vue) · [React](./examples/react/anchor.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -874,7 +879,7 @@
 
 ### 回到顶部 Backtop
 
-[API](api/navigation.md#backtop) · [HTML](../examples/html/backtop.html) · [Vue](../examples/vue/backtop.vue) · [React](../examples/react/backtop.jsx)
+[API](api/navigation.md#backtop) · [HTML](./examples/html/backtop.html) · [Vue](./examples/vue/backtop.vue) · [React](./examples/react/backtop.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -885,18 +890,18 @@
 
 ### 面包屑 Breadcrumb
 
-[API](api/navigation.md#breadcrumb) · [HTML](../examples/html/breadcrumb.html) · [Vue](../examples/vue/breadcrumb.vue) · [React](../examples/react/breadcrumb.jsx)
+[API](api/navigation.md#breadcrumb) · [HTML](./examples/html/breadcrumb.html) · [Vue](./examples/vue/breadcrumb.vue) · [React](./examples/react/breadcrumb.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
 | [斜线](http://localhost:5173/examples/breadcrumb.html#example-1) | 把当前页面的上级路径依次传给 `options`，使用 `separator` 在相邻层级之间显示斜线。 |
 | [箭头](http://localhost:5173/examples/breadcrumb.html#example-2) | 将 `separator` 换为箭头字符，就能强调从上级到当前页面的方向。路径数据无需改变。 |
-| [图标分隔符](http://localhost:5173/examples/breadcrumb.html#example-3) | 使用 `separator-icon` 替代斜线。每一段之间的图标都来自 Civic 图标库。 |
+| [图标分隔符](http://localhost:5173/examples/breadcrumb.html#example-3) | 使用 `separator-icon` 替代斜线。每一段之间的图标都来自 CSDN 图标库。 |
 | [可点击的层级](http://localhost:5173/examples/breadcrumb.html#example-4) | 用子标签为每一级指定不同的链接地址。最后一项只展示当前页面名称。 |
 
 ### 下拉菜单 Dropdown
 
-[API](api/navigation.md#dropdown) · [HTML](../examples/html/dropdown.html) · [Vue](../examples/vue/dropdown.vue) · [React](../examples/react/dropdown.jsx)
+[API](api/navigation.md#dropdown) · [HTML](./examples/html/dropdown.html) · [Vue](./examples/vue/dropdown.vue) · [React](./examples/react/dropdown.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -910,7 +915,7 @@
 
 ### 菜单 Menu
 
-[API](api/navigation.md#menu) · [HTML](../examples/html/menu.html) · [Vue](../examples/vue/menu.vue) · [React](../examples/react/menu.jsx)
+[API](api/navigation.md#menu) · [HTML](./examples/html/menu.html) · [Vue](./examples/vue/menu.vue) · [React](./examples/react/menu.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -921,7 +926,7 @@
 
 ### 页头 Page Header
 
-[API](api/navigation.md#page-header) · [HTML](../examples/html/page-header.html) · [Vue](../examples/vue/page-header.vue) · [React](../examples/react/page-header.jsx)
+[API](api/navigation.md#page-header) · [HTML](./examples/html/page-header.html) · [Vue](./examples/vue/page-header.vue) · [React](./examples/react/page-header.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -934,20 +939,20 @@
 
 ### 步骤条 Steps
 
-[API](api/navigation.md#steps) · [HTML](../examples/html/steps.html) · [Vue](../examples/vue/steps.vue) · [React](../examples/react/steps.jsx)
+[API](api/navigation.md#steps) · [HTML](./examples/html/steps.html) · [Vue](./examples/vue/steps.vue) · [React](./examples/react/steps.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
 | [进行中](http://localhost:5173/examples/steps.html#example-1) | `active` 从 0 开始计数。这里传入 1，第一步已经结束，当前处于第二步评审。 |
 | [已完成](http://localhost:5173/examples/steps.html#example-2) | 当 `active` 等于步骤总数时，所有步骤均标记为已完成。这里的三个步骤对应数值 3。 |
 | [纵向](http://localhost:5173/examples/steps.html#example-3) | 用 `direction="vertical"` 让步骤从上到下排列。`active` 仍然是当前步骤的索引。 |
-| [步骤说明](http://localhost:5173/examples/steps.html#example-4) | 在每个 `cv-step` 上增加说明。`active` 从 0 开始，当前处于第二步。 |
+| [步骤说明](http://localhost:5173/examples/steps.html#example-4) | 在每个 `csdn-step` 上增加说明。`active` 从 0 开始，当前处于第二步。 |
 | [动态切换步骤](http://localhost:5173/examples/steps.html#example-5) | 用数字输入框控制当前步骤。达到步骤总数时，所有步骤都显示完成状态。 |
 | [为每步指定图标](http://localhost:5173/examples/steps.html#example-6) | 在子步骤上指定不同的图标。已完成步骤显示勾号，其余步骤显示各自的图形。 |
 
 ### 标签页 Tabs
 
-[API](api/navigation.md#tabs) · [HTML](../examples/html/tabs.html) · [Vue](../examples/vue/tabs.vue) · [React](../examples/react/tabs.jsx)
+[API](api/navigation.md#tabs) · [HTML](./examples/html/tabs.html) · [Vue](./examples/vue/tabs.vue) · [React](./examples/react/tabs.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -964,7 +969,7 @@
 
 ### 提示 Alert
 
-[API](api/feedback.md#alert) · [HTML](../examples/html/alert.html) · [Vue](../examples/vue/alert.vue) · [React](../examples/react/alert.jsx)
+[API](api/feedback.md#alert) · [HTML](./examples/html/alert.html) · [Vue](./examples/vue/alert.vue) · [React](./examples/react/alert.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -979,7 +984,7 @@
 
 ### 对话框 Dialog
 
-[API](api/feedback.md#dialog) · [HTML](../examples/html/dialog.html) · [Vue](../examples/vue/dialog.vue) · [React](../examples/react/dialog.jsx)
+[API](api/feedback.md#dialog) · [HTML](./examples/html/dialog.html) · [Vue](./examples/vue/dialog.vue) · [React](./examples/react/dialog.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -997,7 +1002,7 @@
 
 ### 抽屉 Drawer
 
-[API](api/feedback.md#drawer) · [HTML](../examples/html/drawer.html) · [Vue](../examples/vue/drawer.vue) · [React](../examples/react/drawer.jsx)
+[API](api/feedback.md#drawer) · [HTML](./examples/html/drawer.html) · [Vue](./examples/vue/drawer.vue) · [React](./examples/react/drawer.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -1013,7 +1018,7 @@
 
 ### 加载 Loading
 
-[API](api/feedback.md#loading) · [HTML](../examples/html/loading.html) · [Vue](../examples/vue/loading.vue) · [React](../examples/react/loading.jsx)
+[API](api/feedback.md#loading) · [HTML](./examples/html/loading.html) · [Vue](./examples/vue/loading.vue) · [React](./examples/react/loading.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -1024,7 +1029,7 @@
 
 ### 消息提示 Message
 
-[API](api/feedback.md#message) · [HTML](../examples/html/message.html) · [Vue](../examples/vue/message.vue) · [React](../examples/react/message.jsx)
+[API](api/feedback.md#message) · [HTML](./examples/html/message.html) · [Vue](./examples/vue/message.vue) · [React](./examples/react/message.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -1041,7 +1046,7 @@
 
 ### 消息弹出框 Message Box
 
-[API](api/feedback.md#message-box) · [HTML](../examples/html/message-box.html) · [Vue](../examples/vue/message-box.vue) · [React](../examples/react/message-box.jsx)
+[API](api/feedback.md#message-box) · [HTML](./examples/html/message-box.html) · [Vue](./examples/vue/message-box.vue) · [React](./examples/react/message-box.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -1049,7 +1054,7 @@
 | [确认](http://localhost:5173/examples/message-box.html#example-2) | 需要用户做决定时，同时保留取消和确定按钮。在确认事件中处理后续操作，取消时保留原数据。 |
 | [输入](http://localhost:5173/examples/message-box.html#example-3) | 通过 `show-input` 要求用户填写一段文字。点击按钮后输入名称，确认或取消都能关闭弹窗。 |
 | [拖动弹窗](http://localhost:5173/examples/message-box.html#example-4) | 在弹窗上设置 `draggable`，按住标题拖到合适的位置后，再完成确认操作。 |
-| [操作图标](http://localhost:5173/examples/message-box.html#example-5) | 通过 `icon` 选择 Civic Icons 中的图标，`type` 控制操作的语义颜色。 |
+| [操作图标](http://localhost:5173/examples/message-box.html#example-5) | 通过 `icon` 选择 CSDN Icons 中的图标，`type` 控制操作的语义颜色。 |
 | [输入校验](http://localhost:5173/examples/message-box.html#example-6) | 填写 4 至 8 位数字并确认。`input-pattern` 校验输入，校验失败时保留内容，显示 `input-error-message`。 |
 | [自定义按钮文案](http://localhost:5173/examples/message-box.html#example-7) | 通过设置确认和取消按钮的文案，让用户在关闭提示前看清两种选择。 |
 | [居中确认](http://localhost:5173/examples/message-box.html#example-8) | 将短提示和操作居中排列。关闭后可以重新打开查看初始状态。 |
@@ -1057,7 +1062,7 @@
 
 ### 通知 Notification
 
-[API](api/feedback.md#notification) · [HTML](../examples/html/notification.html) · [Vue](../examples/vue/notification.vue) · [React](../examples/react/notification.jsx)
+[API](api/feedback.md#notification) · [HTML](./examples/html/notification.html) · [Vue](./examples/vue/notification.vue) · [React](./examples/react/notification.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -1076,7 +1081,7 @@
 
 ### 气泡确认框 Popconfirm
 
-[API](api/feedback.md#popconfirm) · [HTML](../examples/html/popconfirm.html) · [Vue](../examples/vue/popconfirm.vue) · [React](../examples/react/popconfirm.jsx)
+[API](api/feedback.md#popconfirm) · [HTML](./examples/html/popconfirm.html) · [Vue](./examples/vue/popconfirm.vue) · [React](./examples/react/popconfirm.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -1087,7 +1092,7 @@
 
 ### 弹出框 Popover
 
-[API](api/feedback.md#popover) · [HTML](../examples/html/popover.html) · [Vue](../examples/vue/popover.vue) · [React](../examples/react/popover.jsx)
+[API](api/feedback.md#popover) · [HTML](./examples/html/popover.html) · [Vue](./examples/vue/popover.vue) · [React](./examples/react/popover.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -1099,7 +1104,7 @@
 
 ### 文字提示 Tooltip
 
-[API](api/feedback.md#tooltip) · [HTML](../examples/html/tooltip.html) · [Vue](../examples/vue/tooltip.vue) · [React](../examples/react/tooltip.jsx)
+[API](api/feedback.md#tooltip) · [HTML](./examples/html/tooltip.html) · [Vue](./examples/vue/tooltip.vue) · [React](./examples/react/tooltip.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -1118,7 +1123,7 @@
 
 ### 分割线 Divider
 
-[API](api/others.md#divider) · [HTML](../examples/html/divider.html) · [Vue](../examples/vue/divider.vue) · [React](../examples/react/divider.jsx)
+[API](api/others.md#divider) · [HTML](./examples/html/divider.html) · [Vue](./examples/vue/divider.vue) · [React](./examples/react/divider.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |
@@ -1129,7 +1134,7 @@
 
 ### 水印 Watermark
 
-[API](api/others.md#watermark) · [HTML](../examples/html/watermark.html) · [Vue](../examples/vue/watermark.vue) · [React](../examples/react/watermark.jsx)
+[API](api/others.md#watermark) · [HTML](./examples/html/watermark.html) · [Vue](./examples/vue/watermark.vue) · [React](./examples/react/watermark.jsx)
 
 | 示例 | 使用说明 |
 | --- | --- |

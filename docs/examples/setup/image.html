@@ -1,0 +1,10 @@
+<p class="intro">fit 决定图片填充方式，preview 开启点击放大，按 Escape 或再次点击可退出预览。</p>
+<section data-script="image">
+  <h2>点击放大</h2>
+  <template>
+    <csdn-image src="/landscape.svg" alt="蓝色山谷" :preview="preview" :fit="fit" style="width:340px;height:190px"></csdn-image>
+    <csdn-segmented v-model="fit" options='["cover","contain","fill"]'></csdn-segmented>
+    <csdn-switch v-model="preview" active-text="允许放大"></csdn-switch>
+  </template>
+  <script setup src="../scripts/image.js"></script>
+</section>

@@ -1,0 +1,11 @@
+<p class="intro">value 读写内容，clearable 显示清空按钮。input 逐次通知输入，change 在确认修改后触发。</p>
+<section data-script="input">
+  <h2>文本、密码与多行输入</h2>
+  <template>
+    <csdn-input v-model="title" placeholder="请输入标题" clearable maxlength="24" show-word-limit></csdn-input>
+    <csdn-input v-model="password" type="password" placeholder="密码显示切换" show-password></csdn-input>
+    <csdn-input v-model="notes" type="textarea" rows="3" placeholder="填写备注"></csdn-input>
+    <output>标题预览 <b v-text="title"></b></output>
+  </template>
+  <script setup src="../scripts/input.js"></script>
+</section>

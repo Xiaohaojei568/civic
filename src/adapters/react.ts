@@ -1,9 +1,11 @@
 import { createElement, forwardRef, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import type { CSSProperties, ReactNode, ForwardRefExoticComponent, RefAttributes } from "react";
+import type { ScopedTag, slotRenderers } from "./scoped";
+import type { UploadFile, UploadProps } from "../package/Form/Upload";
 import { release, syncElement } from "./bridge";
 import { registerComponent } from "../utils/registry";
 
-export interface CivicProps {
+export interface CsdnProps {
   children?: ReactNode;
   style?: CSSProperties;
   className?: string;
@@ -20,19 +22,24 @@ export interface CivicProps {
   [prop: string]: unknown;
 }
 
-type ElementFor<T extends string> = T extends keyof HTMLElementTagNameMap
+export type ElementFor<T extends string> = T extends keyof HTMLElementTagNameMap
   ? HTMLElementTagNameMap[T]
   : HTMLElement;
-type UploadHooks = Pick<HTMLElementTagNameMap["cv-upload"],
-  "onChange" | "onPreview" | "onRemove" | "onExceed" | "onProgress" | "onSuccess" | "onError">;
-type PropsFor<T extends string> = T extends "cv-upload"
-  ? Omit<CivicProps, keyof UploadHooks> & UploadHooks
-  : CivicProps;
-export type CivicReact<T extends string> = ForwardRefExoticComponent<
+type Renderer<T extends ScopedTag> = (typeof slotRenderers)[T][keyof (typeof slotRenderers)[T]];
+type PropsFor<T extends string> = T extends "csdn-upload"
+  ? Omit<CsdnProps, "onChange"> & UploadProps & {
+      onFileListChange?: (files: UploadFile[]) => void;
+      renderFile?: (scope: { file: UploadFile; index: number }) => ReactNode;
+    }
+  : T extends ScopedTag
+    ? CsdnProps & Partial<Record<Renderer<T> & string, (scope: Record<string, any>) => ReactNode>>
+    : CsdnProps;
+export type CsdnReact<T extends string> = ForwardRefExoticComponent<
   PropsFor<T> & RefAttributes<ElementFor<T>>
 >;
-export function reactComponent<T extends string>(tag: T): CivicReact<T> {
-  const component = forwardRef<ElementFor<T>, CivicProps>((props, forwarded) => {
+
+export function reactComponent<T extends string>(tag: T): CsdnReact<T> {
+  const component = forwardRef<ElementFor<T>, CsdnProps>((props, forwarded) => {
     registerComponent(tag);
     const ref = useRef<ElementFor<T>>(null);
     useLayoutEffect(() => {
@@ -43,9 +50,9 @@ export function reactComponent<T extends string>(tag: T): CivicReact<T> {
       return () => release(el);
     }, []);
     useImperativeHandle(forwarded, () => ref.current!, []);
-    const { className, style, slot, children } = props as CivicProps;
+    const { className, style, slot, children } = props as CsdnProps;
     return createElement(tag, { ref, class: className, style, slot }, children);
   });
   component.displayName = tag;
-  return component as CivicReact<T>;
+  return component as CsdnReact<T>;
 }

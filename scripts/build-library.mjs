@@ -1,35 +1,16 @@
 import { build } from "vite";
-import { readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { componentEntries } from "./component-entries.mjs";
-import { release } from "./release.mjs";
 
 const project = JSON.parse(readFileSync("package.json", "utf8"));
-const environments = {
-  html: { title: "原生 HTML" },
-  vue: { title: "Vue 3", peer: "^3.5.0" },
-  react: { title: "React 19", peer: "^19.0.0" },
-};
+const { name, version, description, keywords } = project;
+const frameworks = ["vue", "react"];
+const peerDependencies = { vue: "^3.5.0", react: "^19.0.0", "react-dom": "^19.0.0" };
 
-// 复用仓库中对应环境的真实示例，每个 npm 首页只说明自己的安装方式。
-function packageGuide(mode, target, description) {
-  const { title } = environments[mode];
-  const readme = readFileSync("README.md", "utf8").replaceAll("\r\n", "\n");
-  const sample = readme.split("\n### " + title + "\n")[1]?.split(/\n#{2,3} /)[0]?.trim();
-  if (!sample) throw Error("README 缺少示例 " + title);
-  return [
-    "# Civic UI · " + title, description,
-    "## 安装", "```sh\nnpm install " + target + "\n```",
-    mode === "html" ? "默认安装原生 HTML 版。Vue 项目请使用 `npm install civicui@vue`，React 项目请使用 `npm install civicui@react`。每个项目只选一个版本。"
-      : "从 `civicui/" + mode + "` 导入组件，加载一次 `civicui/style.css`。建议使用 `npm install " + target + " --save-exact` 固定版本，升级时重复该命令，避免版本范围匹配到其他环境。",
-    "## 部门查询", "输入“测试”后，表格只显示测试部门。清空输入框后恢复全部数据。",
-    sample, "组件需要浏览器 DOM。使用服务端渲染时，请在客户端加载组件。",
-  ].join("\n\n") + "\n";
-}
-
-// 只为实际内嵌到 JS 的依赖附带许可。框架应用通过包管理器解析 lit-html。
-function notices(mode) {
+// 为内嵌到浏览器模块中的代码保留许可声明。
+function notices() {
   const require = createRequire(import.meta.url);
   const fromReactivity = createRequire(require.resolve("@vue/reactivity"));
   const licenses = new Map();
@@ -39,82 +20,83 @@ function notices(mode) {
     ["@vue/reactivity", "node_modules/@vue/reactivity"],
     ["@vue/shared", dirname(fromReactivity.resolve("@vue/shared/package.json"))],
   ]) {
-    if (mode === "vue" && library.startsWith("@vue/")) continue;
-    if (mode !== "html" && library === "lit-html") continue;
     const text = readFileSync(join(dir, library === "async-validator" ? "LICENSE.md" : "LICENSE"), "utf8").trim();
     licenses.set(text, [...(licenses.get(text) ?? []), library]);
   }
   return [...licenses].map(([text, names]) => names.join(", ") + "\n\n" + text).join("\n\n") + "\n";
 }
 
-for (const [mode, env] of Object.entries(environments)) {
-  const native = mode === "html";
-  const outDir = "dist/" + mode;
-  const partial = await componentEntries(mode);
-  const { name, version, tag, target } = release(mode, project);
-  const platform = mode === "vue" ? "Vue 3.5 及以上的 3.x 版本" : env.title;
-  const description = "Civic UI 提供适用于 " + platform + " 的浏览器组件、公共样式和 TypeScript 声明。";
-  const root = native ? { index: "src/main.ts" } : { full: "src/" + mode + ".ts" };
-  // 分开建立三个模块图，避免其他框架的代码混入共享分块。
-  await build({
-    configFile: false,
-    plugins: [partial.plugin],
-    define: { "process.env.NODE_ENV": JSON.stringify("production") },
-    publicDir: false,
-    build: {
-      outDir: "dist",
-      emptyOutDir: native,
-      lib: {
-        entry: { ...root, ...partial.entries },
-        formats: ["es"],
-        fileName: (_, key) => mode + "/" + key + ".js",
-        cssFileName: mode + "/style",
-      },
-      rolldownOptions: {
-        external: native ? [] : [mode, /^lit-html(?:\/|$)/, ...(mode === "vue" ? ["@vue/reactivity"] : [])],
-        output: {
-          chunkFileNames: mode + "/[name]-[hash].js",
-          minify: true,
-          comments: { legal: true },
-          // Vue 自身已提供组件基类使用的响应式函数。
-          paths: mode === "vue" ? { "@vue/reactivity": "vue" } : {},
+// 读取组件清单时 runnerImport 会初始化 Vite 环境，提前选择依赖的生产入口。
+process.env.NODE_ENV = "production";
+// 一次构建所有入口，组件实现放在 core/，由浏览器和框架适配器共用。
+const library = await componentEntries();
+await build({
+  configFile: false,
+  plugins: [library.plugin],
+  define: { "process.env.NODE_ENV": JSON.stringify("production") },
+  publicDir: false,
+  build: {
+    outDir: "dist/npm",
+    emptyOutDir: true,
+    lib: {
+      entry: library.entries,
+      formats: ["es"],
+      fileName: (_, key) => key + ".js",
+    },
+    rolldownOptions: {
+      external: Object.keys(peerDependencies),
+      output: {
+        chunkFileNames(chunk) {
+          // 框架适配层只供本框架使用。其余分块供三种入口共享。
+          for (const framework of frameworks) {
+            if (chunk.moduleIds.some(id => id.endsWith("/src/adapters/" + framework + ".ts") ||
+                id.includes("/src/adapters/" + framework + "-")))
+              return framework + "/[name]-[hash].js";
+          }
+          return "core/[name]-[hash].js";
         },
+        minify: true,
+        comments: { legal: true },
       },
     },
-  });
-  const entry = { types: "./types/" + (native ? "main" : mode) + ".d.ts", import: "./index.js" };
-  const paths = native ? {
-    "./components/*": { types: "./types/elements.d.ts", import: "./components/*.js" },
-    ...Object.fromEntries(partial.serviceSlugs.map(slug => [
-      "./components/" + slug, { types: "./components/" + slug + ".d.ts", import: "./components/" + slug + ".js" },
-    ])),
-  } : {
-    ["./" + mode]: entry,
-    ["./" + mode + "/*"]: { types: "./components/*.d.ts", import: "./components/*.js" },
-  };
-  const pkg = {
-    name,
-    version,
-    publishConfig: { tag },
-    description,
-    keywords: ["web-components", "ui", "custom-elements", mode, "typescript"],
-    type: "module",
-    sideEffects: ["./*-*.js", "./style.css", ...(native ? ["./index.js", "./components/*.js"] : [])],
-    files: ["*.js", "components", "style.css", "style.css.d.ts", "types/**/*.d.ts", "THIRD_PARTY_NOTICES.txt"],
-    main: entry.import,
-    types: entry.types,
-    exports: {
-      ".": entry,
-      ...paths,
-      "./style.css": { types: "./style.css.d.ts", default: "./style.css" },
-    },
-    // HTML 内嵌渲染器以支持静态网页，公开类型也需要解析 lit-html。
-    dependencies: { "lit-html": project.dependencies["lit-html"] },
-    ...(native ? {} : { peerDependencies: { [mode]: env.peer } }),
-  };
-  partial.writeEntries(outDir);
-  writeFileSync(outDir + "/package.json", JSON.stringify(pkg, null, 2) + "\n");
-  writeFileSync(outDir + "/style.css.d.ts", "export {};\n");
-  writeFileSync(outDir + "/README.md", packageGuide(mode, target, description));
-  writeFileSync(outDir + "/THIRD_PARTY_NOTICES.txt", notices(mode));
+  },
+});
+
+const entry = { types: "./types/main.d.ts", import: "./index.js" };
+const paths = {
+  ".": entry,
+  "./components/*": { types: "./types/elements.d.ts", import: "./components/*.js" },
+  "./style.css": { types: "./style.css.d.ts", default: "./style.css" },
+};
+for (const slug of library.serviceSlugs) {
+  const path = "./components/" + slug;
+  paths[path] = { types: path + ".d.ts", import: path + ".js" };
 }
+for (const framework of frameworks) {
+  const path = "./" + framework;
+  paths[path] = { types: "./types/" + framework + ".d.ts", import: path + "/index.js" };
+  paths[path + "/*"] = { types: path + "/*.d.ts", import: path + "/*.js" };
+}
+
+const pkg = {
+  name, version, description, keywords,
+  repository: project.repository,
+  publishConfig: { tag: "latest", access: "public" },
+  type: "module",
+  main: entry.import,
+  types: entry.types,
+  exports: paths,
+  sideEffects: ["./index.js", "./components/*.js", "./core/*.js", "./style.css"],
+  files: ["index.js", "core", "components", "vue", "react", "types/**/*.d.ts", "style.css", "style.css.d.ts", "THIRD_PARTY_NOTICES.txt"],
+  // 公开的组件声明引用了 lit-html 的 TemplateResult 等类型。
+  dependencies: { "lit-html": project.dependencies["lit-html"] },
+  peerDependencies,
+  peerDependenciesMeta: Object.fromEntries(Object.keys(peerDependencies).map(name => [name, { optional: true }])),
+};
+
+library.writeEntries("dist/npm");
+writeFileSync("dist/npm/package.json", JSON.stringify(pkg, null, 2) + "\n");
+writeFileSync("dist/npm/style.css.d.ts", "export {};\n");
+copyFileSync("src/styles/theme.css", "dist/npm/style.css");
+copyFileSync("README.md", "dist/npm/README.md");
+writeFileSync("dist/npm/THIRD_PARTY_NOTICES.txt", notices());

@@ -1,0 +1,9 @@
+<p class="intro">传入大量 options 时，滚动列表只渲染视口附近的选项。可键入编号快速查找。</p>
+<section data-script="select-v2">
+  <h2>一万条选项</h2>
+  <template>
+    <csdn-select-v2 v-model="selected" :options="items" filterable clearable placeholder="搜索编号"></csdn-select-v2>
+    <output>编号 <b v-text="selected"></b></output>
+  </template>
+  <script setup src="../scripts/select-v2.js"></script>
+</section>

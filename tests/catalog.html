@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <title>Civic UI 示例回归</title>
+    <title>CSDN UI 示例回归</title>
     <style>
       body {
         font: 15px system-ui;
@@ -25,7 +25,7 @@
     <progress id="progress"></progress>
     <pre id="results"></pre>
     <script type="module">
-      import {checkUsage, checkGuide} from "./usage.js";
+      import {checkUsage, checkGuide, waitFor} from "./usage.js";
       const native = new URLSearchParams(location.search).has("native");
       let nativeCount=0;
       async function replayNative(cell){
@@ -54,10 +54,11 @@
         }
       }
       const home = await load("/");
-      const paths = [...home.contentDocument.querySelectorAll("article a:first-child")].map(
+      await waitFor(() => home.contentDocument.querySelector("#catalog article"));
+      const paths = [...home.contentDocument.querySelectorAll("#catalog article > a:first-child")].map(
         (a) => a.pathname,
       );
-      const apiLinks = [...home.contentDocument.querySelectorAll("article .api-link")].map(
+      const apiLinks = [...home.contentDocument.querySelectorAll("#catalog article .api-link")].map(
         (a) => a.pathname + a.hash,
       );
       home.remove();
@@ -100,22 +101,23 @@
           await loaded;
           const state = frame.contentDocument.documentElement.dataset;
           expect(state.firstBackground?.trim(), "首屏未加载文档样式");
-          expect(state.firstSample === "hidden", "首屏展示了未绑定的滑块");
-          expect(state.firstTheme === (localStorage.getItem("cv:theme") === "dark" ? "dark" : "light"), "首屏主题不一致");
-          expect(!state.docPending, "入口失败后未恢复静态说明");
+          expect(state.firstSample === "visible", "首屏缺少预渲染的示例说明");
+          expect(frame.contentDocument.querySelector("#variants .demo-loading")
+            && !frame.contentDocument.querySelector("#variants csdn-slider"), "首屏展示了未绑定的滑块");
+          expect(state.firstTheme === (localStorage.getItem("csdn:theme") === "dark" ? "dark" : "light"), "首屏主题不一致");
         } finally {
           frame.remove();
         }
       }
       await checkFirstPaint().catch(error => failures.push("首屏 " + error.message));
       async function replay(id) {
-        const frame = await load("/tests/.snippets/" + id + ".html");
+        const frame = await load("/tests/snippets/" + id + ".html");
         try {
           await tick();
           const errors = frame.contentWindow.failures;
           expect(
             errors && !errors.length,
-            id + " 独立运行出错 " + (errors?.join(" / ") ?? "请运行 pnpm test:snippets"),
+            id + " 独立运行出错 " + (errors?.join(" / ") ?? "请运行 pnpm run test:consumer 并重启预览服务"),
           );
           expect(
             [...frame.contentDocument.body.querySelectorAll("*")].some((el) => el.shadowRoot),
@@ -139,14 +141,12 @@
           const path = queue.shift();
           const frame = await load(path);
           const doc = frame.contentDocument;
-          const get = (s) => doc.querySelector(".stage " + s) ?? doc.querySelector(s);
-          let host = get(".stage > :first-child");
-          const root = host?.shadowRoot;
+          const get = (s) => doc.querySelector(".combined-examples .stage " + s) ?? doc.querySelector(s);
           const key = path.split("/").at(-1).replace(".html", "");
           try {
-            for (let i = 0; i < 200 && !doc.documentElement.dataset.ready; i++)
-              await new Promise((resolve) => setTimeout(resolve, 20));
-            expect(doc.documentElement.dataset.ready, "初始化失败");
+            expect(await waitFor(() => doc.documentElement.dataset.ready), "初始化失败");
+            let host = doc.querySelector(".combined-examples .stage > :first-child");
+            const root = host?.shadowRoot;
             expect(get("section[data-script] .snippet")?.textContent.includes("<script setup>"), "缺少使用代码");
             expect(get(".stage")?.childElementCount > 0, "示例为空");
             expect(
@@ -155,7 +155,7 @@
             );
             for (const el of doc.querySelectorAll(".stage *")) {
               if (
-                el.localName.startsWith("cv-") &&
+                el.localName.startsWith("csdn-") &&
                 frame.contentWindow.customElements.get(el.localName)
               )
                 expect(el.shadowRoot, "未挂载 " + el.localName);
@@ -174,13 +174,13 @@
               expect(get("#api table tbody tr"), "缺少 API 条目");
               expect(get(".doc-shortcuts a[href='#api']"), "缺少 API 快捷入口");
               expect(get(".binding-note code"), "首个示例没有绑定当前组件");
-              const ids = [...doc.querySelectorAll("[id]")].map((el) => el.id);
+              const ids = [...doc.querySelectorAll(".component-doc [id]")].map((el) => el.id);
               expect(new Set(ids).size === ids.length, "ID 重复");
-              for (const section of doc.querySelectorAll(".detail > section:not(#api)")) {
+              for (const section of doc.querySelectorAll(".combined-examples > section[data-script]")) {
                 const code = section.querySelector(".snippet").textContent;
                 expect(/v-mod(el|ule)/.test(code) && !code.includes("bindModel("), "代码缺少绑定");
                 const scope = section.querySelector(".stage");
-                expect(section.hasAttribute("data-cv-setup"), "缺少独立的 setup 作用域");
+                expect(section.hasAttribute("data-csdn-setup"), "缺少独立的 setup 作用域");
                 const names = [...scope.querySelectorAll("*")].flatMap((el) =>
                   [...el.attributes]
                     .filter((a) => /^(v-model|v-module|:|v-bind:|v-text)/.test(a.name))
@@ -203,23 +203,30 @@
               );
               const search = get("#api input");
               search.value = "__no_api__";
-              search.dispatchEvent(new Event("input"));
+              search.dispatchEvent(new frame.contentWindow.Event("input"));
+              await tick();
               expect(!get("#api tbody tr") && get("#api .no-results"), "API 过滤");
               get("#api .no-results button").click();
+              await tick();
               expect(doc.querySelectorAll("#api tbody tr").length === rows.length, "API 恢复");
             }
             switch (key) {
               case "start": {
-                checkGuide(doc, "html", expect);
-                doc.querySelector(".counter-demo cv-button").shadowRoot.querySelector("button").click();
+                await checkGuide(doc, "html", expect, tick);
+                doc.querySelector(".counter-demo csdn-button").shadowRoot.querySelector("button").click();
+                await tick();
                 expect(doc.querySelector(".counter-demo output").textContent.includes("4"), "快速上手预览");
-                const guide = get('a[href="/developer.html"]');
+                const guide = get('.environment a[href="/developer.html"]');
                 expect(guide, "缺少开发手册入口");
                 const manual = await load(guide.href);
                 try {
                   const page = manual.contentDocument;
-                  const chapters = [...page.querySelectorAll("#chapters a")];
-                  const headings = [...page.querySelectorAll("article h2")];
+                  const outline = ".VPDocAsideOutline a.outline-link";
+                  await waitFor(() => page.querySelector(outline));
+                  const chapters = [...page.querySelectorAll(outline)].filter(
+                    a => page.getElementById(decodeURIComponent(a.hash.slice(1)))?.tagName === "H2",
+                  );
+                  const headings = [...page.querySelectorAll(".vp-doc h2[id]")];
                   expect(chapters.length > 0 && headings.length === chapters.length, "手册章节目录");
                   expect(
                     chapters.every((link, i) => decodeURIComponent(link.hash.slice(1)) === headings[i].id),
@@ -232,17 +239,17 @@
                 } finally {
                   manual.remove();
                 }
-                const text = get("cv-input").shadowRoot.querySelector("input");
-                text.value = "Civic";
+                const text = get("csdn-input").shadowRoot.querySelector("input");
+                text.value = "CSDN";
                 text.dispatchEvent(new Event("input"));
-                expect(get("output b").textContent === "Civic", "const 双向绑定");
-                const input = get("#project cv-input").shadowRoot.querySelector("input");
-                const slider = get("cv-slider").shadowRoot.querySelector("input");
+                expect(get("output b").textContent === "CSDN", "const 双向绑定");
+                const input = get("#project csdn-input").shadowRoot.querySelector("input");
+                const slider = get("csdn-slider").shadowRoot.querySelector("input");
                 expect(input.value === "城市导览" && slider.value === "62", "绑定示例加载");
                 slider.value = "78";
                 slider.dispatchEvent(new Event("input"));
-                expect(get("cv-input-number").value === 78, "数值回写");
-                get("cv-switch").shadowRoot.querySelector("button").click();
+                expect(get("csdn-input-number").value === 78, "数值回写");
+                get("csdn-switch").shadowRoot.querySelector("button").click();
                 expect(input.disabled, "联动禁用");
                 get("#reset").click();
                 expect(!input.disabled && slider.value === "62", "重置");
@@ -250,7 +257,7 @@
               }
               case "config-provider":
                 host.setAttribute("disabled", "");
-                expect(host.querySelector("cv-button").ref.disabled, "全局禁用");
+                expect(host.querySelector("csdn-button").ref.disabled, "全局禁用");
                 break;
               case "splitter": {
                 const split = root.querySelector(".bar");
@@ -270,9 +277,9 @@
                 break;
               case "input": {
                 const input = root.querySelector("input");
-                input.value = "Civic";
+                input.value = "CSDN";
                 input.dispatchEvent(new Event("input"));
-                expect(host.value === "Civic", "输入");
+                expect(host.value === "CSDN", "输入");
                 root.querySelector("button").click();
                 expect(host.value === "", "清空");
                 break;
@@ -296,6 +303,7 @@
                 const color = root.querySelector("input");
                 color.value = "#0055aa";
                 color.dispatchEvent(new Event("change"));
+                root.querySelector(".palette-actions .primary").click();
                 expect(get("#preview").getAttribute("color") === "#0055aa", "颜色应用");
                 break;
               }
@@ -318,7 +326,7 @@
                 root.querySelectorAll("button")[3].click();
                 expect(host.value === 4, "评分");
                 expect(
-                  get("cv-rate[disabled]").value === 4 &&
+                  get("csdn-rate[disabled]").value === 4 &&
                     root.querySelectorAll(".stars svg").length === 10,
                   "评分同步",
                 );
@@ -331,7 +339,7 @@
                 break;
               }
               case "tree": {
-                const tree = get("cv-tree");
+                const tree = get("csdn-tree");
                 tree.shadowRoot.querySelector("input").click();
                 expect(tree.getCheckedKeys().length === 3, "父子联动");
                 tree.filter("设计");
@@ -370,7 +378,7 @@
                 expect(host.value === "今天", "分段选择");
                 break;
               case "dropdown":
-                root.querySelector("button").click();
+                root.querySelector(".trigger").click();
                 root.querySelector(".item").click();
                 expect(get("output").value.includes("复制"), "命令");
                 break;
@@ -384,7 +392,7 @@
                 break;
               case "popconfirm":
               case "popover":
-                host.querySelector("cv-button").click();
+                host.querySelector("csdn-button").click();
                 expect(root.querySelector(".floating:not([hidden])"), "气泡");
                 break;
               case "tooltip":
@@ -396,7 +404,7 @@
                 break;
               case "affix":
                 expect(
-                  frame.contentWindow.getComputedStyle(get("cv-affix")).position === "sticky",
+                  frame.contentWindow.getComputedStyle(get("csdn-affix")).position === "sticky",
                   "固钉",
                 );
                 break;
@@ -408,6 +416,14 @@
                 expect(!!initial, "初始值");
                 input.value = "";
                 input.dispatchEvent(new Event("change"));
+                if (key === "time-picker") {
+                  expect(input.value === initial && host.value[1] === "17:30", "区间缺少一端时恢复上次的有效值");
+                  input.value = "10:15";
+                  input.dispatchEvent(new Event("change"));
+                  expect(host.value[0] === "10:15" && host.value[1] === "17:30", "单独修改开始时间");
+                  root.querySelector('button[aria-label="清空"]').click();
+                  expect(host.value.every(value => !value), "清空完整时间区间");
+                }
                 expect(!String(host.value).includes(initial), "修改日期时间");
                 break;
               }
@@ -424,25 +440,54 @@
               }
 
               case "form":
-                get("cv-button").click();
+                get("csdn-button").click();
                 await tick();
-                expect(get("cv-input").hasAttribute("invalid"), "必填校验");
-                get("cv-input").value = "许安";
-                get("cv-select").value = "研发";
-                get("cv-button").click();
+                expect(get("csdn-input").hasAttribute("invalid"), "必填校验");
+                get("csdn-input").value = "许安";
+                get("csdn-select").value = "研发";
+                get("csdn-button").click();
                 await tick();
                 expect(get("output").value.includes("通过"), "提交");
-                get("cv-button[native-type=reset]").click();
-                expect(!get("cv-input").value, "重置");
+                get("csdn-button[native-type=reset]").click();
+                expect(!get("csdn-input").value, "重置");
                 break;
-              case "button":
-                get("cv-segmented").shadowRoot.querySelectorAll("button")[1].click();
+              case "button": {
+                const rows = doc.querySelectorAll('[data-script="button-2"] .demo-line');
+                for (const width of [1920, 1280]) {
+                  frame.style.width = width + "px";
+                  await tick();
+                  expect(rows.length && [...rows].every(row => {
+                    const buttons = row.querySelectorAll("csdn-button");
+                    return buttons.length && [...buttons].every(button => button.offsetTop === buttons[0].offsetTop);
+                  }), width + "px 下同组按钮应在同一行");
+                  expect(doc.documentElement.scrollWidth <= width, width + "px 下页面横向溢出");
+                  if (frame.contentWindow.CSS.supports("selector(:has(*))") &&
+                      frame.contentWindow.matchMedia("(pointer: fine) and (forced-colors: none)").matches) {
+                    for (const [selector, target] of [
+                      [".sidebar-scrollbar", doc.querySelector(".VPSidebar")],
+                      [".doc-scrollbar:not(.sidebar-scrollbar)", doc.scrollingElement],
+                    ]) {
+                      const bar = doc.querySelector(selector);
+                      expect(bar?.wrapRef === target, selector + " 应跟随原滚动容器");
+                      const track = bar.shadowRoot.querySelector(".track.y");
+                      const thumb = track.firstElementChild;
+                      const start = thumb.getBoundingClientRect().top;
+                      const top = target.scrollTop;
+                      bar.setScrollTop(top + 150);
+                      expect(thumb.getBoundingClientRect().top > start, selector + " 滑块应随滚动下移");
+                      bar.setScrollTop(top);
+                    }
+                  }
+                }
+                frame.style.width = "";
+                get("csdn-segmented").shadowRoot.querySelectorAll("button")[1].click();
                 expect(host.type === "success" && host.ref.type === "button", "按钮动态类型");
-                get("cv-switch").shadowRoot.querySelector("button").click();
+                get("csdn-switch").shadowRoot.querySelector("button").click();
                 expect(host.loading, "开关控制按钮");
                 get("#save").click();
                 expect(get("#save").loading, "加载");
                 break;
+              }
               case "input-number":
                 root.querySelectorAll("button")[1].click();
                 expect(host.value === 4 && get("output b").textContent === "4", "增加数值");
@@ -459,7 +504,7 @@
               case "cascader":
               case "tree-select":
               case "select-v2":
-                host = key === "select" ? get("cv-select") : host;
+                host = key === "select" ? get("csdn-select") : host;
                 host.shadowRoot.querySelector("button").click();
                 expect(host.shadowRoot.querySelectorAll(".item").length > 0, "选项渲染");
                 host.shadowRoot.querySelector(".item").click();
@@ -467,10 +512,41 @@
                   host.shadowRoot.querySelector(".cascade>div:nth-child(2) .item").click();
                 expect(host.value !== "", "选中");
                 break;
-              case "table":
+              case "table": {
                 root.querySelector("th button").click();
                 expect(root.querySelector("tbody tr").innerText.includes("陈可"), "排序");
+                const wrapper = doc.createElement("div");
+                wrapper.id = "filter-host";
+                const sample = doc.createElement("csdn-table");
+                sample.style.cssText = "position:fixed;top:150px;left:160px;width:215px";
+                sample.columns = [
+                  { prop: "name", label: "部门", width: 120, filters: [{ text: "研发", value: "研发" }] },
+                  { prop: "total", label: "人数" },
+                ];
+                sample.data = [{ name: "某个名称很长的技术部门", total: 21 }, { name: "研发", total: 18 }];
+                sample.setAttribute("append-filter-panel-to", "#filter-host");
+                sample.setAttribute("show-overflow-tooltip", "");
+                doc.body.prepend(sample, wrapper);
+                try {
+                  const cell = sample.shadowRoot.querySelector("tbody td");
+                  cell.dispatchEvent(new frame.contentWindow.MouseEvent("mouseenter"));
+                  expect(sample.shadowRoot.querySelector(".overflow-tip")?.textContent === sample.data[0].name, "溢出时显示全文");
+                  sample.shadowRoot.querySelector(".scroll").dispatchEvent(new Event("scroll"));
+                  const toggle = sample.shadowRoot.querySelector(".filter-trigger");
+                  toggle.click();
+                  await tick();
+                  const panel = wrapper.firstElementChild?.shadowRoot.querySelector(".filter-panel");
+                  expect(!!panel && Math.abs(panel.getBoundingClientRect().top - toggle.getBoundingClientRect().bottom) < 20,
+                    "外部筛选浮层保留样式并贴近表头");
+                  panel.querySelector("input").click();
+                  panel.querySelector(".filter-apply").click();
+                  expect(!wrapper.childElementCount && sample.shadowRoot.querySelectorAll("tbody tr").length === 1, "提交后清理筛选浮层");
+                } finally {
+                  sample.remove();
+                  wrapper.remove();
+                }
                 break;
+              }
               case "table-v2":
               case "tree-v2":
                 expect(host.data.length >= 100, "大数据赋值");
@@ -484,45 +560,45 @@
               case "drawer":
                 host.click();
                 await tick();
-                expect(get("cv-" + key).shadowRoot.querySelector("dialog").open, "弹层打开");
+                expect(get("csdn-" + key).shadowRoot.querySelector("dialog").open, "弹层打开");
                 break;
               case "message":
               case "notification":
               case "message-box":
                 host.click();
                 await tick();
-                expect(get("cv-" + key)?.shadowRoot, "组件挂载");
+                expect(get("csdn-" + key)?.shadowRoot, "组件挂载");
                 if (key === "message-box") {
                   expect(
-                    get("cv-message-box").shadowRoot.querySelector("dialog").open,
+                    get("csdn-message-box").shadowRoot.querySelector("dialog").open,
                     "绑定打开消息框",
                   );
-                  get("cv-message-box").close();
+                  get("csdn-message-box").close();
                 } else {
-                  const notice = get("cv-" + key);
+                  const notice = get("csdn-" + key);
                   expect(notice.shadowRoot.querySelector(".toast"), "绑定打开通知");
                   notice.close();
                   expect(get("output").innerText.includes("false"), "通知关闭回写");
                 }
                 get(key === "message-box" ? "#ask" : "#send").click();
                 await tick();
-                expect(doc.querySelectorAll("cv-" + key + ":not(#variants *)").length === 2, "服务注册");
+                expect(doc.querySelectorAll("csdn-" + key + ":not(#variants *)").length === 2, "服务注册");
                 break;
               case "steps":
                 get("#next").click();
                 expect(host.getAttribute("active") === "2", "下一步");
                 break;
               case "badge":
-                get("cv-input-number").shadowRoot.querySelectorAll("button")[1].click();
+                get("csdn-input-number").shadowRoot.querySelectorAll("button")[1].click();
                 expect(host.value === 9, "数字联动徽章");
                 break;
               case "progress":
-                get("cv-slider").shadowRoot.querySelector("input").value = "74";
-                get("cv-slider")
+                get("csdn-slider").shadowRoot.querySelector("input").value = "74";
+                get("csdn-slider")
                   .shadowRoot.querySelector("input")
                   .dispatchEvent(new Event("input"));
                 expect(
-                  [...doc.querySelectorAll(".stage cv-progress")].every(
+                  [...doc.querySelectorAll(".stage csdn-progress")].every(
                     (el) => el.getAttribute("percentage") === "74",
                   ),
                   "进度同步",
@@ -533,12 +609,12 @@
                 expect(host.currentPage === 4 && get("output b").textContent === "4", "翻页回写");
                 get("#pages input").value = "6";
                 get("#pages input").dispatchEvent(new Event("input"));
-                expect(get("#pages cv-pagination").currentPage === 6, "原生输入框更新页码");
+                expect(get("#pages csdn-pagination").currentPage === 6, "原生输入框更新页码");
                 expect(host.currentPage === 4, "同名页码相互隔离");
                 break;
               case "tour":
                 get("#begin").click();
-                expect(get("cv-tour").shadowRoot.querySelector(".tour"), "引导");
+                expect(get("csdn-tour").shadowRoot.querySelector(".tour"), "引导");
                 break;
               case "calendar":
                 root.querySelector(".days button").click();

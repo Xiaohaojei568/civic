@@ -1,0 +1,21 @@
+<p class="intro">mode 切换横向或纵向排列。index 是菜单项的唯一值，选择菜单时触发 select。</p>
+<section data-script="menu-basic">
+  <h2>横向菜单</h2>
+  <template>
+    <csdn-menu mode="horizontal" v-model="current">
+      <csdn-menu-item index="overview">概览</csdn-menu-item>
+      <csdn-menu-item index="tasks">任务</csdn-menu-item>
+      <csdn-menu-item index="members">成员</csdn-menu-item>
+    </csdn-menu>
+    <output>当前栏目 <b v-text="current"></b></output>
+  </template>
+  <script setup src="../scripts/menu-basic.js"></script>
+</section>
+<section data-script="menu">
+  <h2>多级菜单</h2>
+  <template>
+    <csdn-menu :options="items" v-model="current"></csdn-menu>
+    <output>当前栏目 <b v-text="current"></b></output>
+  </template>
+  <script setup src="../scripts/menu.js"></script>
+</section>

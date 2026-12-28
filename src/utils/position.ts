@@ -1,7 +1,27 @@
-import { clamp } from "./CvElement";
+import { clamp } from "./CsdnElement";
 
 const reverse = { top: "bottom", bottom: "top", left: "right", right: "left" };
 type Side = keyof typeof reverse;
+
+function parentOf(node: Element): Element | null {
+  return node.assignedSlot ?? node.parentElement ?? (node.getRootNode() as ShadowRoot).host ?? null;
+}
+
+// showModal 会令对话框以外的节点无法接收点击和焦点。沿插槽和 Shadow DOM 找到实际边界。
+export function panelDestination(trigger: Element, target: Element): Element {
+  for (let node: Element | null = trigger; node; node = parentOf(node)) {
+    if (node === target) return target;
+    if (node.localName !== "dialog" || !node.hasAttribute("open")) continue;
+    try {
+      if (!node.matches(":modal")) continue;
+    } catch { /* 老浏览器不识别 :modal，保留在已打开的对话框内。 */ }
+    for (let parent: Element | null = target; parent; parent = parentOf(parent)) {
+      if (parent === node) return target;
+    }
+    return node;
+  }
+  return target;
+}
 
 // 触发器与浮层使用同一套视口坐标。指定侧空间不足时优先翻转，再限制到可见区域。
 export function placePanel(

@@ -1,0 +1,13 @@
+<p class="intro">header 和 footer 可用属性或同名插槽。shadow 支持 always、hover 和 never。</p>
+<section data-script="card">
+  <h2>悬停时显示阴影</h2>
+  <template>
+    <csdn-card :header="title" :shadow="shadow" style="max-width:440px">
+      导航页面已完成，等待设计评审。
+      <csdn-button slot="footer" type="primary" text>查看详情</csdn-button>
+    </csdn-card>
+    <csdn-input v-model="title" label="卡片标题" placeholder="卡片标题" clearable></csdn-input>
+    <csdn-segmented v-model="shadow" options='["always","hover","never"]'></csdn-segmented>
+  </template>
+  <script setup src="../scripts/card.js"></script>
+</section>

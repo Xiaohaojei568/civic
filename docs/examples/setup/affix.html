@@ -1,0 +1,13 @@
+<p class="intro">在可滚动容器内使用固钉。offset 指定距顶端的像素数，position 可设为 bottom。</p>
+<section data-script="affix">
+  <h2>滚动下方区域</h2>
+  <template>
+    <div style="height:184px;width:100%;overflow:auto">
+      <p style="padding:20px">向下滚动以查看固定效果</p>
+      <csdn-affix :offset="offset"><csdn-button type="primary">固定操作</csdn-button></csdn-affix>
+      <div style="height:480px;background:linear-gradient(transparent,#9bbefe)"></div>
+    </div>
+    <label>顶部偏移 <csdn-input-number v-model="offset" min="0" max="100"></csdn-input-number></label>
+  </template>
+  <script setup src="../scripts/affix.js"></script>
+</section>

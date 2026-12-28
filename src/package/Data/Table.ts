@@ -1,12 +1,27 @@
 import { Directive, directive, type ElementPart } from "lit-html/directive.js";
+import { repeat } from "lit-html/directives/repeat.js";
 import { renderIcon } from "../../icons/lit";
 import { treeSelection } from "../../utils/treeSelection";
+import { getColumnSlots } from "../../utils/columnSlots";
+import { TableFilter } from "./TableFilter";
+import { TableTooltip } from "./TableTooltip";
 import { toRaw } from "@vue/reactivity";
-import { CvElement, html, define, type Row, nothing } from "../../utils/CvElement";
+import { CsdnElement, html, define, type Row, nothing } from "../../utils/CsdnElement";
 import css from "./Table.css?inline";
 type RowContext = { row: Row; rowIndex: number };
 type CellContext = RowContext & { column: Row; columnIndex: number };
-type HeaderCell = { column: Row; columnIndex: number; colspan: number; rowspan: number };
+const columnSlots = Symbol("columnSlots");
+const flexibleHosts = new WeakMap<HTMLElement, { count: number; width: string }>();
+function overflowOption(column: Element) {
+  const option = column.getAttribute("show-overflow-tooltip");
+  if (option == null) return undefined;
+  if (option.startsWith("{")) {
+    try { return JSON.parse(option); } catch { return false; }
+  }
+  return option !== "false";
+}
+type Column = Row & { [columnSlots]?: ReturnType<typeof getColumnSlots> };
+type HeaderCell = { column: Column; columnIndex: number; colspan: number; rowspan: number };
 type HeaderRow = { row: Row[]; rowIndex: number };
 type HeaderContext = HeaderRow & { column: Row; columnIndex: number };
 type VirtualHeader = HeaderRow & { columns: Row[]; headerIndex: number };
@@ -81,7 +96,7 @@ type ViewRows = {
 const collator = new Intl.Collator("zh-CN", { numeric: true });
 const field = (row: Row, key: string) =>
   key && !(key in row) && key.includes(".") ? key.split(".").reduce((o, k) => o?.[k], row) : row[key];
-const prop = (c: Row) => String(c.prop ?? c.dataKey ?? c.key ?? "");
+const prop = (c: Row) => String(c.prop ?? c.property ?? c.dataKey ?? c.key ?? "");
 const filterKey = (c: Row) => c.columnKey ?? prop(c);
 const length = (n: unknown) => !n ? "auto" : Number(n) ? n + "px" : String(n);
 const cssText = (style?: Style | string) => typeof style === "string" ? style :
@@ -126,7 +141,7 @@ class RowOffsets {
 type ScrollStrategy = "auto" | "start" | "center" | "end" | "smart";
 type RowRange = { rowCacheStart: number; rowStartIndex: number; rowStopIndex: number; rowCacheEnd: number };
 
-class Table extends CvElement {
+class Table extends CsdnElement {
   protected styles = this.css(css);
   protected virtual = false;
   private offsets?: RowOffsets;
@@ -137,6 +152,7 @@ class Table extends CvElement {
   private scheduled = false;
   private lastWidth = 0;
   private alignRow?: { index: number; strategy: ScrollStrategy; top: number };
+  private scrollEnd?: number;
   private key = "";
   private desc = false;
   get sortState(): Record<string, "asc" | "desc" | null> | undefined {
@@ -167,6 +183,27 @@ class Table extends CvElement {
   private closed = new Set<unknown>();
   private snapshot?: ViewRows;
   private filters = new Map<string, unknown[]>();
+  private filterPanel = new TableFilter((key, fallback) => this.t(key, fallback));
+  private tooltip = new TableTooltip();
+  private flexParent?: HTMLElement;
+  private syncParent(next?: HTMLElement) {
+    if (next === this.flexParent) return;
+    const previous = this.flexParent;
+    if (previous) {
+      const state = flexibleHosts.get(previous)!;
+      if (--state.count === 0) {
+        if (previous.style.minWidth === "0px") previous.style.minWidth = state.width;
+        flexibleHosts.delete(previous);
+      }
+    }
+    if (next) {
+      const state = flexibleHosts.get(next) ?? { count: 0, width: next.style.minWidth };
+      state.count++;
+      flexibleHosts.set(next, state);
+      next.style.minWidth = "0px";
+    }
+    this.flexParent = next;
+  }
   private lazyChildren = new WeakMap<Row, Row[]>();
   private pending = new WeakMap<Row, symbol>();
   private resized = new Map<string, number>();
@@ -288,24 +325,27 @@ class Table extends CvElement {
       } catch { return; }
     };
     const fromDOM = (parent: Element): Row[] => Array.from(parent.children)
-      .filter(c => c.localName === "cv-table-column").map(c => ({
+      .filter(c => c.localName === "csdn-table-column").map(c => ({
+        [columnSlots]: getColumnSlots(c),
         children: fromDOM(c), resizable: c.getAttribute("resizable") !== "false",
-        prop: c.getAttribute("prop"), label: c.getAttribute("label"),
+        prop: c.getAttribute("prop") ?? c.getAttribute("property"), label: c.getAttribute("label"),
         sortable: c.getAttribute("sortable") === "custom" ? "custom" : c.hasAttribute("sortable") && c.getAttribute("sortable") !== "false",
         type: c.getAttribute("type"), width: c.getAttribute("width"), minWidth: c.getAttribute("min-width"),
         align: c.getAttribute("align"), headerAlign: c.getAttribute("header-align"),
         className: c.getAttribute("class-name"), labelClassName: c.getAttribute("label-class-name"),
         fixed: c.hasAttribute("fixed") ? c.getAttribute("fixed") || "left" : undefined,
-        showOverflowTooltip: c.hasAttribute("show-overflow-tooltip"), columnKey: c.getAttribute("column-key"),
+        showOverflowTooltip: overflowOption(c), columnKey: c.getAttribute("column-key"),
         sortBy: (c as Row).sortBy ?? array(c, "sort-by") ?? c.getAttribute("sort-by"),
         sortOrders: array(c, "sort-orders"), sortMethod: (c as Row).sortMethod,
         index: (c as Row).index ?? (c.hasAttribute("index") ? Number(c.getAttribute("index")) : undefined),
         reserveSelection: c.hasAttribute("reserve-selection") && c.getAttribute("reserve-selection") !== "false",
         selectable: (c as Row).selectable, filterMethod: (c as Row).filterMethod,
         filters: array(c, "filters"), filteredValue: array(c, "filtered-value"),
-        filterMultiple: c.hasAttribute("filter-multiple") && c.getAttribute("filter-multiple") !== "false",
+        filterMultiple: c.getAttribute("filter-multiple") !== "false",
+        filterPlacement: c.getAttribute("filter-placement"), filterClassName: c.getAttribute("filter-class-name"),
         formatter: (c as Row).formatter, tooltipFormatter: (c as Row).tooltipFormatter,
-        renderHeader: (c as Row).renderHeader,
+        cellRenderer: (c as Row).cellRenderer, renderHeader: (c as Row).renderHeader,
+        renderExpand: (c as Row).renderExpand, renderFilterIcon: (c as Row).renderFilterIcon,
     }));
     const cols = super.columns.length ? super.columns : fromDOM(this);
     return cols.length ? cols :
@@ -314,7 +354,7 @@ class Table extends CvElement {
   private columnDefs() { return this.headerLayout().cols; }
   private columnId(col: Row, index: number) { return filterKey(col) || col.type + "-" + index; }
   private headerLayout() {
-    const cols: Row[] = [], headers: HeaderCell[][] = [];
+    const cols: Column[] = [], headers: HeaderCell[][] = [];
     const visit = (column: Row, depth: number, fixed?: string | boolean) => {
       if (column.hidden) return;
       const columnIndex = cols.length;
@@ -413,6 +453,9 @@ class Table extends CvElement {
   }
   protected changed(name: string) {
     this.snapshot = undefined;
+    this.tooltip.close();
+    if (name === "flexible" && this.isConnected)
+      this.syncParent(this.has("flexible") ? this.parentElement ?? undefined : undefined);
     if (name === "default-sort" || name === "sort-by") {
       const sort = this.read(name, {});
       this.key = String(sort.prop ?? sort.key ?? "");
@@ -459,7 +502,10 @@ class Table extends CvElement {
     else { this.expanded.delete(key); this.closed.add(key); }
     this.doLayout();
     if (expanded) this.loadChildren(target, this.inspect().levels.get(target) ?? 0);
-    this.emit("expand-change", { row: target, expanded });
+    const detail = !this.virtual && this.columnDefs().some(c => c.type === "expand");
+    const expandedRows = detail ? this.inspect().rows.filter(r =>
+      this.inspect().expandable.has(r) && this.isExpanded(r)) : undefined;
+    this.emit("expand-change", { row: target, expanded, expandedRows });
     if (this.virtual) {
       this.emit("row-expand", { rowData: target, rowKey: key, expanded });
       this.emit("expanded-rows-change", this.inspect().all.filter(r => this.inspect().expandable.has(r) && this.isExpanded(r)).map(r => this.rowId(r)));
@@ -482,6 +528,7 @@ class Table extends CvElement {
   }
   clearSort() { this.key = ""; this.desc = false; this.doLayout(); }
   clearFilter(keys?: string[]) {
+    this.filterPanel.disconnect();
     if (!keys?.length) this.removeAttribute("filter-text");
     for (const c of this.columnDefs()) {
       if (!keys?.length || keys.includes(filterKey(c))) this.filters.set(filterKey(c), []);
@@ -530,17 +577,29 @@ class Table extends CvElement {
     }
     this.reconcile();
   }
-  private observer = new MutationObserver(() => this.doLayout());
+  private observer = new MutationObserver(records => {
+    // 只在声明列发生变化时重排，忽略框架插入的传送锚点和普通插槽内容。
+    if (records.some(record => record.type === "attributes"
+      ? (record.target as Element).localName === "csdn-table-column"
+      : [...record.addedNodes, ...record.removedNodes].some(node => node.nodeName === "CSDN-TABLE-COLUMN")))
+      this.doLayout();
+  });
   connectedCallback() {
     super.connectedCallback();
+    if (this.has("flexible")) this.syncParent(this.parentElement ?? undefined);
     this.observer.observe(this, {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["reserve-selection", "resizable", "filters", "filtered-value", "filter-multiple", "sort-orders", "prop", "label", "sortable", "type", "width", "fixed", "min-width", "align", "header-align", "class-name", "label-class-name", "sort-by", "show-overflow-tooltip", "index", "column-key"],
+      attributeFilter: ["reserve-selection", "resizable", "filters", "filtered-value", "filter-multiple", "filter-placement", "filter-class-name", "sort-orders", "prop", "property", "label", "sortable", "type", "width", "fixed", "min-width", "align", "header-align", "class-name", "label-class-name", "sort-by", "show-overflow-tooltip", "index", "column-key"],
     });
   }
   disconnectedCallback() {
+    this.syncParent();
+    this.tooltip.close();
+    window.clearTimeout(this.scrollEnd);
+    this.scrollEnd = undefined;
+    this.filterPanel.disconnect();
     this.observer.disconnect();
     this.resizeObserver?.disconnect();
     this.observed.clear();
@@ -709,33 +768,25 @@ class Table extends CvElement {
     return Math.max(24, this.num("row-height", this.size === "small" ? 34 : this.size === "large" ? 50 : 42));
   }
   private current?: Row;
-  private filterControl(column: Row) {
+  private filterControl(column: Column, columnIndex: number) {
     if (!column.filters?.length) return nothing;
     const key = filterKey(column);
     const selected = this.filterValues(column);
-    return html`<select ?multiple=${!!column.filterMultiple} size="1" aria-label=${"筛选" + (column.label ?? column.title ?? key)}
-      @click=${(e: Event) => e.stopPropagation()}
-      @change=${(e: Event) => {
-        e.stopPropagation();
-        const control = e.target as HTMLSelectElement;
-        const next = Array.from(control.selectedOptions).filter(o => o.index > 0)
-          .map(option => column.filters[option.index - 1].value);
-        if (control.options[0].selected && selected.length) next.length = 0;
-        control.options[0].selected = next.length === 0;
-        if (!next.length) control.selectedIndex = 0;
-        this.filters.set(key, next);
-        this.setScrollTop(0);
-        this.doLayout();
-        this.emit("filter-change", { [key]: next });
-      }}>
-      <option .selected=${!selected.length}>全部</option>
-      ${column.filters.map((f: Row) => html`<option .selected=${selected.includes(f.value)}>${f.text ?? f.label ?? f.value}</option>`)}
-    </select>`;
+    return this.filterPanel.render(column, selected, filterOpened => {
+      const scope = { column, columnIndex, $index: columnIndex, filterOpened, filteredValue: selected };
+      return this.scopedSlot("filter-icon", scope, column.renderFilterIcon?.(scope) ?? renderIcon("filter"),
+        column[columnSlots]?.["filter-icon"]);
+    }, next => {
+      this.filters.set(key, next);
+      this.setScrollTop(0);
+      this.doLayout();
+      this.emit("filter-change", { [key]: next });
+    }, this.str("append-filter-panel-to"));
   }
   private summary(columns: Row[], data: Row[], styles: string[]) {
     if (!this.has("show-summary")) return nothing;
     const values = this.summaryMethod?.({ columns, data }) ?? columns.map((column, index) => {
-      if (!index) return this.str("sum-text", "合计");
+      if (!index) return this.str("sum-text", this.t("table.sumText", "合计"));
       const numbers = data.map(row => field(row, prop(column))).filter(n => n != null && n !== "")
         .map(Number).filter(Number.isFinite);
       if (!numbers.length) return "";
@@ -764,7 +815,7 @@ class Table extends CvElement {
       if (newWidth !== oldWidth) this.emit("header-dragend", { newWidth, oldWidth, column, event });
     };
     return html`<span class="resize" role="separator" aria-orientation="vertical"
-      aria-label=${"调整列宽 " + (column.label ?? column.title ?? prop(column))}
+      aria-label=${this.t("table.resize", "调整列宽") + " " + (column.label ?? column.title ?? prop(column))}
       aria-valuemin=${minimum} aria-valuenow=${parseFloat(column.width) || 100}
       tabindex=${this.disabled ? -1 : 0}
       @click=${(e: Event) => e.stopPropagation()}
@@ -798,8 +849,14 @@ class Table extends CvElement {
       return Math.max(min, Math.min(parseFloat(value), max));
     });
     const pixels = widths.map(w => typeof w === "number" ? w : 0);
+    // 只剩一列可伸缩时，表格最小宽度已包含该列的 min-width。
+    // 留给浏览器分配剩余空间，避免将指定了 width 的日期列、操作列一起拉宽。
+    const stretch = this.virtual ? !this.has("fixed") : this.fit;
+    const flexible = stretch && !this.virtual && pixels.every(Boolean)
+      ? cols.filter(c => !c.fixed && c.width == null) : [];
     let left = 0, right = cols.reduce((sum, c, i) => sum + (c.fixed === "right" ? pixels[i] : 0), 0);
     const styles = cols.map((c, index) => {
+      if (flexible.length === 1 && c === flexible[0]) return "width:auto;";
       const width = "width:" + length(widths[index]) + ";";
       if (!c.fixed) return width;
       const side = c.fixed === "right" ? "right" : "left";
@@ -809,7 +866,6 @@ class Table extends CvElement {
       return width + side + ":var(--" + side + "-" + index + "," + offset + "px);";
     });
     const minWidth = pixels.reduce((a, b) => a + b, 0);
-    const stretch = this.virtual ? !this.has("fixed") : this.fit;
     const width = stretch ? "100%" : pixels.every(Boolean) ? length(minWidth) : "auto";
     return { styles, minWidth, width };
   }
@@ -844,13 +900,36 @@ class Table extends CvElement {
           </tr>`
         : null;
     const pinned = this.virtual ? this.fixedData : [];
+    const preserve = !this.virtual && this.has("preserve-expanded-content") && leading?.type === "expand";
     const renderRow = (row: Row, rowIndex: number) => {
       const ctx = { row, rowIndex, rowData: row, columns: cols, rowKey: this.rowId(row) };
       const fixed = rowIndex < 0;
       const attrs = this.virtual ? resolve(this.rowProps, ctx) ?? {} : {};
       const active = this.chosen.has(row) || (this.has("highlight-current-row") && this.current === row);
-      const expanded = this.isExpanded(row);
-      const detail = !fixed && leading?.type === "expand" && !this.childrenOf(row).length && expanded;
+      const canExpand = !fixed && expandable.has(row);
+      const expanded = canExpand && this.isExpanded(row);
+      const cellScope = (column: Row, columnIndex: number) => {
+        const context = { ...ctx, column, columnIndex };
+        const getter = this.virtual ? column.dataGetter ?? this.dataGetter : undefined;
+        const cellData = typeof getter === "function" ? getter({ ...context, dataKey: prop(column) }) : field(row, prop(column));
+        return { ...context, cellData, $index: rowIndex, expanded, expandable: canExpand,
+          depth: depth.get(row) ?? 0, isScrolling: this.scrollEnd !== undefined };
+      };
+      const detail = canExpand && leading?.type === "expand" && !this.childrenOf(row).length && (expanded || preserve);
+      const detailScope = detail && { ...ctx, $index: rowIndex, column: leading, columnIndex: cols.indexOf(leading),
+        cellData: field(row, prop(leading)), expanded, expandable: canExpand };
+      const rowEvent = (name: string, event: Event) => {
+        const cell = (event.currentTarget as HTMLTableRowElement).cells;
+        const index = Array.from(cell).findIndex(td => event.composedPath().includes(td));
+        const column = cols[Number(cell[index]?.dataset.col)];
+        if (name === "row-click") {
+          if (!fixed) this.setCurrentRow(row);
+          // 原生事件的 detail 仍是行对象，额外保留命中列和原始鼠标事件供 Vue 调用。
+          this.dispatchEvent(Object.assign(new CustomEvent(name, {
+            detail: row, bubbles: true, composed: true, cancelable: true,
+          }), { column, sourceEvent: event }));
+        } else this.emit(name, { row, column, event });
+      };
       return html`<tr
         ?data-even=${rowIndex % 2 === 1}
         aria-rowindex=${fixed ? nothing : rowIndex + 1}
@@ -858,26 +937,24 @@ class Table extends CvElement {
           this.virtual && resolve(this.rowClass, ctx), attrs.class, attrs.className)}
         ${this.virtual ? extraProps(attrs, this.rowEventHandlers, ctx) : nothing}
         style=${[cssText(this.rowStyle?.(ctx) ?? this.read("row-style")), cssText(attrs.style)].filter(Boolean).join(";")}
-        @click=${() => {
-          if (!fixed) this.setCurrentRow(row);
-          this.emit("row-click", row);
-        }}
-        @dblclick=${(event: Event) => this.emit("row-dblclick", { row, event })}
-        @contextmenu=${(event: Event) => this.emit("row-contextmenu", { row, event })}
+        @click=${(event: Event) => rowEvent("row-click", event)}
+        @dblclick=${(event: Event) => rowEvent("row-dblclick", event)}
+        @contextmenu=${(event: Event) => rowEvent("row-contextmenu", event)}
       >
-        ${cols.map((c, columnIndex) => {
+        ${this.virtual && this.hasScope("row") ? html`<td colspan=${cols.length} class="custom-line">
+          <div>${this.scopedSlot("row", { ...ctx, cells: cols.map(cellScope), depth: depth.get(row) ?? 0,
+            isScrolling: this.scrollEnd !== undefined, style: { height: h + "px", ...attrs.style } }, nothing)}</div>
+        </td>` : cols.map((c, columnIndex) => {
           const context = { ...ctx, column: c, columnIndex };
-          const getter = this.virtual ? c.dataGetter ?? this.dataGetter : undefined;
-          const val = typeof getter === "function" ? getter({ ...context, dataKey: prop(c) }) : field(row, prop(c));
+          const scope = cellScope(c, columnIndex);
+          const val = scope.cellData;
           const cell = this.virtual ? resolve(this.cellProps, { ...context, cellData: val }) ?? {} : {};
           const span = this.spanMethod?.(context);
           const [rs, cs] = Array.isArray(span) ? span : [span?.rowspan ?? 1, span?.colspan ?? 1];
           if (!rs || !cs) return nothing;
-          const tooltip = (c.showOverflowTooltip || this.has("show-overflow-tooltip")) && val != null
-            ? (c.tooltipFormatter ?? this.tooltipFormatter)?.({ row, column: c, cellValue: val }) ?? String(val)
-            : nothing;
+          const tooltip = c.showOverflowTooltip ?? this.has("show-overflow-tooltip");
           const signal = (name: string, event: Event) => this.emit(name, { ...context, cell: event.currentTarget, event });
-          return html`<td title=${cell.title ?? tooltip} rowspan=${rs} colspan=${cs}
+          return html`<td data-col=${columnIndex} title=${cell.title ?? nothing} ?data-overflow=${tooltip} rowspan=${rs} colspan=${cs}
             class=${classNames(c.fixed && "fixed", c.className ?? c.class, this.cellClassName?.(context) ?? this.str("cell-class-name"), cell.class, cell.className)}
             ${this.virtual ? extraProps(cell) : nothing}
             style=${styles[columnIndex] + "text-align:" + (c.align ?? "left") + ";" + cssText(c.style) +
@@ -885,21 +962,32 @@ class Table extends CvElement {
             @click=${(e: Event) => signal("cell-click", e)}
             @dblclick=${(e: Event) => signal("cell-dblclick", e)}
             @contextmenu=${(e: Event) => signal("cell-contextmenu", e)}
-            @mouseenter=${(e: Event) => signal("cell-mouse-enter", e)}
-            @mouseleave=${(e: Event) => signal("cell-mouse-leave", e)}>
-            ${!fixed && c === leading && expandable.size ? html`<span style="padding-left:${depth.get(row)! * this.num("indent-size", this.num("indent", 16))}px"></span>
-              ${expandable.has(row) ? html`<button class="disclosure" aria-label="展开或折叠子行"
+            @mouseenter=${(e: Event) => {
+              signal("cell-mouse-enter", e);
+              if (!tooltip || cell.title != null) return;
+              const td = e.currentTarget as HTMLElement;
+              this.tooltip.show(td, {
+                effect: this.str("tooltip-effect", "dark"), ...this.read("tooltip-options", {}),
+                ...(typeof tooltip === "object" ? tooltip : this.read("show-overflow-tooltip", {})),
+              }, () => (c.tooltipFormatter ?? this.tooltipFormatter)?.({ row, column: c, cellValue: val }) ??
+                (td.textContent?.trim() || String(val ?? "")));
+            }}
+            @mouseleave=${(e: Event) => { this.tooltip.hide(); signal("cell-mouse-leave", e); }}>
+            ${!fixed && c === leading && (expandable.size || c.type === "expand") ? html`<span style="padding-left:${depth.get(row)! * this.num("indent-size", this.num("indent", 16))}px"></span>
+              ${canExpand || c[columnSlots]?.expand || c.renderExpand ? html`<button class="disclosure" aria-label=${this.t("table.expand", "展开或折叠子行")} ?disabled=${!canExpand}
                 aria-expanded=${expanded} aria-busy=${this.pending.has(toRaw(row))} @click=${(e: Event) => {
                   e.stopPropagation();
                   this.toggleRowExpansion(row);
-                }}>${renderIcon(this.pending.has(toRaw(row)) ? "loading" : expanded ? "arrow-down" : "arrow-right")}</button>` : nothing}` : nothing}
+                }}>${this.scopedSlot("expand-icon", scope,
+                  c.renderExpand?.(scope) ?? renderIcon(this.pending.has(toRaw(row)) ? "loading" : expanded ? "arrow-down" : "arrow-right"),
+                  c[columnSlots]?.expand)}</button>` : nothing}` : nothing}
             ${
               fixed && ["index", "selection"].includes(c.type) ? nothing : c.type === "index"
                 ? (typeof c.index === "function" ? c.index(rowIndex) : rowIndex + (c.index ?? 1))
                 : c.type === "selection"
                   ? html`<input
                     type="checkbox"
-                    aria-label="选择第 ${rowIndex + 1} 行"
+                    aria-label=${this.t("table.row", "选择第 {row} 行", { row: rowIndex + 1 })}
                     .checked=${this.chosen.has(row)}
                     .indeterminate=${this.partial.has(row)}
                     ?disabled=${this.disabled || !this.selectable(row)}
@@ -911,15 +999,16 @@ class Table extends CvElement {
                   />`
                   : c.type === "expand" ? nothing
                   : html`<slot name=${"cell-" + (typeof this.rowId(row) === "object" ? rowIndex : this.rowId(row)) + "-" + prop(c)}>
-                      ${this.scopedSlot("cell", { ...context, cellData: val, rowData: row, columns: cols },
-                        c.cellRenderer ? c.cellRenderer({ column: c, columns: cols, columnIndex, rowData: row, rowIndex, cellData: val })
-                      : c.formatter ? c.formatter(row, c, val, rowIndex) : val)}</slot>`
+                      ${this.scopedSlot("cell", scope, c[columnSlots]?.default || this.hasScope("cell") ? nothing
+                        : c.cellRenderer ? c.cellRenderer(scope)
+                        : c.formatter ? c.formatter(row, c, val, rowIndex) : val, c[columnSlots]?.default)}</slot>`
             }
           </td>`;
         })}
-      </tr>${detail ? html`<tr class="detail"><td colspan=${cols.length}>
-        ${this.scopedSlot("expand", { ...ctx, $index: rowIndex }, leading.renderExpanded?.(ctx) ?? leading.formatter?.(row, leading, field(row, prop(leading)), rowIndex)
-          ?? html`<slot name=${"expand-" + this.rowId(row)}></slot>`)}
+      </tr>${detailScope ? html`<tr class="detail" ?hidden=${!expanded}><td colspan=${cols.length}>
+        ${this.scopedSlot("expand", detailScope,
+          leading.cellRenderer?.(detailScope) ?? leading.renderExpanded?.(detailScope) ?? leading.formatter?.(row, leading, detailScope.cellData, rowIndex)
+          ?? html`<slot name=${"expand-" + this.rowId(row)}></slot>`, leading[columnSlots]?.default)}
       </td></tr>` : nothing}`;
     };
     return html`<div
@@ -933,8 +1022,18 @@ class Table extends CvElement {
       --footer-height:${this.footerHeight}px;--scrollbar-x:${this.hScrollbarSize}px;--scrollbar-y:${this.vScrollbarSize}px"
       @scroll=${(e: Event) => {
         const wrap = e.currentTarget as HTMLElement;
+        this.tooltip.close();
         this.emit("scroll", { scrollTop: wrap.scrollTop, scrollLeft: wrap.scrollLeft });
         if (this.virtual) {
+          if (this.hasScope("row") || this.hasScope("cell")) {
+            const started = this.scrollEnd === undefined;
+            window.clearTimeout(this.scrollEnd);
+            this.scrollEnd = window.setTimeout(() => {
+              this.scrollEnd = undefined;
+              this.refresh();
+            }, 150);
+            if (started) this.refresh();
+          }
           this.syncScroll();
           if (wrap.scrollHeight && wrap.scrollTop + wrap.clientHeight >= wrap.scrollHeight - 1)
             this.emit("end-reached", Math.max(0, wrap.scrollHeight - wrap.clientHeight - wrap.scrollTop));
@@ -952,7 +1051,11 @@ class Table extends CvElement {
                 this.virtual && resolve(this.headerClass, ctx), head.class, head.className)}
               style=${[cssText(this.headerRowStyle?.(ctx) ?? this.read("header-row-style")), cssText(head.style)].filter(Boolean).join(";")}
               ${this.virtual ? extraProps(head) : nothing}>
-            ${cells.map(({ column: c, columnIndex, colspan, rowspan }) => {
+            ${this.virtual && this.hasScope("header") ? html`<th colspan=${cols.length} class="custom-line">
+              <div>${this.scopedSlot("header", { ...ctx,
+                cells: cells.map(({ column, columnIndex }) => ({ ...ctx, column, columnIndex, $index: columnIndex })),
+              }, nothing)}</div>
+            </th>` : cells.map(({ column: c, columnIndex, colspan, rowspan }) => {
               const context = { ...ctx, column: c, columnIndex };
               const headCell = this.virtual ? resolve(this.headerCellProps, context) ?? {} : {};
               const headerStyle = this.headerCellStyle?.(context) ?? this.read("header-cell-style");
@@ -961,10 +1064,11 @@ class Table extends CvElement {
               const direction = this.sortDirection(c);
               const base = colspan > 1 ? styles[pos].slice(styles[pos].indexOf(";") + 1) : styles[pos];
               const key = prop(c);
-              const caption = c.renderHeader?.({ column: c, $index: columnIndex }) ??
+              const scope = { column: c, columnIndex, $index: columnIndex, columns: cols };
+              const caption = c[columnSlots]?.header || this.hasScope("header-cell") ? nothing : c.renderHeader?.(scope) ??
                 c.headerCellRenderer?.({ column: c, columnIndex, columns: cols }) ?? c.label ?? c.title ?? key;
               const title = html`<slot name=${"header-" + key}>${this.scopedSlot(
-                this.virtual ? "header-cell" : "header", { column: c, columnIndex, $index: columnIndex, columns: cols }, caption)}</slot>`;
+                this.virtual ? "header-cell" : "header", scope, caption, c[columnSlots]?.header)}</slot>`;
               return html`<th rowspan=${rowspan} colspan=${colspan}
                 style=${base + "top:calc(var(--header-height) * " + rowIndex + ");text-align:" +
                   (c.headerAlign ?? c.align ?? (colspan > 1 ? "center" : "left")) + ";" + cssText(headerStyle) + ";" + cssText(headCell.style)}
@@ -976,7 +1080,7 @@ class Table extends CvElement {
                 ${
                   c.type === "selection"
                     ? html`<input
-                      aria-label="全选"
+                      aria-label=${this.t("table.selectAll", "全选")}
                       type="checkbox"
                       .checked=${allSelected}
                       .indeterminate=${someSelected}
@@ -997,7 +1101,7 @@ class Table extends CvElement {
                         )}
                       </button>`
                       : title
-                }${this.filterControl(c)}${this.grip(c, columnIndex, cols.length)}
+                }${this.filterControl(c, columnIndex)}${this.grip(c, columnIndex, cols.length)}
               </th>`;
             })}
           </tr>`;
@@ -1008,13 +1112,14 @@ class Table extends CvElement {
         </tbody>` : nothing}
         <tbody>
           ${space(positions?.top(start) ?? 0)}
-          ${rows.slice(start, end).map((row, i) => renderRow(row, start + i))}
+          ${preserve ? repeat(rows, row => this.rowId(row), renderRow) :
+            rows.slice(start, end).map((row, i) => renderRow(row, start + i))}
           ${space(positions ? positions.top(rows.length) - positions.top(end) : 0)}
           ${
             !rows.length
               ? html`<tr>
                 <td colspan=${cols.length || 1} class="muted">
-                  <slot name="empty">${this.str("empty-text", "暂无数据")}</slot>
+                  <slot name="empty">${this.str("empty-text", this.t("table.emptyText", "暂无数据"))}</slot>
                 </td>
               </tr>`
               : null
@@ -1032,16 +1137,16 @@ const tableAttributes = "lazy allow-drag-last-column max-height show-header cach
 define(
   "table",
   Table,
-  tableAttributes + " fit",
+  tableAttributes + " fit preserve-expanded-content tooltip-options tooltip-effect append-filter-panel-to flexible native-scrollbar",
 );
 define(
   "table-v2",
   class extends Table {
     protected virtual = true;
   },
-  tableAttributes + " estimated-row-height header-class header-props header-cell-props row-class row-props row-event-handlers cell-props data-getter fixed-data fixed footer-height h-scrollbar-size v-scrollbar-size sort-state",
+  tableAttributes + " tooltip-options tooltip-effect append-filter-panel-to flexible estimated-row-height header-class header-props header-cell-props row-class row-props row-event-handlers cell-props data-getter fixed-data fixed footer-height h-scrollbar-size v-scrollbar-size sort-state",
 );
-class Pagination extends CvElement {
+class Pagination extends CsdnElement {
   get appendSizeTo(): string | Element { return this.read("append-size-to"); }
   set appendSizeTo(value: string | Element | undefined) { this.write("append-size-to", value ?? ""); }
   get teleported() { return this.str("teleported") !== "false"; }
@@ -1050,17 +1155,17 @@ class Pagination extends CvElement {
     :host{display:inline-block;max-width:100%}
     nav{gap:5px;max-width:100%;font-variant-numeric:tabular-nums}
     .btn{padding:0 8px;min-width:var(--height);border:0;box-shadow:none}
-    :host(:not([background])) .btn:not(:hover){background:transparent}
-    :host(:not([background])) .btn.primary{color:var(--accent);font-weight:600}
-    :host([background]) .btn:not(.primary){background:var(--cv-fill-color-light)}
+    .plain .btn:not(:hover){background:transparent}
+    .plain .btn[aria-current="page"]{background:transparent;color:var(--accent-ink);font-weight:600}
+    .background .btn:not(.primary){background:var(--csdn-fill-color-light)}
     .jump,.total{color:var(--muted);white-space:nowrap;font-size:13px}
     .jump{display:inline-flex;align-items:center;gap:6px}
     .jump input{width:66px;text-align:center}
     .gap{flex:1}
-    cv-select{width:118px;max-width:100%}
+    csdn-select{width:118px;max-width:100%}
     .skip{font-size:18px}
-    .small{--height:var(--cv-component-size-small);font-size:12px}
-    .large{--height:var(--cv-component-size-large)}
+    .small{--height:var(--csdn-component-size-small);font-size:12px}
+    .large{--height:var(--csdn-component-size-large)}
     :host([layout*="->"]){width:100%}
   `);
   private get pages() {
@@ -1085,7 +1190,7 @@ class Pagination extends CvElement {
   }
   protected changed(key: string, value: string | null) {
     if (key === "current-page") this.currentPage = Number(value ?? this.num("default-current-page", 1));
-    if (key === "append-size-to" || key === "teleported") this.shadowRoot?.querySelector("cv-select")?.handleClose();
+    if (key === "append-size-to" || key === "teleported") this.shadowRoot?.querySelector("csdn-select")?.handleClose();
   }
   private go(value: number, source?: "prev" | "next") {
     const next = this.page(value);
@@ -1112,16 +1217,17 @@ class Pagination extends CvElement {
     }
     this.emit("change", next);
   }
-  private pager(page: number, count: number) {
+  private pager(page: number, count: number, background: boolean) {
     const limit = Math.max(5, Math.min(21, Math.floor(this.num("pager-count", 7) / 2) * 2 + 1));
     const middle = limit - 2;
     const first = Math.max(2, Math.min(count - middle, page - Math.floor(middle / 2)));
     const last = Math.min(count - 1, first + middle - 1);
     const button = (n: number) => html`<button
-      class="btn ${n === page ? "primary" : ""}" aria-current=${n === page ? "page" : nothing}
-      aria-label=${"第 " + n + " 页"} ?disabled=${this.disabled} @click=${() => this.go(n)}>${n}</button>`;
+      class=${background && n === page ? "btn primary" : "btn"} aria-current=${n === page ? "page" : nothing}
+      aria-label=${this.t("pagination.page", "第 {page} 页", { page: n })} ?disabled=${this.disabled} @click=${() => this.go(n)}>${n}</button>`;
     const skip = (forward: boolean) => {
-      const text = (forward ? "向后" : "向前") + "跳转 " + middle + " 页";
+      const text = forward ? this.t("pagination.jumpNext", "向后跳转 {count} 页", { count: middle })
+        : this.t("pagination.jumpPrev", "向前跳转 {count} 页", { count: middle });
       return html`<button class="btn skip" aria-label=${text} title=${text} ?disabled=${this.disabled}
         @click=${() => this.go(page + (forward ? middle : -middle))}>…</button>`;
     };
@@ -1139,42 +1245,43 @@ class Pagination extends CvElement {
     const count = this.pages, page = this.currentPage;
     if (this.has("hide-on-single-page") && count <= 1) return html``;
     const size = this.has("small") ? "small" : this.size;
+    const background = this.has("background");
     const parts = this.str("layout", "prev,pager,next,jumper,->,total").split(",").map(k => k.trim());
-    return html`<nav class="row ${size}" aria-label=${this.str("label", "分页")}>
+    return html`<nav class="row ${size} ${background ? "background" : "plain"}" aria-label=${this.str("label", this.t("pagination.label", "分页"))}>
       ${parts.map(key => {
         switch (key) {
           case "total":
-            return html`<span class="total">共 ${Math.max(0, this.num("total", 0))} 条</span>`;
+            return html`<span class="total">${this.t("pagination.total", "共 {total} 条", { total: Math.max(0, this.num("total", 0)) })}</span>`;
           case "sizes": {
             const values = this.read("page-sizes", [10, 20, 30, 40, 50, 100]);
             const sizes = Array.isArray(values) ? values.map(Number).filter(n => Number.isInteger(n) && n > 0) : [];
-            return html`<cv-select aria-label="每页条数" size=${size} ?disabled=${this.disabled}
+            return html`<csdn-select aria-label=${this.t("pagination.pageSize", "每页条数")} size=${size} ?disabled=${this.disabled}
               teleported=${String(this.teleported)} .appendTo=${this.appendSizeTo}
               popper-class=${this.str("popper-class")} .popperStyle=${this.read("popper-style")}
-              .options=${sizes.map(s => ({ value: s, label: s + " 条/页" }))} .value=${this.pageSize}
+              .options=${sizes.map(s => ({ value: s, label: s + " " + this.t("pagination.pagesize", "条/页") }))} .value=${this.pageSize}
               @input=${(e: Event) => e.stopPropagation()}
               @update:modelValue=${(e: Event) => e.stopPropagation()}
-              @change=${(e: CustomEvent<number>) => this.resizePage(e)}></cv-select>`;
+              @change=${(e: CustomEvent<number>) => this.resizePage(e)}></csdn-select>`;
           }
           case "prev":
           case "next": {
             const prev = key === "prev";
             const text = this.str(key + "-text");
             const icon = this.str(key + "-icon", prev ? "arrow-left" : "arrow-right");
-            return html`<button class="btn" aria-label=${text || (prev ? "上一页" : "下一页")}
+            return html`<button class="btn" aria-label=${text || (prev ? this.t("pagination.prev", "上一页") : this.t("pagination.next", "下一页"))}
               ?disabled=${this.disabled || (prev ? page === 1 : page === count)}
               @click=${() => this.go(page + (prev ? -1 : 1), key)}>${text || renderIcon(icon)}</button>`;
           }
           case "pager":
-            return this.pager(page, count);
+            return this.pager(page, count, background);
           case "jumper":
-            return html`<label class="jump">前往<input aria-label="跳转页" type="number" min="1" max=${count}
+            return html`<label class="jump">${this.t("pagination.goto", "前往")}<input aria-label=${this.t("pagination.gotoLabel", "跳转页")} type="number" min="1" max=${count}
               ?disabled=${this.disabled} .value=${String(page)}
               @input=${(e: Event) => e.stopPropagation()}
               @change=${(e: Event) => this.jump(e)}
               @keydown=${(e: KeyboardEvent) => {
                 if (e.key === "Enter") { e.preventDefault(); this.jump(e); }
-              }} />页</label>`;
+              }} />${this.t("pagination.pageClassifier", "页")}</label>`;
           case "->": return html`<span class="gap"></span>`;
           case "slot": return html`<slot></slot>`;
           default: return nothing;
@@ -1192,8 +1299,8 @@ define(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "cv-table": Table;
-    "cv-table-v2": Table;
-    "cv-pagination": Pagination;
+    "csdn-table": Table;
+    "csdn-table-v2": Table;
+    "csdn-pagination": Pagination;
   }
 }

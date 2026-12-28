@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>单选框 Radio · CSDN UI</title>
+    <link rel="stylesheet" href="/csdn-ui/style.css" />
+    <style>
+      body {
+        font: 14px system-ui;
+        margin: 24px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <csdn-radio-group v-model="selected">
+      <csdn-radio value="week">本周</csdn-radio>
+      <csdn-radio value="month">本月</csdn-radio>
+      <csdn-radio value="year">今年</csdn-radio>
+    </csdn-radio-group>
+    <output>
+      当前值
+      <b v-text="selected"></b>
+    </output>
+    <script type="module">
+      import { bindModel } from "/csdn-ui/index.js";
+      bindModel(document, {
+        selected: "month",
+      });
+    </script>
+  </body>
+</html>

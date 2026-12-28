@@ -1,0 +1,10 @@
+<p class="intro">max 设置分值上限，allow-half 开启半星，clearable 支持再次点击同一分值清空。</p>
+<section data-script="rate">
+  <h2>评分与只读</h2>
+  <template>
+    <csdn-rate v-model="rating" allow-half show-score clearable></csdn-rate>
+    <csdn-rate :value="rating" disabled></csdn-rate>
+    <output>评分 <b v-text="rating"></b></output>
+  </template>
+  <script setup src="../scripts/rate.js"></script>
+</section>

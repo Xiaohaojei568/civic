@@ -1,0 +1,12 @@
+<p class="intro">点击触发元素后显示确认层。confirm 和 cancel 事件分别处理确认与取消。</p>
+<section data-script="popconfirm">
+  <h2>二次确认</h2>
+  <template>
+    <csdn-popconfirm id="ask" v-model:visible="open" title="确认移除此标签？">
+      <csdn-button type="danger" plain>移除标签</csdn-button>
+    </csdn-popconfirm>
+    <csdn-tag id="label">草稿</csdn-tag>
+    <output>确认框可见 <b v-text="open"></b></output>
+  </template>
+  <script setup src="../scripts/popconfirm.js"></script>
+</section>

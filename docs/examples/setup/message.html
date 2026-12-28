@@ -1,0 +1,20 @@
+<p class="intro">调用 message() 在页面顶部居中显示反馈，默认 3 秒后关闭。使用 duration 指定毫秒数，设为 0 时可手动关闭。</p>
+<section data-script="message-inline">
+  <h2>控制显示与内容</h2>
+  <template>
+    <csdn-button type="primary" id="open">显示消息</csdn-button>
+    <csdn-input v-model="content" label="消息内容" placeholder="消息内容" clearable></csdn-input>
+    <csdn-message v-model="open" :message="content" type="success" show-close duration="3000"></csdn-message>
+    <output>当前可见 <b v-text="open"></b></output>
+  </template>
+  <script setup src="../scripts/message-inline.js"></script>
+</section>
+<section data-script="message">
+  <h2>消息服务</h2>
+  <template>
+    <csdn-button type="success" id="send">显示成功消息</csdn-button>
+    <csdn-input v-model="content" label="自定义内容" placeholder="自定义内容" clearable></csdn-input>
+    <csdn-segmented v-model="tone" options='["success","info","warning","error"]'></csdn-segmented>
+  </template>
+  <script setup src="../scripts/message.js"></script>
+</section>

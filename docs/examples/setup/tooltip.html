@@ -1,0 +1,15 @@
+<p class="intro">悬停或聚焦触发提示，移出或按 Escape 关闭。placement 支持四个基本方向。</p>
+<section data-script="tooltip">
+  <h2>文字提示</h2>
+  <template>
+    <csdn-tooltip content="下载本地副本" v-model:visible="open" :placement="placement">
+      <csdn-button icon="download">下载</csdn-button>
+    </csdn-tooltip>
+    <csdn-tooltip content="下方提示" placement="bottom">
+      <csdn-button>悬停查看</csdn-button>
+    </csdn-tooltip>
+    <csdn-segmented v-model="placement" options='["top","right","bottom","left"]'></csdn-segmented>
+    <output>第一条提示可见 <b v-text="open"></b></output>
+  </template>
+  <script setup src="../scripts/tooltip.js"></script>
+</section>
