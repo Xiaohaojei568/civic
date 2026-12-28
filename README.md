@@ -2,11 +2,30 @@
 
 CSDN UI 是一套基于 Web Components 的浏览器端组件库。它提供表单、表格、树形控件、导航、弹窗和图标，支持原生 HTML、Vue 3 和 React 19。组件自带 TypeScript 类型声明。
 
-[安装](#安装) · [第一个按钮](#显示第一个按钮) · [项目目录](#项目目录) · [本地开发](#本地开发)
+[安装](#安装) · [第一个按钮](#显示第一个按钮) · [按需与全量引入](#按需与全量引入) · [快速上手](#快速上手) · [常见问题](#常见问题)
 
 ## 安装
 
-在应用根目录执行一次安装命令，HTML、Vue 和 React 项目都用同一个包。
+**直接在浏览器里试用**　将下面的代码保存为 `index.html`，联网后双击打开。浏览器会从 UNPKG 加载按钮和默认主题，无需安装 Node.js。
+
+```html
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CSDN UI</title>
+    <script type="module" src="https://unpkg.com/csdn-ui@0.1.2/components/button.js"></script>
+  </head>
+  <body>
+    <csdn-button type="primary">保存</csdn-button>
+  </body>
+</html>
+```
+
+这个示例按需加载按钮。要注册全部原生组件，将脚本地址换成 `https://unpkg.com/csdn-ui@0.1.2/index.js`。
+
+**在项目中安装**　在应用根目录执行一次安装命令，HTML、Vue 和 React 项目都用同一个包。
 
 ```sh
 npm install csdn-ui

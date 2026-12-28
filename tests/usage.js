@@ -348,32 +348,55 @@ export async function checkUsage(doc, slug, mode, assert, tick) {
 
 export async function checkGuide(doc, mode, assert, tick) {
   const code = () => [...doc.querySelectorAll(".starter-example .snippet")].map(pre => pre.textContent).join("\n");
-  const toggle = async cls => {
-    doc.querySelector(cls + ' [aria-pressed="false"]').click();
+  const choose = async (type, value) => {
+    const button = doc.querySelector(`button[data-${type}="${value}"]`);
+    button.click();
     await tick();
+    assert(button.getAttribute("aria-pressed") === "true", value + " 未选中");
   };
+  const route = value => choose("delivery", value);
+  const kind = value => choose("kind", value);
+  const initial = mode === "html" ? "cdn" : "vite";
+  assert(doc.querySelector('.delivery-options [aria-pressed="true"]').dataset.delivery === initial, "默认接入方式");
+  const result = () => doc.querySelector(".entry-line pre").textContent;
+  await route("cdn");
+  assert(!doc.querySelector(".install-command") && doc.querySelector("#import .download"), "免安装并可下载");
+  assert(code().includes("https://unpkg.com/csdn-ui@") && code().includes("/index.js"), "CDN 全量入口");
+  const buttonCode = () => doc.querySelector("#import details .snippet")?.textContent;
+  if (mode === "html") assert(buttonCode().includes('/index.js"></script>'), "已有页面的全量脚本标签");
+  if (mode !== "html") assert(code().includes('type="importmap"'), "CDN 框架映射");
+  await kind("partial");
+  const folder = mode === "html" ? "components" : mode;
+  assert(code().includes("/" + folder + "/input-number.js") && !code().includes("/index.js"), "CDN 按需入口");
+  assert(result().includes("https://unpkg.com/") && result().includes("/" + folder + "/button.js"), "CDN 查询路径");
+  if (mode === "html") assert(buttonCode().includes('/components/button.js"></script>'), "已有页面的按需脚本标签");
+  await route("vite");
+  await kind("full");
   const path = mode === "html" ? "csdn-ui" : "csdn-ui/" + mode;
   const full = mode === "html" ? `import "${path}";` : `import CsdnUI from "${path}";`;
   assert(code().includes(full) && !code().includes("style.css"), "全量入口自动加载主题");
   assert(doc.querySelector("#import details .snippet")?.textContent === 'import "csdn-ui/style.css";', "可选主题入口");
   if (mode === "vue") assert(code().includes("app.use(CsdnUI)") && !code().includes("import { Csdn"), "全局插件");
   if (mode === "react") assert(code().includes("<CsdnUI.CsdnButton"), "完整组件集合");
-  const install = () => doc.querySelector(".install-line pre").textContent;
+  const install = () => doc.querySelector(".install-command pre").textContent;
   const buttons = doc.querySelectorAll("#install .guide-options button");
   for (const [i, prefix] of ["npm install ", "pnpm add ", "yarn add "].entries()) {
     buttons[i].click();
     await tick();
     assert(install() === prefix + "csdn-ui", "安装命令 " + prefix + mode);
+    const manager = prefix.split(" ")[0];
+    assert(doc.querySelector(".scaffold pre").textContent.startsWith(manager + " create vite"), "创建项目命令");
+    assert(doc.querySelector("#run-example ~ .install-line pre").textContent ===
+      (manager === "npm" ? "npm run dev" : manager + " dev"), "启动命令");
   }
   buttons[3].click();
   await tick();
   assert(/^npm install \.\/csdn-ui-\d+\.\d+\.\d+\.tgz$/.test(install()), "本地包");
   buttons[0].click();
-  await toggle(".import-options");
+  await kind("partial");
   const partial = mode === "html" ? "csdn-ui/components/input-number" : `import { CsdnInputNumber, CsdnButton } from "${path}";`;
   assert(code().includes(partial) && !code().includes(full), "按需导入");
   assert(!code().includes("style.css"), "按需入口自动加载主题");
-  const result = () => doc.querySelector(".entry-line pre").textContent;
   if (mode !== "html")
     assert(result() === `import { CsdnButton } from "${path}";`, "按钮具名导入");
   const picker = doc.querySelector("#component-import");
@@ -415,11 +438,22 @@ export async function checkGuide(doc, mode, assert, tick) {
     assert(result() === `import { CsdnRow, CsdnCol } from "${path}";`, "布局组件组合导入");
   }
   if (mode === "html") {
-    await toggle(".html-options");
+    await route("static");
     assert(code().includes("/csdn-ui/components/button.js") &&
       !code().includes("style.css"), "静态资源自动加载主题");
-    await toggle(".html-options");
+    assert(doc.querySelector(".tree").textContent.includes("components/") &&
+      result().includes("/csdn-ui/components/layout.js"), "静态按需目录和查询路径");
+    await kind("full");
+    assert(code().includes('import "/csdn-ui/index.js"') &&
+      doc.querySelector(".tree").textContent.includes("index.js"), "静态全量入口");
+    await route("vite");
+  } else {
+    await kind("direct");
+    assert(code().includes('from "' + path + '/input-number"') &&
+      code().includes('from "' + path + '/button"') &&
+      result().includes('from "' + path + '/layout"'), "按组件路径引入");
   }
-  await toggle(".import-options");
+  await kind("full");
   assert(code().includes(full), "恢复全量入口");
+  await route(initial);
 }

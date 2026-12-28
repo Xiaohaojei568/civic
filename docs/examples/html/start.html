@@ -14,9 +14,9 @@
 
       const qty = document.querySelector("#qty");
       const update = () => {
-        document.querySelector("output").value = "数量 " + qty.value;
+        document.querySelector("output").value = "数量 " + (qty.value ?? 0);
       };
-      qty.addEventListener("change", update);
+      qty.addEventListener("input", update);
       document.querySelector("#add").onclick = () => {
         qty.value = Number(qty.value) + 1;
         update();

@@ -192,6 +192,8 @@
 .VPDoc .vp-doc .component-title { font-size: .74em; color: var(--muted); font-weight: 400; letter-spacing: -.3px; margin-left: 5px; }
 .VPDoc .vp-doc .intro { margin: 14px 0 22px; color: var(--vp-c-text-2); line-height: 1.9; }
 .VPDoc .vp-doc .component-doc { font-size: 14px; }
+/* 320px 窄屏上，纵向滚动条也会占用可用宽度。 */
+body:has(.quick-guide) { min-width: min(320px, 100%); }
 .component-doc .environment,
 .component-doc .doc-shortcuts,
 .component-doc .binding-note { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }

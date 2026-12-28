@@ -326,7 +326,8 @@ function combinedExamples(slug) {
     sections.push({
       meta: { id, title: body("h2"), description, script, bindings },
       code: template + "\n\n<script setup>\n" + indent(setup, 2) + "\n</script>",
-      native: sections.length ? undefined : read("html/" + slug + ".html").trim(),
+      // 快速上手的独立页面演示数量选择器，和下方的仓库脚本示例不是同一段代码。
+      native: sections.length || slug === "start" ? undefined : read("html/" + slug + ".html").trim(),
     });
   }
   visit(parse(page, { sourceCodeLocationInfo: true }));

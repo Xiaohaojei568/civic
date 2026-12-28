@@ -60,11 +60,13 @@ async function ready() {
       <a v-else href="/developer.html">开发手册 <span aria-hidden="true">→</span></a>
     </div>
     <template v-if="start">
-      <GettingStarted :mode="mode" :slug="slug" @ready="ready" @error="failed = true" />
+      <GettingStarted :mode="mode" @ready="ready" @error="failed = true" />
       <p v-if="failed" role="alert">未能加载示例，请刷新页面重试。</p>
       <template v-if="mode === 'html'">
-        <h2 id="setup">进阶用法 · HTML 脚本简写</h2>
-        <p>以下示例使用仓库内的 Vite 编译插件。普通网页可切换到「原生 HTML」查看完整代码。</p>
+        <h2 id="setup">仓库示例 · HTML 脚本简写</h2>
+        <p>以下三例用于在 CSDN UI 源码仓库里编写示例。仓库的 Vite 插件会编译
+          <code>&lt;script setup&gt;</code> 并创建绑定。普通网页和独立 Vite 项目请用上方的
+          <a href="#data-binding">原生 HTML 双向绑定示例</a>。</p>
         <DemoList :slug="slug" :mode="mode" kind="combined" @ready="ready" />
       </template>
     </template>

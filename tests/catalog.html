@@ -216,6 +216,11 @@
                 doc.querySelector(".counter-demo csdn-button").shadowRoot.querySelector("button").click();
                 await tick();
                 expect(doc.querySelector(".counter-demo output").textContent.includes("4"), "快速上手预览");
+                const qty = doc.querySelector(".counter-demo csdn-input-number").shadowRoot.querySelector("input");
+                qty.value = "17";
+                qty.dispatchEvent(new frame.contentWindow.Event("input"));
+                await tick();
+                expect(doc.querySelector(".counter-demo output").textContent.includes("17"), "数字输入需要实时回写预览");
                 const guide = get('.environment a[href="/developer.html"]');
                 expect(guide, "缺少开发手册入口");
                 const manual = await load(guide.href);

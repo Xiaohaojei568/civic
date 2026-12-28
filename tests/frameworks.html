@@ -68,8 +68,9 @@
     }
     if (packaged) {
       for (const target of ["html", "static", "vue", "react"]) {
-        for (const kind of ["full", "partial"])
-          queue.unshift([target === "static" ? "html" : target, "start", target + "-" + kind]);
+        const mode = target === "static" ? "html" : target;
+        for (const kind of ["full", "partial", mode === "html" ? "binding" : "direct"])
+          queue.unshift([mode, "start", target + "-" + kind]);
       }
     }
     progress.max = queue.length;
@@ -110,7 +111,7 @@
         assert(await waitFor(() => sample().querySelector("csdn-input")?.hasAttribute("invalid")), mode + " 表单未响应");
       }
     }
-    async function run(mode, slug, doc) {
+    async function run(mode, slug, doc, guide) {
       const prefix = mode === "html" ? "body " : ".stage ";
       const q = (s) => doc.querySelector(prefix + s);
       const inner = (s, t) => q(s).shadowRoot.querySelector(t);
@@ -119,8 +120,18 @@
         await tick();
       };
       const output = () => q("output")?.textContent.trim();
+      if (guide?.endsWith("-binding")) {
+        const field = inner("csdn-input", "input");
+        const greeting = output();
+        field.value = "小林";
+        field.dispatchEvent(new doc.defaultView.Event("input", { bubbles: true }));
+        assert(await waitFor(() => output()?.includes("小林")), "输入更新绑定文本");
+        await click("csdn-button", "button");
+        assert(field.value === "" && output() === greeting, "重置同步输入框和文本");
+        return;
+      }
       if (mode !== "html") {
-        assert(await waitFor(() => doc.documentElement.dataset.ready), "挂载超时");
+        assert(await waitFor(() => guide ? q("csdn-button")?.shadowRoot : doc.documentElement.dataset.ready), "挂载超时");
       }
       if (!packaged) {
         const source = slug === "start" ? ".starter-example .snippet" : ".combined-examples .snippet";
@@ -300,7 +311,7 @@
           : "/examples/" + slug + ".html?framework=" + mode;
         const frame = await load(path);
         try {
-          await run(mode, slug, frame.contentDocument);
+          await run(mode, slug, frame.contentDocument, guide);
           if (!packaged && slug === "button" && mode === "vue") {
             const navigation = await load("/examples/button.html");
             try {
@@ -309,7 +320,7 @@
               navigation.remove();
             }
           }
-          if (guide) {
+          if (guide && !guide.endsWith("-binding")) {
             const registry = frame.contentWindow.customElements;
             for (const tag of ["csdn-input", "csdn-table", "csdn-dialog", "csdn-tree", "csdn-select"])
               assert(!!registry.get(tag) === guide.endsWith("-full"), tag + " 注册范围");

@@ -70,7 +70,30 @@ await build({
 });
 
 // 将快速上手中可复制的代码交给真实的包解析器，避免别名掩盖 exports 错误。
-const { module: { sample, vueInstall } } = await runnerImport("./docs/.vitepress/theme/reference/start-source.ts", { configFile: false });
+const { module: { sample, bindingSample, vueInstall, vueMount, reactMount } } =
+  await runnerImport("./docs/.vitepress/theme/reference/start-source.ts", { configFile: false });
+
+// 离线检查 CDN 示例的包版本、公开文件路径和框架依赖映射。
+const cdn = `https://unpkg.com/${pkg.name}@${pkg.version}/`;
+for (const mode of modes) {
+  for (const kind of ["full", "partial"]) {
+    const code = sample(mode, kind, "cdn");
+    const folder = mode === "html" ? "components/" : mode + "/";
+    const main = mode === "html" ? "index.js" : folder + "index.js";
+    assert.equal(code.includes(cdn + main), kind === "full", mode + " CDN 全量入口");
+    const entries = kind === "full" ? [main] : [folder + "input-number.js", folder + "button.js"];
+    for (const entry of entries)
+      assert(files.includes(entry) && code.includes(cdn + entry), mode + " CDN 文件 " + entry);
+    if (mode !== "html") {
+      const json = code.match(/<script type="importmap">([\s\S]*?)<\/script>/)?.[1];
+      assert(json, mode + " CDN 依赖映射");
+      const { imports } = JSON.parse(json);
+      for (const peer of mode === "vue" ? ["vue"] : ["react", "react-dom/client"])
+        assert.match(imports[peer], /^https:\/\//, mode + " CDN 依赖 " + peer);
+    }
+  }
+}
+assert(bindingSample("cdn").includes(cdn + "index.js"), "CDN 绑定入口");
 const root = mkdtempSync(resolve("tests/start-app-"));
 const outDir = resolve("dist/site/tests/start");
 try {
@@ -179,35 +202,28 @@ try {
         modules.some(file => /\/csdn-ui\/(?:(?:vue|react)\/full\.js|core\/(?:Table|Tree|Inputs|Modal|elements)-)/i.test(file)))
       throw Error(mode + " 按需构建的模块与预期不符\n" + modules.join("\n"));
   }
-  for (const partial of [false, true]) {
-    const kind = partial ? "partial" : "full";
-    writeFileSync(join(outDir, "static-" + kind + ".html"), sample("html", partial, true));
-  }
   for (const mode of modes) {
     const appRoot = join(root, mode);
     const input = [];
-    for (const partial of [false, true]) {
-      const kind = partial ? "partial" : "full";
+    for (const kind of ["full", "partial", mode === "html" ? "binding" : "direct"]) {
       const name = mode + "-" + kind;
       const file = join(appRoot, name + ".html");
-      const code = sample(mode, partial, false);
       input.push(file);
       if (mode === "html") {
-        writeFileSync(file, code);
+        const page = delivery => kind === "binding" ? bindingSample(delivery) : sample(mode, kind, delivery);
+        writeFileSync(file, page("vite"));
+        writeFileSync(join(outDir, "static-" + kind + ".html"), page("static"));
         continue;
       }
-      if (mode === "vue" && !partial) {
-        writeFileSync(join(appRoot, "App.vue"), code);
-        writeFileSync(join(appRoot, "main.js"), vueInstall + '\ndocument.documentElement.dataset.ready="true";');
-        writeFileSync(file, '<!doctype html><div id="app" class="stage"></div><script type="module" src="./main.js"></script>');
-        continue;
-      }
-      const app = name + (mode === "vue" ? ".vue" : ".jsx");
-      writeFileSync(join(appRoot, app), code);
-      const mount = mode === "vue"
-        ? 'import {createApp} from "vue";createApp(App).mount(".stage");'
-        : 'import {createElement} from "react";import {createRoot} from "react-dom/client";import {flushSync} from "react-dom";flushSync(()=>createRoot(document.querySelector(".stage")).render(createElement(App)));';
-      writeFileSync(file, '<!doctype html><div class="stage"></div><script type="module">import App from "./' + app + '";' + mount + 'document.documentElement.dataset.ready="true";</script>');
+      // 每种引入方式各自保留示例中的 App 文件名与挂载代码。
+      const dir = join(appRoot, kind);
+      mkdirSync(dir);
+      const isVue = mode === "vue";
+      const main = isVue ? "main.js" : "main.jsx";
+      const mount = isVue ? (kind === "full" ? vueInstall : vueMount) : reactMount;
+      writeFileSync(join(dir, isVue ? "App.vue" : "App.jsx"), sample(mode, kind, "vite"));
+      writeFileSync(join(dir, main), mount);
+      writeFileSync(file, `<!doctype html><div id="${isVue ? "app" : "root"}" class="stage"></div><script type="module" src="./${kind}/${main}"></script>`);
     }
     await build({
       root: appRoot, configFile: false, plugins: mode === "vue" ? [vue()] : [], publicDir: false,
